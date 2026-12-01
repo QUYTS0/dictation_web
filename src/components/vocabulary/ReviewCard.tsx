@@ -3,6 +3,7 @@
 import { useState } from "react";
 import clsx from "clsx";
 import { RotateCw } from "lucide-react";
+import { SlidingThumb } from "@/components/SlidingThumb";
 import { VocabularyPronunciationButton } from "@/app/vocabulary/components/VocabularyPronunciationButton";
 import { clozeParts } from "@/lib/vocabulary/cloze";
 import { computeNextReview, formatReviewInterval } from "@/lib/utils/srs";
@@ -31,7 +32,9 @@ interface ReviewCardProps {
  * Back: word, part of speech, definition (or translation), the sentence
  * with the word marked, and pronunciation. Announced politely on flip.
  * A flip turns the new face into view (a 3D turn, none under reduced
- * motion); a new card, which remounts this component, simply appears.
+ * motion); a new card, which remounts this component, simply appears —
+ * unless the caller slides it in after a grade (`animate-card-next` on the
+ * root, through `className`).
  */
 export function ReviewCard({ item, mode, revealed, onFlip, size = "compact", caption, className }: ReviewCardProps) {
   const word = item.canonical_form ?? item.term;
@@ -161,7 +164,7 @@ export function ReviewGradeButtons({
             aria-keyshortcuts={key}
             aria-label={`${label}, next review ${interval === "today" ? "today" : `in ${interval}`}`}
             className={clsx(
-              "flex items-center justify-center gap-2 rounded-lg border font-semibold transition-colors disabled:opacity-50",
+              "flex items-center justify-center gap-2 rounded-lg border font-semibold press disabled:opacity-50",
               size === "large" ? "px-4 py-3 text-sm" : "px-2.5 py-2 text-xs",
               tone[grade]
             )}
@@ -183,7 +186,8 @@ export function ReviewModeToggle({ mode, onChange }: { mode: ReviewMode; onChang
     { value: "meaning", label: "Meaning" },
   ];
   return (
-    <div role="radiogroup" aria-label="Card type" className="flex items-center rounded-lg border border-line bg-surface p-0.5 text-xs font-medium">
+    <div role="radiogroup" aria-label="Card type" className="relative grid grid-cols-2 rounded-lg border border-line bg-surface p-0.5 text-xs font-medium">
+      <SlidingThumb index={options.findIndex((o) => o.value === mode)} count={options.length} inset="0.125rem" />
       {options.map((o) => (
         <button
           key={o.value}
@@ -192,8 +196,8 @@ export function ReviewModeToggle({ mode, onChange }: { mode: ReviewMode; onChang
           aria-checked={mode === o.value}
           onClick={() => onChange(o.value)}
           className={clsx(
-            "rounded-md px-2.5 py-1 transition-colors",
-            mode === o.value ? "bg-white font-bold text-ink shadow-xs" : "text-muted hover:text-ink"
+            "relative rounded-md px-2.5 py-1 transition-colors",
+            mode === o.value ? "font-bold text-ink" : "text-muted hover:text-ink"
           )}
         >
           {o.label}

@@ -119,7 +119,7 @@ export function DashboardHero({
                 newVideoNext
                   ? `w-full justify-center px-3 py-2.5 tracking-wide ${AMBER_ACTION}`
                   : // Quiet: its + lines up with the Today rows' circles.
-                    "-mx-1 px-1 py-1 font-semibold text-slate-300 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+                    "-mx-1 px-1 py-1 font-semibold text-slate-300 press hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
               )}
             >
               <Plus size={newVideoNext ? 16 : 14} strokeWidth={2.5} aria-hidden="true" />

@@ -88,7 +88,7 @@ export default function AuthModal({ onClose }: Props) {
 
   return (
     <div
-      className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+      className="animate-fade-in fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
@@ -96,7 +96,7 @@ export default function AuthModal({ onClose }: Props) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="auth-modal-title"
-        className="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6 flex flex-col gap-5"
+        className="animate-dialog-in bg-white rounded-2xl shadow-xl w-full max-w-sm p-6 flex flex-col gap-5"
       >
         <div className="flex items-center justify-between">
           <h2 id="auth-modal-title" className="text-xl font-bold text-slate-800">Sign in</h2>

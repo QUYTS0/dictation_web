@@ -133,7 +133,7 @@ export function WeeklyTrack({ week, xp }: { week: DashboardWeek; xp?: XpSummary 
                   aria-hidden="true"
                   className={clsx(
                     "mb-2 h-4 text-[11px] font-semibold leading-4 tracking-wider",
-                    day.practiced || isToday ? "text-slate-300" : "text-slate-500"
+                    day.practiced || isToday ? "text-slate-300" : "text-slate-400"
                   )}
                 >
                   {day.weekday}
@@ -166,7 +166,7 @@ export function WeeklyTrack({ week, xp }: { week: DashboardWeek; xp?: XpSummary 
                   aria-hidden="true"
                   className={clsx(
                     "mt-1.5 h-3 font-mono text-[10px] leading-3 tabular-nums",
-                    isToday ? "font-medium text-reward" : day.practiced ? "text-slate-400" : "text-slate-600"
+                    isToday ? "font-medium text-reward" : "text-slate-400"
                   )}
                 >
                   {dayValueLabel(day, xpDay, !!xp)}
@@ -177,7 +177,7 @@ export function WeeklyTrack({ week, xp }: { week: DashboardWeek; xp?: XpSummary 
                     id={popoverId}
                     data-testid="day-details"
                     className={clsx(
-                      "absolute bottom-full z-20 mb-1 w-max max-w-[13rem] rounded-lg border border-line bg-white px-3 py-2 text-left text-xs text-ink shadow-lg",
+                      "animate-pop-in absolute bottom-full z-20 mb-1 w-max max-w-[13rem] origin-bottom rounded-lg border border-line bg-white px-3 py-2 text-left text-xs text-ink shadow-lg",
                       POPOVER_ALIGN[i]
                     )}
                   >

@@ -49,6 +49,10 @@ export function VocabularyDeck({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [revealed, setRevealed] = useState(false);
   const [busy, setBusy] = useState<ReviewGrade | null>(null);
+  // The card on screen follows a grade: it slides in. One opened first, or
+  // picked from "Up next", just appears. Nothing slides OUT, so grading fast
+  // with the keys never waits.
+  const [afterGrade, setAfterGrade] = useState(false);
   const deckRef = useRef<HTMLElement>(null);
   // The batch's placeholder was on screen: the cards fade in over it.
   const [wasPending] = useState(queue.isPending);
@@ -83,6 +87,7 @@ export function VocabularyDeck({
     setGraded((prev) => new Set(prev).add(item.id));
     setSelectedId(null);
     setRevealed(false);
+    setAfterGrade(true);
     keepFocusInDeck();
     try {
       await submitVocabularyReview(item.id, g);
@@ -147,7 +152,7 @@ export function VocabularyDeck({
           {showReviewButton && (
             <Link
               href="/vocabulary/review"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-bold text-primary-600 transition-colors hover:border-primary-500/40 hover:bg-primary-50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-bold text-primary-600 press hover:border-primary-500/40 hover:bg-primary-50"
             >
               Start review <ArrowRight size={14} aria-hidden="true" />
             </Link>
@@ -165,7 +170,7 @@ export function VocabularyDeck({
         <div className={clsx("grid flex-1 gap-5 @3xl:grid-cols-12", wasPending && "animate-content-in")}>
           <div className="flex flex-col gap-3 @3xl:col-span-7">
             <ReviewCard
-              className="flex-1"
+              className={clsx("flex-1", afterGrade && "animate-card-next")}
               key={current.id}
               item={current}
               mode={mode}
@@ -188,9 +193,10 @@ export function VocabularyDeck({
                       onClick={() => {
                         setSelectedId(item.id);
                         setRevealed(false);
+                        setAfterGrade(false);
                       }}
                       className={clsx(
-                        "max-w-[16rem] truncate rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors",
+                        "max-w-[16rem] truncate rounded-lg border px-3 py-1.5 text-xs font-medium press",
                         selected ? "border-primary-600 bg-primary-600 text-white" : "border-line bg-surface text-ink hover:border-primary-500/40"
                       )}
                     >

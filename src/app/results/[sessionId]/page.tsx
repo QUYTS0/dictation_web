@@ -143,7 +143,7 @@ function RoundResults({ sessionId }: { sessionId: string }) {
   };
 
   return (
-    <div className="report-light-theme relative flex min-h-screen w-full flex-col overflow-hidden bg-[#f4f7ff] font-sans text-slate-900 antialiased">
+    <div className="report-light-theme relative flex min-h-screen w-full flex-col overflow-x-clip bg-[#f4f7ff] font-sans text-slate-900 antialiased">
       <div className="pointer-events-none absolute -left-[10%] -top-[10%] z-0 h-[40%] w-[40%] rounded-full bg-purple-200 opacity-60 blur-[120px]" />
       <div className="pointer-events-none absolute bottom-[10%] right-[0%] z-0 h-[40%] w-[40%] rounded-full bg-blue-200 opacity-60 blur-[120px]" />
 

@@ -137,7 +137,15 @@ export default function VocabularyReviewPage() {
             </div>
             {error ? <p className="text-sm text-red-600">{error}</p> : null}
             <div className="w-full">
-              <ReviewCard key={current.id} item={current} mode={mode} revealed={revealed} onFlip={() => setRevealed((r) => !r)} size="large" />
+              <ReviewCard
+                key={current.id}
+                className={reviewedCount > 0 ? "animate-card-next" : undefined}
+                item={current}
+                mode={mode}
+                revealed={revealed}
+                onFlip={() => setRevealed((r) => !r)}
+                size="large"
+              />
             </div>
             {revealed && (
               <div className="w-full">

@@ -85,7 +85,7 @@ export function StreakPill({ streakDays, userId }: { streakDays: number; userId?
         aria-expanded={open}
         aria-controls={popoverId}
         aria-label={`Daily streak: ${dayLabel(streakDays)}`}
-        className="flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1.5 text-ink transition-colors hover:border-primary-500/40 sm:px-3"
+        className="flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1.5 text-ink press hover:border-primary-500/40 sm:px-3"
       >
         <Flame ref={flameRef} size={16} aria-hidden="true" className={clsx("origin-bottom", active ? "fill-reward/30 text-reward" : "text-muted")} />
         <span className="text-xs font-bold tabular-nums">{dayLabel(streakDays)}</span>
@@ -94,7 +94,7 @@ export function StreakPill({ streakDays, userId }: { streakDays: number; userId?
         // pt-2 (not mt-2) keeps the gap inside the hover area, so moving the
         // pointer from the pill onto the panel doesn't close it.
         <div id={popoverId} className="absolute right-0 top-full z-50 w-64 pt-2">
-          <div className="rounded-xl border border-hero-2 bg-hero p-3 text-xs text-white shadow-xl">
+          <div className="animate-pop-in origin-top-right rounded-xl border border-hero-2 bg-hero p-3 text-xs text-white shadow-xl">
             <p className="mb-1.5 flex items-center gap-1 font-semibold text-reward">
               <Flame size={14} aria-hidden="true" /> {streakDays}-day streak
             </p>

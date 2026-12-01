@@ -74,7 +74,7 @@ export function ModalDialog({
       data-testid={backdropTestId}
       // overflow-y-auto: a dialog taller than a short phone screen scrolls
       // instead of hiding its buttons below the fold.
-      className="fixed inset-0 z-[80] flex items-start justify-center overflow-y-auto overscroll-contain bg-hero/60 p-4 pt-[10vh] backdrop-blur-sm sm:pt-[15vh]"
+      className="animate-fade-in fixed inset-0 z-[80] flex items-start justify-center overflow-y-auto overscroll-contain bg-hero/60 p-4 pt-[10vh] backdrop-blur-sm sm:pt-[15vh]"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
@@ -82,7 +82,7 @@ export function ModalDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby={labelledBy}
-        className={clsx("w-full rounded-3xl border border-line bg-white p-6 shadow-2xl", panelClassName ?? "max-w-xl")}
+        className={clsx("animate-dialog-in w-full rounded-3xl border border-line bg-white p-6 shadow-2xl", panelClassName ?? "max-w-xl")}
       >
         {children}
       </div>

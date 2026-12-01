@@ -205,7 +205,7 @@ export function DeckBodySkeleton() {
 
 /** The deck's card type switch while the batch loads. */
 export function DeckModeSkeleton() {
-  return <Skeleton className="h-[30px] w-[156px] rounded-lg" />;
+  return <Skeleton className="h-[30px] w-[172px] rounded-lg" />;
 }
 
 export function DeckSkeleton() {

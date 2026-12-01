@@ -112,7 +112,7 @@ export function AddVideoForm({ url, onUrlChange, variant = "light", layout = "ro
         <button
           type="submit"
           disabled={adding}
-          className="flex items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-primary-600 px-6 py-3 font-semibold text-white shadow-sm transition-colors hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-primary-600 px-6 py-3 font-semibold text-white shadow-sm press hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {adding ? "Adding…" : "Add video"} {!adding && <ArrowRight size={18} aria-hidden="true" />}
         </button>

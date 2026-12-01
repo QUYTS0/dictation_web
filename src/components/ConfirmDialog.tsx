@@ -88,7 +88,7 @@ export function ConfirmDialog({
   return (
     <div
       data-testid="confirm-dialog-backdrop"
-      className="fixed inset-0 z-[90] flex items-center justify-center bg-black/50 p-4"
+      className="animate-fade-in fixed inset-0 z-[90] flex items-center justify-center bg-black/50 p-4"
       onClick={(e) => e.target === e.currentTarget && onCancel()}
     >
       <div
@@ -97,7 +97,7 @@ export function ConfirmDialog({
         aria-modal="true"
         aria-labelledby="confirm-dialog-title"
         aria-describedby="confirm-dialog-body"
-        className="flex w-full max-w-sm flex-col gap-4 rounded-2xl bg-white p-6 shadow-xl"
+        className="animate-dialog-in flex w-full max-w-sm flex-col gap-4 rounded-2xl bg-white p-6 shadow-xl"
       >
         <div>
           <h2 id="confirm-dialog-title" className="text-lg font-bold text-slate-800">

@@ -193,7 +193,7 @@ export function ContinueLearningCard({ item, userId }: { item: LibraryItem; user
               )}
               <Link
                 href={href}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary-600 px-6 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-primary-700 sm:w-auto"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary-600 px-6 py-2.5 text-sm font-semibold text-white shadow-xs press hover:bg-primary-700 sm:w-auto"
               >
                 Continue learning <ArrowRight size={16} aria-hidden="true" />
               </Link>

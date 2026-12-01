@@ -5,6 +5,7 @@ import Link from "next/link";
 import clsx from "clsx";
 import { ArrowRight, Trophy } from "lucide-react";
 import { ProfileDialog } from "@/components/ProfileDialog";
+import { SlidingThumb } from "@/components/SlidingThumb";
 import { LeagueAllTimeRows, LeagueWeekRows } from "@/components/league/LeagueRows";
 import { LeaguePrivacyNotice } from "@/components/league/LeaguePrivacyNotice";
 import { rowsThatFit } from "@/lib/leagues/fit";
@@ -107,7 +108,8 @@ export function LeagueCard({ userId, board, fill = false }: { userId: string; bo
         </div>
       ) : (
         <>
-          <div role="tablist" aria-label="Leaderboard period" className="flex gap-1 rounded-lg bg-surface p-1 text-xs font-semibold">
+          <div role="tablist" aria-label="Leaderboard period" className="relative flex gap-1 rounded-lg bg-surface p-1 text-xs font-semibold">
+            <SlidingThumb index={tab === "week" ? 0 : 1} count={2} inset="0.25rem" gap="0.25rem" />
             {(["week", "all"] as const).map((t) => (
               <button
                 key={t}
@@ -117,7 +119,7 @@ export function LeagueCard({ userId, board, fill = false }: { userId: string; bo
                 aria-selected={tab === t}
                 aria-controls={`league-panel-${t}`}
                 onClick={() => setTab(t)}
-                className={clsx("flex-1 rounded-md px-2 py-1.5 transition-colors", tab === t ? "bg-white text-ink shadow-xs" : "text-muted hover:text-ink")}
+                className={clsx("relative flex-1 rounded-md px-2 py-1.5 transition-colors", tab === t ? "text-ink" : "text-muted hover:text-ink")}
               >
                 {t === "week" ? "This week" : "All time"}
               </button>

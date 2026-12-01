@@ -108,7 +108,7 @@ function BookmarksPageContent() {
   const isFiltering = searchInput.trim() !== "";
 
   return (
-    <div className="relative flex min-h-screen w-full flex-1 flex-col overflow-hidden bg-page font-sans text-ink antialiased">
+    <div className="relative flex min-h-screen w-full flex-1 flex-col overflow-x-clip bg-page font-sans text-ink antialiased">
 
       <div className="relative z-10 flex flex-1 flex-col">
         <AppHeader active="bookmarks" />
@@ -309,7 +309,7 @@ function BookmarksPageContent() {
 
 function BookmarksPageFallback() {
   return (
-    <div className="relative flex min-h-screen w-full flex-1 flex-col overflow-hidden bg-page font-sans text-ink antialiased">
+    <div className="relative flex min-h-screen w-full flex-1 flex-col overflow-x-clip bg-page font-sans text-ink antialiased">
       <div className="relative z-10 flex flex-1 flex-col">
         <AppHeader active="bookmarks" />
         <main

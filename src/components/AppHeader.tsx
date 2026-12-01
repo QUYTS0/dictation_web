@@ -136,7 +136,7 @@ export default function AppHeader({ active }: AppHeaderProps) {
               aria-label="New video"
               className={clsx(
                 !user && "invisible",
-                "inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-line bg-primary-50 px-2.5 py-1.5 text-xs font-semibold text-primary-600 transition-colors hover:border-primary-500/40 hover:bg-primary-100 sm:px-3"
+                "inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-line bg-primary-50 px-2.5 py-1.5 text-xs font-semibold text-primary-600 press hover:border-primary-500/40 hover:bg-primary-100 sm:px-3"
               )}
             >
               <Plus size={14} strokeWidth={2.25} aria-hidden="true" />

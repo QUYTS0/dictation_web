@@ -1,6 +1,6 @@
 # Dashboard polish plan: smoother and more modern
 
-Status: **approved 2026-12-01 (§11). Phase A built 2026-12-01 (§3, results below); B–F not started.** Builds on `dashboard-redesign-plan.md` (D1–D16) and keeps its rules: data honesty (§6.8), one home per task (D13), one amber action (D15). Item numbers are those of the review of 2026-12-01; 26 and 27 were found while planning.
+Status: **approved 2026-12-01 (§11). Phases A and B built 2026-12-01 (§3, §4, results below each); C–F not started.** Builds on `dashboard-redesign-plan.md` (D1–D16) and keeps its rules: data honesty (§6.8), one home per task (D13), one amber action (D15). Item numbers are those of the review of 2026-12-01; 26 and 27 were found while planning.
 
 ## 1. Baseline (measured on `48eb9bf`)
 
@@ -82,6 +82,15 @@ As built:
 - **B5. Contrast (12).** `--color-muted` `#6f7891` → `#5f6880`: at least 4.91:1 on white, page, surface and primary-50. This is app-wide. Kudos count in `muted` (the heart keeps its colour; the count is 3.14:1 today).
 - **B6. Hero labels (27, new).** Future weekday names and "—" on navy are 3.27:1 and 2.05:1 → `slate-400` (5.91:1).
 - **B7. Sticky header (26, new bug).** My Learning, Bookmarks and History wrap the page in `overflow-hidden`, so the header scrolls away. Use `overflow-x-clip`; the results page has the same wrapper.
+
+**Results (2026-12-01).** Checked in Edge with motion on and reduced. Enabled buttons with the arrow cursor: 39 → **0**. Text below 4.5:1 on the Dashboard (hero judged against its lightest part): **none**. The header stays on all six pages (My Learning, Bookmarks, History and the report page fixed). Popovers, the account menu, dialogs and toasts animate in; with reduced motion nothing does. Dialogs close at once with focus back. Both thumbs sit exactly on their segment (0px off). Four cards graded by key in about 0.55 s, all four saved. Layout shift while loading still 0.000. No sideways scroll from 320 to 1920px.
+
+As built:
+- `press` replaces `transition-colors` (it includes it) rather than adding to it; two transition classes on one element don't combine.
+- A toast that is fading out is `inert`, unannounced and no longer matched by `data-testid="toast"`; under reduced motion it goes at once.
+- The sliding card also applies to `/vocabulary/review` (same component). Picking a card from "Up next" doesn't slide it.
+- *Added:* error text in the profile dialog was `danger` (3.29:1) → `red-700`. `danger` is now documented as not for text.
+- Tests: `dashboard-feedback.test.tsx`, including the contrast of the `muted` token and that no page wrapper stops the header from sticking.
 
 ## 5. Phase C: text and headings
 

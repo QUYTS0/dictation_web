@@ -1,7 +1,9 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import clsx from "clsx";
 import { AlertCircle, Sparkles, X } from "lucide-react";
+import { prefersReducedMotion } from "@/lib/motion";
 
 export interface ToastInput {
   message: string;
@@ -11,9 +13,13 @@ export interface ToastInput {
 
 interface Toast extends ToastInput {
   id: number;
+  /** Dismissed, fading out: no longer announced, focusable or clickable. */
+  leaving?: boolean;
 }
 
 const DURATION_MS = 3200;
+/** In step with `animate-toast-out` (globals.css). */
+const EXIT_MS = 160;
 const MAX_VISIBLE = 3;
 
 const ToastContext = createContext<((toast: ToastInput) => void) | null>(null);
@@ -30,11 +36,23 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   const nextId = useRef(1);
   const timers = useRef(new Map<number, ReturnType<typeof setTimeout>>());
 
-  const dismiss = useCallback((id: number) => {
-    clearTimeout(timers.current.get(id));
+  const remove = useCallback((id: number) => {
     timers.current.delete(id);
     setToasts((current) => current.filter((t) => t.id !== id));
   }, []);
+
+  const dismiss = useCallback(
+    (id: number) => {
+      clearTimeout(timers.current.get(id));
+      if (prefersReducedMotion()) return remove(id);
+      setToasts((current) => current.map((t) => (t.id === id ? { ...t, leaving: true } : t)));
+      timers.current.set(
+        id,
+        setTimeout(() => remove(id), EXIT_MS)
+      );
+    },
+    [remove]
+  );
 
   const show = useCallback(
     (toast: ToastInput) => {
@@ -69,8 +87,13 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           return (
             <div
               key={toast.id}
-              data-testid="toast"
-              className="pointer-events-auto flex items-center gap-3 rounded-2xl border border-hero-2 bg-hero px-4 py-3 text-white shadow-xl"
+              data-testid={toast.leaving ? undefined : "toast"}
+              aria-hidden={toast.leaving}
+              inert={toast.leaving}
+              className={clsx(
+                "flex items-center gap-3 rounded-2xl border border-hero-2 bg-hero px-4 py-3 text-white shadow-xl",
+                toast.leaving ? "animate-toast-out" : "animate-toast-in pointer-events-auto"
+              )}
             >
               <span
                 className={
@@ -90,7 +113,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                 type="button"
                 onClick={() => dismiss(toast.id)}
                 aria-label="Dismiss notification"
-                className="ml-1 rounded-md p-1 text-slate-400 transition-colors hover:bg-white/10 hover:text-white"
+                className="press ml-1 rounded-md p-1 text-slate-400 hover:bg-white/10 hover:text-white"
               >
                 <X size={13} />
               </button>

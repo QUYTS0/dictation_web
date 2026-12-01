@@ -131,7 +131,7 @@ export function NeedsAttentionCard({ userId, patterns, loading }: { userId: stri
         {active && (
           <Link
             href={`/history?errorType=${encodeURIComponent(active.errorType)}`}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-primary-600 px-4 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-primary-700"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-primary-600 px-4 py-2 text-xs font-bold text-white shadow-xs press hover:bg-primary-700"
           >
             Review {errorTypeLabel(active.errorType).toLowerCase()} mistakes <ArrowRight size={14} aria-hidden="true" />
           </Link>
@@ -161,7 +161,7 @@ export function NeedsAttentionCard({ userId, patterns, loading }: { userId: stri
                         setSelected(p.errorType);
                       }}
                       className={clsx(
-                        "w-full rounded-xl border p-3 text-left transition-colors",
+                        "w-full rounded-xl border p-3 text-left press",
                         isActive ? "border-primary-600 bg-surface" : "border-line hover:border-primary-500/40"
                       )}
                     >

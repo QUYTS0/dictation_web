@@ -56,7 +56,7 @@ export function AchievementsCase({ tracks }: { tracks: AchievementTrack[] }) {
                 aria-haspopup="dialog"
                 aria-label={`${info.name}: ${tierLabel}, ${progress}`}
                 className={clsx(
-                  "flex min-h-[104px] w-full flex-col items-center justify-between gap-2 rounded-xl border p-2.5 text-center transition-colors hover:border-primary-500/40",
+                  "flex min-h-[104px] w-full flex-col items-center justify-between gap-2 rounded-xl border p-2.5 text-center press hover:border-primary-500/40",
                   current ? "border-line bg-white" : "border-line bg-surface"
                 )}
               >

@@ -105,7 +105,7 @@ export function ProfileDialog({ onClose, returnFocusRef }: ProfileDialogProps) {
             type="button"
             onClick={onClose}
             aria-label="Close profile and preferences"
-            className="rounded-lg p-1.5 text-muted transition-colors hover:bg-surface hover:text-ink"
+            className="rounded-lg p-1.5 text-muted press hover:bg-surface hover:text-ink"
           >
             <X size={18} />
           </button>
@@ -129,7 +129,7 @@ export function ProfileDialog({ onClose, returnFocusRef }: ProfileDialogProps) {
                     <label
                       key={minutes}
                       className={clsx(
-                        "relative flex cursor-pointer items-center justify-center rounded-lg border px-2 py-2 text-sm font-semibold transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary-500 has-[:focus-visible]:ring-offset-1",
+                        "relative flex cursor-pointer items-center justify-center rounded-lg border px-2 py-2 text-sm font-semibold press has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary-500 has-[:focus-visible]:ring-offset-1",
                         checked ? "border-primary-600 bg-primary-50 text-primary-700" : "border-line text-ink hover:bg-surface",
                         !profile && "animate-pulse cursor-default opacity-60"
                       )}
@@ -177,7 +177,7 @@ export function ProfileDialog({ onClose, returnFocusRef }: ProfileDialogProps) {
                   {profile ? `Leave it empty to appear as ${profile.nickname}.` : " "}
                 </p>
                 {nameError && (
-                  <p id={nameErrorId} role="alert" className="mt-1 text-xs text-danger">
+                  <p id={nameErrorId} role="alert" className="mt-1 text-xs text-red-700">
                     {nameError}
                   </p>
                 )}
@@ -202,19 +202,19 @@ export function ProfileDialog({ onClose, returnFocusRef }: ProfileDialogProps) {
         )}
 
         {update.isError && !nameError && (
-          <p role="alert" className="mt-4 text-sm text-danger">
+          <p role="alert" className="mt-4 text-sm text-red-700">
             {onlyGoalPending ? "Couldn't save your daily goal. Please try again." : "Couldn't save your preferences. Please try again."}
           </p>
         )}
 
         <div className="mt-6 flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="rounded-xl px-4 py-2 text-sm font-semibold text-muted transition-colors hover:bg-surface hover:text-ink">
+          <button type="button" onClick={onClose} className="rounded-xl px-4 py-2 text-sm font-semibold text-muted press hover:bg-surface hover:text-ink">
             Cancel
           </button>
           <button
             type="submit"
             disabled={!profile || update.isPending}
-            className="rounded-xl bg-primary-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-xl bg-primary-600 px-4 py-2 text-sm font-semibold text-white press hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {update.isPending ? "Saving…" : "Save"}
           </button>

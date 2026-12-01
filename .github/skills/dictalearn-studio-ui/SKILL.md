@@ -28,11 +28,11 @@ reference implementation: copy from them.
 | `surface` | #F1F3FA | Secondary surfaces: insets, hovers, tab tracks, empty states |
 | `line` | #DDE3EF | Borders, dividers, progress tracks |
 | `ink` | #172033 | Primary text and headings |
-| `muted` | #6F7891 | Secondary text, labels, captions (on light surfaces only) |
+| `muted` | #5F6880 | Secondary text, labels, captions (on light surfaces only; at least 4.9:1 there) |
 | `hero` / `hero-2` | #151B35 / #25285C | The navy hero, modal backdrop tint, dark chips |
 | `success` | #2FAE9B | Done, met, promotion zone |
 | `reward` | #EFB044 | Streak flame, today, the hero CTA |
-| `danger` | #DC6B70 | Errors, destructive actions, demotion zone |
+| `danger` | #DC6B70 | Icons, borders and tints: errors, destructive actions, demotion zone. **Not text** (3.3:1 on white): error text is `text-red-700` |
 | `primary-50…900` | #EEF0FF … #5B5CE2 (600) … #2C2E78 | Brand indigo; `primary-600` is the default action color |
 
 Rules: use the token classes (`text-ink`, `border-line`, `bg-surface` …). Don't use raw hex,
@@ -93,6 +93,8 @@ import { HERO_SURFACE_STYLE } from "@/app/dashboard/components/heroSurface";
   the two cards' height without setting it. A list in it shows as many whole rows as fit
   (measure; never a cut-off row). Keep every slot in the same place in the page whatever the
   layout, so nothing is rebuilt when data arrives; DOM order is the phone order.
+- **Page wrapper**: never `overflow-hidden` around a page: it becomes the scroll container and the
+  sticky header scrolls away. `overflow-x-clip` if something must be clipped sideways.
 - **Header** (`AppHeader`): below `lg` the nav tabs get their own full-width row under the brand
   (scrolling sideways on a phone); from `lg` they sit inline. Anything added to the header's
   right-hand group must still fit at 1024px and 1280px; check with the browser, not by eye.
@@ -108,9 +110,10 @@ import { HERO_SURFACE_STYLE } from "@/app/dashboard/components/heroSurface";
 | Icon button | `rounded-lg p-1.5 text-muted hover:bg-surface hover:text-ink` + `aria-label` |
 | Input | `rounded-lg border border-line px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-primary-500 focus:ring-2 focus:ring-primary-500/30` |
 | Progress bar | track `h-1.5 w-full overflow-hidden rounded-full bg-line`, fill `animate-progress-fill h-full rounded-full bg-primary-600` (`bg-success` when met) with an inline `width`; mark the bar `aria-hidden` and give the number as text |
-| Segmented tabs | track `flex gap-1 rounded-lg bg-surface p-1 text-xs font-semibold`; tab `role="tab"`, selected `bg-white text-ink shadow-xs` |
+| Segmented tabs | track `relative flex gap-1 rounded-lg bg-surface p-1 text-xs font-semibold` with `<SlidingThumb>` first; equal-width tabs `relative` `role="tab"`, selected `text-ink` (the thumb is the white background) |
 | Status chip | `rounded-full px-2 py-0.5 text-[11px] font-semibold` + a tinted pair (`bg-success/10 text-success`, `bg-primary-50 text-primary-700`, `bg-surface text-muted`) |
 | Ranked row | `flex items-center gap-2.5 rounded-xl border px-2.5 py-2`; the viewer's row `border-primary-500/40 bg-primary-50` |
+| Press feedback | `press` on every button, chip and tile, **instead of** `transition-colors` (it includes it): a 2% dip while held. Text links keep `transition-colors` |
 | Toast | `useToast()` (`src/components/ToastProvider.tsx`); `tone: "error"` for failures |
 
 ## 6. Motion
@@ -125,7 +128,12 @@ Motion confirms that something just changed or appeared. It is never decoration.
   `animate-bar-grow` (vertical chart bars), `animate-ring-fill` (the goal ring's arc),
   `animate-card-turn` (a flashcard face turning in after a flip), `animate-xp-gain` (the
   "+N XP" float; hidden under reduced motion), `animate-content-in` (content replacing a
-  placeholder: opacity only, 180 ms). Add new ones the same way.
+  placeholder: opacity only, 180 ms), `animate-pop-in` (popovers and menus, with `origin-*`),
+  `animate-fade-in` + `animate-dialog-in` (a modal's backdrop and panel), `animate-toast-in`,
+  `animate-card-next` (the flashcard after a grade). Add new ones the same way.
+- **Leaving is instant**, so focus goes back without a wait and fast keys are never held up. Only
+  toasts, which never hold focus, fade out (`animate-toast-out`; inert and unannounced meanwhile).
+- A flashcard slides in **only after a grade**; the first one, and one picked by hand, just appear.
 - **Content over a placeholder:** put `reveal-content` on the slot, only if its placeholder was on
   screen when the page opened (`useReveal` in `dashboard/page.tsx`); cached content just appears.
   The card's content fades and its surface stays solid: fading the navy hero itself would flash

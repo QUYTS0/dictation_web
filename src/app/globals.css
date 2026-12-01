@@ -28,7 +28,8 @@
   --color-surface: #f1f3fa;
   --color-line: #dde3ef;
   --color-ink: #172033;
-  --color-muted: #6f7891;
+  /* At least 4.9:1 on white, page, surface and primary-50. */
+  --color-muted: #5f6880;
   --color-hero: #151b35;
   --color-hero-2: #25285c;
   --color-success: #2fae9b;
@@ -49,6 +50,28 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+}
+
+/* Things that can be clicked look it (Tailwind 4 leaves buttons with the
+   arrow). In the base layer, so a `cursor-*` class still wins. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary,
+  label:has(> input:is([type="checkbox"], [type="radio"]):not(:disabled)) {
+    cursor: pointer;
+  }
+}
+
+/*
+ * Press feedback for buttons, chips and tiles (use it INSTEAD of
+ * `transition-colors`, which it includes): a small dip while held down. The
+ * dip is off under reduced motion.
+ */
+.press {
+  transition-property: color, background-color, border-color, box-shadow, opacity, scale;
+  transition-duration: 0.12s;
+  transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 /*
@@ -78,6 +101,39 @@ body {
 @keyframes contentIn {
   from {
     opacity: 0;
+  }
+}
+/* A popover opening from its control (set the side with `origin-*`). */
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+/* A dialog's panel arriving. */
+@keyframes dialogIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes toastOut {
+  to {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+/* The next flashcard coming in after a grade. */
+@keyframes cardNext {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
   }
 }
 /* A flashcard face turning into view. */
@@ -131,6 +187,29 @@ body {
   .reveal-content > :not([aria-busy]) > :not(dl),
   .reveal-content > :not([aria-busy]) > dl > * > * {
     animation: contentIn 0.18s ease-out;
+  }
+  .press:active:not(:disabled) {
+    scale: 0.98;
+  }
+  /* Overlays come in; they leave at once, so focus goes back without a wait
+     (toasts, which never hold focus, fade out). */
+  .animate-fade-in {
+    animation: contentIn 0.16s ease-out;
+  }
+  .animate-pop-in {
+    animation: popIn 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .animate-dialog-in {
+    animation: dialogIn 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .animate-toast-in {
+    animation: toastIn 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .animate-toast-out {
+    animation: toastOut 0.16s ease-in forwards;
+  }
+  .animate-card-next {
+    animation: cardNext 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   .animate-card-turn {
     animation: cardTurn 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);

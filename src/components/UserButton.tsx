@@ -46,7 +46,7 @@ export default function UserButton() {
     return (
       <button
         onClick={openAuthModal}
-        className="px-4 py-1.5 rounded-lg bg-primary-600 text-white text-sm font-medium hover:bg-primary-700 transition-colors"
+        className="press rounded-lg bg-primary-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-primary-700"
       >
         Sign in
       </button>
@@ -68,7 +68,7 @@ export default function UserButton() {
           aria-haspopup="menu"
           aria-expanded={open}
           aria-label="Account menu"
-          className="block rounded-full"
+          className="press block rounded-full"
         >
           {avatarUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -77,10 +77,10 @@ export default function UserButton() {
               alt=""
               width={36}
               height={36}
-              className="w-9 h-9 rounded-full cursor-pointer border-2 border-slate-200"
+              className="h-9 w-9 rounded-full border-2 border-line"
             />
           ) : (
-            <div className="w-9 h-9 rounded-full bg-primary-600 text-white flex items-center justify-center text-sm font-bold cursor-pointer select-none ring-2 ring-white shadow-sm">
+            <div className="flex h-9 w-9 select-none items-center justify-center rounded-full bg-primary-600 text-sm font-bold text-white shadow-sm ring-2 ring-white">
               {initials}
             </div>
           )}
@@ -89,10 +89,10 @@ export default function UserButton() {
           <div
             role="menu"
             aria-label="Account menu"
-            className="absolute right-0 top-full mt-1 block bg-white border border-slate-200 rounded-xl shadow-lg py-1 min-w-[180px] z-50"
+            className="animate-pop-in absolute right-0 top-full z-50 mt-1 block min-w-[180px] origin-top-right rounded-xl border border-line bg-white py-1 shadow-lg"
           >
             <div
-              className="px-4 py-2 text-xs text-slate-500 border-b border-slate-100 truncate"
+              className="truncate border-b border-line px-4 py-2 text-xs text-muted"
               aria-label="User account email"
             >
               {user.email}
@@ -103,7 +103,7 @@ export default function UserButton() {
                 setOpen(false);
                 setProfileOpen(true);
               }}
-              className="block w-full text-left px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
+              className="block w-full px-4 py-2 text-left text-sm text-ink transition-colors hover:bg-surface"
             >
               Profile &amp; preferences
             </button>
@@ -113,7 +113,7 @@ export default function UserButton() {
                 setOpen(false);
                 signOut();
               }}
-              className="block w-full text-left px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
+              className="block w-full px-4 py-2 text-left text-sm text-ink transition-colors hover:bg-surface"
             >
               Sign out
             </button>
