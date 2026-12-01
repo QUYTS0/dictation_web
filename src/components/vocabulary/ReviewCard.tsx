@@ -64,7 +64,7 @@ export function ReviewCard({ item, mode, revealed, onFlip, size = "compact", cap
           )}
         >
           <span className="flex items-center justify-between text-xs text-muted">
-            <span className="font-mono">{caption}</span>
+            <span className="tabular-nums">{caption}</span>
             <span className="font-semibold uppercase tracking-wider">{showGap ? "Fill the gap" : "What does it mean?"}</span>
           </span>
           {showGap ? (
@@ -81,7 +81,7 @@ export function ReviewCard({ item, mode, revealed, onFlip, size = "compact", cap
               {item.phonetic && <span className="mt-1 block font-mono text-xs text-muted">{item.phonetic}</span>}
             </span>
           )}
-          <span className="flex items-center gap-1.5 text-[11px] font-medium text-muted">
+          <span className="flex items-center gap-1.5 text-xs font-medium text-muted">
             <RotateCw size={12} aria-hidden="true" />
             {/* Touch screens have no Space key. */}
             <span className="pointer-coarse:hidden">Click or press Space to flip</span>
@@ -109,7 +109,7 @@ export function ReviewCard({ item, mode, revealed, onFlip, size = "compact", cap
           <p className={clsx("leading-relaxed text-slate-100", large ? "text-base" : "text-sm")}>
             {meaning ?? <span className="text-slate-400">No definition saved yet.</span>}
           </p>
-          <p className="rounded-lg border border-white/10 bg-white/[0.08] p-2.5 text-xs italic leading-relaxed text-indigo-100">
+          <p className="rounded-lg border border-white/10 bg-white/[0.08] p-2.5 text-sm italic leading-relaxed text-indigo-100">
             &ldquo;
             {cloze ? (
               <>
@@ -122,8 +122,8 @@ export function ReviewCard({ item, mode, revealed, onFlip, size = "compact", cap
             )}
             &rdquo;
           </p>
-          {item.note && <p className="whitespace-pre-wrap text-xs text-slate-300">{item.note}</p>}
-          <button type="button" onClick={onFlip} className="self-start text-[11px] font-medium text-slate-400 underline-offset-2 hover:text-white hover:underline">
+          {item.note && <p className="whitespace-pre-wrap text-sm text-slate-300">{item.note}</p>}
+          <button type="button" onClick={onFlip} className="self-start text-xs font-medium text-slate-300 underline-offset-2 hover:text-white hover:underline">
             Flip back
           </button>
         </div>
@@ -165,13 +165,13 @@ export function ReviewGradeButtons({
             aria-label={`${label}, next review ${interval === "today" ? "today" : `in ${interval}`}`}
             className={clsx(
               "flex items-center justify-center gap-2 rounded-lg border font-semibold press disabled:opacity-50",
-              size === "large" ? "px-4 py-3 text-sm" : "px-2.5 py-2 text-xs",
+              size === "large" ? "px-4 py-3 text-sm" : "px-2 py-2 text-sm",
               tone[grade]
             )}
           >
-            <kbd className="rounded border border-current/30 px-1 font-mono text-[10px] opacity-70">{key}</kbd>
+            <kbd className="rounded border border-current/30 px-1 font-mono text-xs">{key}</kbd>
             {busyGrade === grade ? "Saving…" : label}
-            <span className="font-mono text-[10px] font-medium opacity-70">{interval}</span>
+            <span className="font-mono text-xs font-medium">{interval}</span>
           </button>
         );
       })}

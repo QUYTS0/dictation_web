@@ -20,6 +20,19 @@ function Line({ height, width, dark }: { height: string; width: string; dark?: b
   );
 }
 
+/** A card's heading (CardHeading): icon tile, title, and the line under it. */
+function HeadingSkeleton({ width, sub = "w-40" }: { width: string; sub?: string | null }) {
+  return (
+    <div className="flex min-w-0 items-center gap-2.5">
+      <Skeleton className="size-8 shrink-0 rounded-lg" />
+      <div className="min-w-0">
+        <Line height="h-5" width={width} />
+        {sub && <Line height="h-5" width={`max-w-full ${sub}`} />}
+      </div>
+    </div>
+  );
+}
+
 /** The level bar while XP loads (in the hero itself, too). */
 export function LevelSkeleton() {
   return (
@@ -39,9 +52,9 @@ export function WeeklyTrackSkeleton() {
     <div aria-hidden="true" data-testid="weekly-track-pending" className="max-w-3xl pt-2">
       <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-0.5">
         <Line dark height="h-4" width="w-48" />
-        {/* On a phone the count takes its own line. */}
-        <span className="block w-full sm:hidden">
-          <Line dark height="h-4" width="w-32" />
+        {/* On a small phone the count takes its own line. */}
+        <span className="block max-[389px]:w-full">
+          <Line dark height="h-4" width="w-24" />
         </span>
       </div>
       <div className="grid grid-cols-7">
@@ -49,7 +62,7 @@ export function WeeklyTrackSkeleton() {
           <div key={i} className="flex flex-col items-center">
             <Skeleton dark className="mb-2 h-4 w-7" />
             <Skeleton dark className="size-6 rounded-full lg:size-7" />
-            <span className="mt-1.5 h-3" />
+            <span className="mt-1.5 h-4" />
           </div>
         ))}
       </div>
@@ -62,8 +75,8 @@ export function TodayTargetSkeleton() {
   return (
     <div aria-hidden="true" className="space-y-2">
       <div className="flex items-center justify-between gap-2">
-        <Line dark height="h-4" width="w-20" />
-        <Line dark height="h-4" width="w-20" />
+        <Line dark height="h-5" width="w-20" />
+        <Line dark height="h-5" width="w-20" />
       </div>
       <Skeleton dark className="h-2.5 w-full rounded-full" />
     </div>
@@ -114,12 +127,12 @@ export function HeroSkeleton() {
 export function ContinueSkeleton() {
   return (
     <div aria-busy="true" aria-label="Loading continue learning" className={`h-full p-5 sm:p-6 ${CARD}`}>
-      <div className="mb-3">
-        <Line height="h-4" width="w-44" />
+      <div className="mb-4">
+        <HeadingSkeleton width="w-48" sub={null} />
       </div>
       <div className="mb-4">
         <div className="mb-1">
-          <Line height="h-4" width="w-56" />
+          <Line height="h-5" width="w-56" />
         </div>
         <Line height="h-[24.75px] sm:h-[27.5px]" width="w-3/5" />
       </div>
@@ -127,20 +140,21 @@ export function ContinueSkeleton() {
         <Skeleton className="aspect-video w-full rounded-xl md:col-span-5" />
         <div className="min-w-0 space-y-3 md:col-span-7">
           <div className="space-y-2.5 rounded-xl border border-line bg-surface p-3">
-            <Line height="h-4" width="w-48" />
+            {/* Two lines on a phone and in the narrow two-column card. */}
+            <Line height="h-10 sm:h-5 lg:max-xl:h-10" width="w-48" />
             {[0, 1, 2].map((i) => (
               <div key={i}>
                 <div className="mb-1 flex items-center justify-between gap-3">
-                  <Line height="h-4" width="w-20" />
-                  <Line height="h-4" width="w-10" />
+                  <Line height="h-5" width="w-20" />
+                  <Line height="h-5" width="w-10" />
                 </div>
                 <Skeleton className="h-1.5 w-full rounded-full" />
               </div>
             ))}
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <Line height="h-4" width="w-32" />
-            <Skeleton className="h-10 w-full rounded-xl sm:w-[12rem]" />
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-3">
+            <Line height="h-5" width="w-36" />
+            <Skeleton className="h-10 w-full rounded-xl sm:w-[11.5rem] sm:grow xl:grow-0" />
           </div>
         </div>
       </div>
@@ -155,11 +169,8 @@ export function ContinueSkeleton() {
 export function LeagueSkeleton() {
   return (
     <div aria-busy="true" aria-label="Loading your league" className={`flex h-full flex-col gap-3.5 overflow-hidden p-5 ${CARD}`}>
-      <div className="flex items-center justify-between gap-2">
-        <Line height="h-4" width="w-32" />
-        <Line height="h-4" width="w-24" />
-      </div>
-      <Skeleton className="h-9 w-full rounded-lg" />
+      <HeadingSkeleton width="w-28" />
+      <Skeleton className="h-10 w-full rounded-lg" />
       <div className="flex-1 space-y-1">
         {Array.from({ length: 4 }, (_, i) => (
           <div key={i} className="flex h-[54px] items-center gap-2.5 px-2.5">
@@ -172,11 +183,13 @@ export function LeagueSkeleton() {
             <Skeleton className="h-3.5 w-14" />
           </div>
         ))}
+        {/* The "···" before the learner's own row. */}
+        <span className="block h-4 lg:hidden" />
       </div>
       <div className="border-t border-line pt-3">
-        <Line height="h-[19.5px]" width="w-4/5" />
+        <Line height="h-10 sm:max-lg:h-5 xl:h-5" width="w-4/5" />
       </div>
-      <Line height="h-4" width="w-28" />
+      <Line height="h-5" width="w-32" />
     </div>
   );
 }
@@ -189,11 +202,11 @@ export function DeckBodySkeleton() {
       <div className="flex flex-col items-start gap-3 @3xl:col-span-5">
         <Line height="h-4" width="w-16" />
         <div className="flex flex-wrap gap-2">
-          {["w-[71px]", "w-[71px]", "w-[66px]", "w-[54px]", "w-[85px]", "w-[72px]", "w-[104px]", "w-[49px]"].map((w, i) => (
-            <Skeleton key={i} className={`h-[30px] rounded-lg ${w}`} />
+          {["w-[78px]", "w-[78px]", "w-[73px]", "w-[59px]", "w-[94px]", "w-[80px]", "w-[117px]", "w-[53px]"].map((w, i) => (
+            <Skeleton key={i} className={`h-[34px] rounded-lg ${w}`} />
           ))}
         </div>
-        <Line height="h-4" width="w-12" />
+        <Line height="h-5" width="w-12" />
         <Line height="h-4" width="w-40" />
         <span className="mt-auto">
           <Line height="h-5" width="w-32" />
@@ -212,13 +225,7 @@ export function DeckSkeleton() {
   return (
     <div aria-busy="true" aria-label="Loading your review deck" className={`@container flex h-full flex-col p-5 sm:p-6 ${CARD}`}>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <Skeleton className="size-8 rounded-lg" />
-          <div>
-            <Line height="h-5" width="w-28" />
-            <Line height="h-4" width="w-40" />
-          </div>
-        </div>
+        <HeadingSkeleton width="w-28" />
         <div className="flex flex-wrap items-center gap-2">
           <DeckModeSkeleton />
           <Skeleton className="h-[30px] w-[117px] rounded-lg" />
@@ -244,21 +251,18 @@ export function WeekBarsSkeleton() {
 export function PerformanceSkeleton() {
   return (
     <div aria-busy="true" aria-label="Loading your progress" className="space-y-3.5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <Line height="h-4" width="w-44" />
-        <Line height="h-4" width="w-36" />
-      </div>
+      <HeadingSkeleton width="w-44" />
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {[true, false, false].map((chart, i) => (
           <div key={i} className={`flex flex-col gap-3 p-5 ${CARD}`}>
-            <Line height="h-4" width="w-32" />
+            <Line height="h-5" width="w-32" />
             <Line height="h-9" width="w-28" />
-            <Line height="h-[19.5px]" width="w-36" />
+            <Line height="h-5" width="w-36" />
             {chart ? (
               <>
-                {/* The video counts: two lines in the narrower three-column cards. */}
+                {/* The video counts: two lines in the narrower cards. */}
                 <div className="border-t border-line pt-3">
-                  <Line height="h-[19.5px] md:max-xl:h-[39px]" width="w-full" />
+                  <Line height="h-10 md:max-lg:h-[60px] min-[1400px]:h-5" width="w-full" />
                 </div>
                 <div className="mt-auto pt-1">
                   <WeekBarsSkeleton />
@@ -279,9 +283,9 @@ export function MistakeExampleSkeleton() {
   return (
     <div aria-busy="true" aria-label="Loading an example" className="space-y-3">
       {/* Taller on a phone, where the sentences wrap. */}
-      <Skeleton className="h-[110px] w-full rounded-lg bg-white sm:h-[62px]" />
+      <Skeleton className="h-[132px] w-full rounded-lg bg-white sm:h-[72px]" />
       <Line height="h-4" width="w-40" />
-      <Skeleton className="h-14 w-full rounded-lg bg-white" />
+      <Skeleton className="h-[84px] w-full rounded-lg bg-white sm:h-16" />
     </div>
   );
 }
@@ -291,13 +295,13 @@ export function DiagnosticsBodySkeleton() {
   return (
     <div aria-busy="true" aria-label="Loading your mistakes" className="grid items-start gap-5 @3xl:grid-cols-12">
       <div className="space-y-2.5 @3xl:col-span-5">
-        <Line height="h-4" width="w-28" />
+        <Line height="h-5" width="w-28" />
         <div className="space-y-2">
           {[0, 1, 2, 3].map((i) => (
             <div key={i} className="rounded-xl border border-line p-3">
               <div className="mb-1.5 flex justify-between">
-                <Line height="h-4" width="w-24" />
-                <Line height="h-4" width="w-14" />
+                <Line height="h-[21.5px]" width="w-24" />
+                <Line height="h-[21.5px]" width="w-14" />
               </div>
               <Skeleton className="h-1.5 w-full rounded-full" />
             </div>
@@ -306,7 +310,7 @@ export function DiagnosticsBodySkeleton() {
       </div>
       <div className="space-y-3 rounded-xl border border-line bg-surface p-4 @3xl:col-span-7">
         <Line height="h-4" width="w-36" />
-        <Line height="h-[58px] sm:h-[39px]" width="w-full" />
+        <Line height="h-[60px] sm:h-10" width="w-full" />
         <MistakeExampleSkeleton />
       </div>
     </div>
@@ -317,14 +321,8 @@ export function DiagnosticsSkeleton() {
   return (
     <div aria-hidden="true" className={`@container h-full p-5 sm:p-6 ${CARD}`}>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <Skeleton className="size-8 rounded-lg" />
-          <div>
-            <Line height="h-5" width="w-32" />
-            <Line height="h-[18px]" width="w-56" />
-          </div>
-        </div>
-        <Skeleton className="h-8 w-52 rounded-xl" />
+        <HeadingSkeleton width="w-32" sub="w-80" />
+        <Skeleton className="h-9 w-60 rounded-xl" />
       </div>
       <DiagnosticsBodySkeleton />
     </div>
@@ -334,13 +332,10 @@ export function DiagnosticsSkeleton() {
 export function AchievementsSkeleton() {
   return (
     <div aria-busy="true" aria-label="Loading achievements" className={`h-full space-y-4 p-5 ${CARD}`}>
-      <div className="flex items-center justify-between gap-2">
-        <Line height="h-4" width="w-32" />
-        <Line height="h-4" width="w-16" />
-      </div>
+      <HeadingSkeleton width="w-28" />
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
         {Array.from({ length: 6 }, (_, i) => (
-          <Skeleton key={i} className="min-h-[104px] rounded-xl" />
+          <Skeleton key={i} className="min-h-[109px] rounded-xl" />
         ))}
       </div>
     </div>

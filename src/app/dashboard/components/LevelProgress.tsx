@@ -34,7 +34,7 @@ export function LevelProgress({ xp }: { xp: XpSummary }) {
           <span className="inline-block h-2 w-2 rounded-full bg-primary-600" aria-hidden="true" />
           Level {level}
         </span>
-        <span data-testid="hero-level-xp" className="relative font-mono text-[11px] tabular-nums text-[#c7cbfa]">
+        <span data-testid="hero-level-xp" className="relative tabular-nums text-[#c7cbfa]">
           {gain !== null && (
             <span
               key={xp.totalXp}

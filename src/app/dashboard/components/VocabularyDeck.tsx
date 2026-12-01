@@ -12,6 +12,7 @@ import { vocabularyHeadline, type Source } from "@/lib/dashboard/today";
 import { invalidateAfterVocabularyReview, submitVocabularyReview, useVocabularyReviewQueueQuery } from "@/lib/queries/vocabulary";
 import type { ReviewGrade, VocabularyStatsResponse } from "@/lib/types";
 import type { DashboardSummary } from "@/lib/types/learning";
+import { CardHeading } from "./CardHeading";
 import { DeckBodySkeleton, DeckModeSkeleton } from "./DashboardSkeleton";
 
 const MAX_CHIPS = 8;
@@ -126,39 +127,36 @@ export function VocabularyDeck({
       data-testid="vocabulary-card"
       className="@container flex h-full scroll-mt-28 flex-col rounded-2xl border border-line bg-white p-5 shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40 sm:p-6"
     >
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-surface text-primary-600" aria-hidden="true">
-            <BookOpen size={16} />
-          </span>
-          <div>
-            <h2 id="vocabulary-heading" className="text-base font-bold leading-tight text-ink">
-              Review deck
-            </h2>
-            {/* min-h: the line's height, also before the counts are known. */}
-            <p className="min-h-4 text-xs text-muted">
-              {reviewLine && (
-                <span data-testid="vocab-nudge" className="font-semibold text-amber-700">
-                  {reviewLine}
-                </span>
-              )}
-              {reviewLine && saved > 0 && " · "}
-              {saved > 0 && <span>{`${saved} ${saved === 1 ? "word" : "words"} saved`}</span>}
-            </p>
+      <CardHeading
+        id="vocabulary-heading"
+        icon={BookOpen}
+        title="Review deck"
+        className="mb-5"
+        sub={
+          <>
+            {reviewLine && (
+              <span data-testid="vocab-nudge" className="font-semibold text-amber-700">
+                {reviewLine}
+              </span>
+            )}
+            {reviewLine && saved > 0 && " · "}
+            {saved > 0 && <span>{`${saved} ${saved === 1 ? "word" : "words"} saved`}</span>}
+          </>
+        }
+        action={
+          <div className="flex flex-wrap items-center gap-2">
+            {current ? <ReviewModeToggle mode={mode} onChange={setMode} /> : queue.isPending && <DeckModeSkeleton />}
+            {showReviewButton && (
+              <Link
+                href="/vocabulary/review"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-bold text-primary-600 press hover:border-primary-500/40 hover:bg-primary-50"
+              >
+                Start review <ArrowRight size={14} aria-hidden="true" />
+              </Link>
+            )}
           </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {current ? <ReviewModeToggle mode={mode} onChange={setMode} /> : queue.isPending && <DeckModeSkeleton />}
-          {showReviewButton && (
-            <Link
-              href="/vocabulary/review"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-bold text-primary-600 press hover:border-primary-500/40 hover:bg-primary-50"
-            >
-              Start review <ArrowRight size={14} aria-hidden="true" />
-            </Link>
-          )}
-        </div>
-      </div>
+        }
+      />
 
       {queue.isPending ? (
         <DeckBodySkeleton />
@@ -196,7 +194,7 @@ export function VocabularyDeck({
                         setAfterGrade(false);
                       }}
                       className={clsx(
-                        "max-w-[16rem] truncate rounded-lg border px-3 py-1.5 text-xs font-medium press",
+                        "max-w-[16rem] truncate rounded-lg border px-3 py-1.5 text-sm font-medium press",
                         selected ? "border-primary-600 bg-primary-600 text-white" : "border-line bg-surface text-ink hover:border-primary-500/40"
                       )}
                     >
@@ -206,8 +204,8 @@ export function VocabularyDeck({
                 );
               })}
             </ul>
-            {remaining.length > MAX_CHIPS && <p className="text-xs text-muted">+{remaining.length - MAX_CHIPS} more</p>}
-            <p className="text-[11px] text-muted pointer-coarse:hidden">
+            {remaining.length > MAX_CHIPS && <p className="text-sm text-muted">+{remaining.length - MAX_CHIPS} more</p>}
+            <p className="text-xs text-muted pointer-coarse:hidden">
               Keys: <kbd className="font-mono">Space</kbd> flip · <kbd className="font-mono">1</kbd>–<kbd className="font-mono">4</kbd> rate
             </p>
             <Link href="/vocabulary" className="mt-auto inline-flex items-center gap-1 text-sm font-semibold text-primary-600 hover:text-primary-700">

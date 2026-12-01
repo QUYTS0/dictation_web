@@ -32,7 +32,7 @@ export function LeaguePrivacyNotice({
   const [dismissed, setDismissed] = useState(() => !persistent && readDismissed(userId));
   if (dismissed) return null;
   return (
-    <div data-testid="league-privacy-notice" className="flex items-start gap-2.5 rounded-xl border border-line bg-surface p-3 text-xs leading-relaxed text-ink">
+    <div data-testid="league-privacy-notice" className="flex items-start gap-2.5 rounded-xl border border-line bg-surface p-3 text-sm text-ink">
       <EyeOff size={14} className="mt-0.5 shrink-0 text-muted" aria-hidden="true" />
       <div className="min-w-0 flex-1">
         <p>

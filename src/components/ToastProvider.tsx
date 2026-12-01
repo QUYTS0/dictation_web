@@ -106,8 +106,8 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                 <Icon size={14} />
               </span>
               <div className="min-w-0">
-                <p className="text-xs font-semibold leading-tight">{toast.message}</p>
-                {toast.sub && <p className="text-[11px] text-slate-300">{toast.sub}</p>}
+                <p className="text-sm font-semibold leading-tight">{toast.message}</p>
+                {toast.sub && <p className="mt-0.5 text-xs text-slate-300">{toast.sub}</p>}
               </div>
               <button
                 type="button"

@@ -43,8 +43,10 @@ interface AppHeaderProps {
  *  - below lg (phones, tablets): two rows; the tabs get their own full-width
  *    row, which scrolls sideways only on a phone.
  *  - lg: one row; "New video" is icon-only and the XP pill is hidden.
- *  - xl: the XP pill and the "New video" label come back.
- *  - 2xl: the larger tab text.
+ *  - xl: the XP pill, the "New video" label and the larger tab text come
+ *    back (tabs closer together: it all fits at 1280px with a 3-digit streak
+ *    and 5-digit XP).
+ *  - 2xl: roomier tabs.
  * If the row still runs short (long streak/XP numbers, browser zoom), the
  * tabs scroll instead of pushing the account menu off the screen.
  *
@@ -91,7 +93,7 @@ export default function AppHeader({ active }: AppHeaderProps) {
             <span className="block text-lg font-bold leading-none tracking-tight text-ink sm:text-xl">
               Dicta<span className="text-primary-600">Learn</span>
             </span>
-            <span className="text-[11px] font-medium uppercase tracking-wide text-muted">Studio</span>
+            <span className="text-xs font-medium uppercase tracking-wide text-muted">Studio</span>
           </span>
         </Link>
 
@@ -116,7 +118,7 @@ export default function AppHeader({ active }: AppHeaderProps) {
                 href={link.href}
                 aria-current={isActive ? "page" : undefined}
                 className={clsx(
-                  "shrink-0 whitespace-nowrap rounded-lg px-3 py-2 text-sm transition-colors lg:px-2.5 lg:py-1.5 lg:text-xs 2xl:px-3.5 2xl:text-sm",
+                  "shrink-0 whitespace-nowrap rounded-lg px-3 py-2 text-sm transition-colors lg:px-2.5 lg:py-1.5 lg:text-xs xl:px-2 xl:text-sm 2xl:px-3.5",
                   isActive ? "bg-primary-50 font-semibold text-primary-600" : "font-medium text-muted hover:bg-surface hover:text-ink"
                 )}
               >

@@ -12,6 +12,7 @@ import { rowsThatFit } from "@/lib/leagues/fit";
 import { formatLeagueReset, leagueName, zoneText } from "@/lib/leagues/tiers";
 import { useLeaderboardQuery } from "@/lib/queries/leaderboard";
 import type { LeagueWeekBoard } from "@/lib/types/leaderboard";
+import { CardHeading } from "./CardHeading";
 
 /** Dashboard rows per tab (at least); the full group is on /leaderboard. */
 const TOP = 3;
@@ -89,15 +90,17 @@ export function LeagueCard({ userId, board, fill = false }: { userId: string; bo
       aria-labelledby="league-heading"
       className={clsx("flex h-full flex-col gap-3.5 rounded-2xl border border-line bg-white p-5 shadow-xs", fill && "lg:absolute lg:inset-0")}
     >
-      <div className="flex items-start justify-between gap-2">
-        <h2 id="league-heading" className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-ink">
-          <Trophy size={16} className="text-reward" aria-hidden="true" />
-          {leagueName(board.tier)} League
-        </h2>
-        <span data-testid="league-reset" className="font-mono text-[11px] text-muted">
-          Resets {formatLeagueReset(board.weekEndsAt)}
-        </span>
-      </div>
+      <CardHeading
+        id="league-heading"
+        icon={Trophy}
+        tone="reward"
+        title={`${leagueName(board.tier)} League`}
+        sub={
+          <span data-testid="league-reset" className="tabular-nums">
+            Resets {formatLeagueReset(board.weekEndsAt)}
+          </span>
+        }
+      />
 
       {hidden ? (
         <div data-testid="league-hidden" className="space-y-2 text-sm text-muted">
@@ -108,7 +111,7 @@ export function LeagueCard({ userId, board, fill = false }: { userId: string; bo
         </div>
       ) : (
         <>
-          <div role="tablist" aria-label="Leaderboard period" className="relative flex gap-1 rounded-lg bg-surface p-1 text-xs font-semibold">
+          <div role="tablist" aria-label="Leaderboard period" className="relative flex gap-1 rounded-lg bg-surface p-1 text-sm font-semibold">
             <SlidingThumb index={tab === "week" ? 0 : 1} count={2} inset="0.25rem" gap="0.25rem" />
             {(["week", "all"] as const).map((t) => (
               <button
@@ -154,7 +157,7 @@ export function LeagueCard({ userId, board, fill = false }: { userId: string; bo
             ) : allTime.data ? (
               <>
                 <LeagueAllTimeRows rows={allTime.data.rows.slice(0, allTimeTop)} you={allTime.data.you} />
-                <p className="mt-2 text-[11px] text-muted">Updated hourly.</p>
+                <p className="mt-2 text-xs text-muted">Updated hourly.</p>
               </>
             ) : allTime.isError ? (
               <p className="text-sm text-muted">Couldn&apos;t load the all-time ranking.</p>
@@ -164,7 +167,7 @@ export function LeagueCard({ userId, board, fill = false }: { userId: string; bo
           </div>
 
           {tab === "week" && zone && (
-            <p data-testid="league-zone" className="border-t border-line pt-3 text-xs leading-relaxed text-muted">
+            <p data-testid="league-zone" className="border-t border-line pt-3 text-sm text-muted">
               {zone}
             </p>
           )}
@@ -173,8 +176,8 @@ export function LeagueCard({ userId, board, fill = false }: { userId: string; bo
         </>
       )}
 
-      <Link href="/leaderboard" className="mt-auto inline-flex items-center gap-1 text-xs font-semibold text-primary-600 hover:text-primary-700">
-        Full leaderboard <ArrowRight size={13} aria-hidden="true" />
+      <Link href="/leaderboard" className="mt-auto inline-flex items-center gap-1 text-sm font-semibold text-primary-600 hover:text-primary-700">
+        Full leaderboard <ArrowRight size={15} aria-hidden="true" />
       </Link>
 
       {prefsOpen && <ProfileDialog onClose={() => setPrefsOpen(false)} returnFocusRef={prefsReturnRef} />}

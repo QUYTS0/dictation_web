@@ -9,6 +9,7 @@ import { libraryPracticeHref, listeningText, practiceCoverageText } from "@/comp
 import { sentencesHeadline, sentencesToReview } from "@/lib/dashboard/today";
 import type { LibraryItem } from "@/lib/types/learning";
 import { formatLastActive } from "@/lib/utils/time";
+import { CardHeading } from "./CardHeading";
 import { NeedsReviewSentences } from "./NeedsReviewSentences";
 
 const MODE_LABEL = { dictation: "Dictation", listening: "Listening", shadowing: "Shadowing" } as const;
@@ -22,6 +23,7 @@ function ProgressRow({
   ratio,
   barClass,
   valueTestId,
+  phrase = false,
 }: {
   icon: LucideIcon;
   label: string;
@@ -29,15 +31,17 @@ function ProgressRow({
   ratio: number | null;
   barClass: string;
   valueTestId?: string;
+  /** The value is words ("Listened 72%"), not a number: no monospace. */
+  phrase?: boolean;
 }) {
   return (
     <div>
-      <div className="mb-1 flex items-center justify-between gap-3 text-xs font-medium">
+      <div className="mb-1 flex items-center justify-between gap-3 text-sm font-medium">
         <span className="flex items-center gap-1.5 text-ink">
-          <Icon size={14} aria-hidden="true" className="text-muted" />
+          <Icon size={15} aria-hidden="true" className="text-muted" />
           {label}
         </span>
-        <span data-testid={valueTestId} className="font-mono font-semibold tabular-nums text-ink">
+        <span data-testid={valueTestId} className={clsx("font-semibold tabular-nums text-ink", !phrase && "relative top-px font-mono text-[13px]")}>
           {value}
         </span>
       </div>
@@ -90,17 +94,12 @@ export function ContinueLearningCard({ item, userId }: { item: LibraryItem; user
       data-testid="continue-learning"
       className="h-full scroll-mt-28 rounded-2xl border border-line bg-white p-5 shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40 sm:p-6"
     >
-      <div className="mb-3 flex items-center gap-2">
-        <span className="h-2 w-2 rounded-full bg-primary-600" aria-hidden="true" />
-        <h2 id="continue-learning" className="text-xs font-bold uppercase tracking-wider text-primary-600">
-          Pick up where you left off
-        </h2>
-      </div>
+      <CardHeading id="continue-learning" icon={Play} title="Pick up where you left off" className="mb-4" />
 
       <article data-testid={`continue-card-${item.videoId}`} className="min-w-0">
         <div className="mb-4">
           {meta.length > 0 && (
-            <p data-testid="continue-meta" className="mb-1 text-xs text-muted">
+            <p data-testid="continue-meta" className="mb-1 text-sm text-muted">
               {meta.map((part, i) => (
                 <Fragment key={part}>
                   {i > 0 && " · "}
@@ -133,8 +132,8 @@ export function ContinueLearningCard({ item, userId }: { item: LibraryItem; user
               </span>
             </span>
             {(round || mode) && (
-              <span className="absolute inset-x-2.5 bottom-2.5 flex items-center justify-between text-[11px] font-semibold text-white">
-                {round ? <span className="rounded-md bg-black/70 px-2 py-0.5 font-mono backdrop-blur-sm">Round {round.roundNumber}</span> : <span />}
+              <span className="absolute inset-x-2.5 bottom-2.5 flex items-center justify-between text-xs font-semibold text-white">
+                {round ? <span className="rounded-md bg-black/70 px-2 py-0.5 tabular-nums backdrop-blur-sm">Round {round.roundNumber}</span> : <span />}
                 {mode && <span className="rounded-md bg-primary-600 px-2 py-0.5">{mode}</span>}
               </span>
             )}
@@ -144,7 +143,7 @@ export function ContinueLearningCard({ item, userId }: { item: LibraryItem; user
             {(bars || listening) && (
               <div className="space-y-2.5 rounded-xl border border-line bg-surface p-3">
                 {bars && coverage && (
-                  <p className="text-xs font-semibold text-ink">
+                  <p className="text-sm font-semibold text-ink">
                     Round {bars.roundNumber} progress
                     <span className="font-normal text-muted">
                       {" · "}
@@ -178,14 +177,15 @@ export function ContinueLearningCard({ item, userId }: { item: LibraryItem; user
                     ratio={listeningRatio}
                     barClass="bg-success"
                     valueTestId="continue-listening"
+                    phrase
                   />
                 )}
               </div>
             )}
 
-            <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-3">
               {resumeAt !== null ? (
-                <p data-testid="continue-resume" className="text-xs text-muted">
+                <p data-testid="continue-resume" className="text-sm text-muted">
                   Resume at <span className="font-semibold text-ink">sentence {resumeAt}</span>
                 </p>
               ) : (
@@ -193,7 +193,7 @@ export function ContinueLearningCard({ item, userId }: { item: LibraryItem; user
               )}
               <Link
                 href={href}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary-600 px-6 py-2.5 text-sm font-semibold text-white shadow-xs press hover:bg-primary-700 sm:w-auto"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary-600 px-5 py-2.5 text-sm font-semibold text-white shadow-xs press hover:bg-primary-700 sm:w-auto sm:grow xl:grow-0"
               >
                 Continue learning <ArrowRight size={16} aria-hidden="true" />
               </Link>

@@ -18,7 +18,9 @@ reference implementation: copy from them.
 - **Indigo means action.** `primary-*` for primary buttons, active nav and focus.
   `success` (teal) = done or met; `reward` (amber) = streak, XP, "today"; `danger` = errors and
   demotion. Use the signals sparingly.
-- **Numbers in mono.** Counts, XP, minutes and scores use `font-mono tabular-nums`.
+- **Numbers in mono, words not.** Counts, XP, minutes and scores ("24/58", "767 XP", "12 / 20 min")
+  use `font-mono tabular-nums`. A phrase with a number in it ("2 of 2 days so far", "460 XP to Level 8",
+  "Card 1 of 12", "Resets Mon 07:00", a tier name) is the sans font with `tabular-nums`.
 
 ## 2. Tokens
 
@@ -45,9 +47,11 @@ Rules: use the token classes (`text-ink`, `border-line`, `bg-surface` …). Don'
   `next/font` in `src/app/layout.tsx` with the `vietnamese` subset (learner text is often
   Vietnamese).
 - Page title: `text-2xl font-extrabold tracking-tight text-ink` (hero: `sm:text-3xl text-white`).
-- Section micro-label: `text-xs font-bold uppercase tracking-wider text-ink`, usually with a 16px
-  lucide icon in `text-primary-600`.
-- Body: `text-sm text-ink`; supporting: `text-xs leading-relaxed text-muted`.
+- **Card heading: always `CardHeading`** (`src/app/dashboard/components/CardHeading.tsx`): a 32px icon
+  tile, a 16px bold title, an optional line under it and an optional action. No uppercase card titles.
+- Body: `text-sm text-ink`; supporting sentences: `text-sm text-muted`.
+- Micro-labels and controls ("UP NEXT", badges, small buttons, captions): `text-xs`. **Nothing below
+  12px**, ever. Mono numbers beside 14px text: `text-[13px]` (the mono font looks larger).
 - Big metric: `font-mono text-3xl font-bold tracking-tight tabular-nums text-ink`.
 
 ## 4. Surface recipes

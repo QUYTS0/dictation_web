@@ -40,3 +40,12 @@ export function levelProgress(totalXp: number): LevelProgress {
 
 /** "4,850" — grouped digits in the viewer's locale. */
 export const formatXp = (xp: number): string => Math.round(xp).toLocaleString();
+
+/** "850", "1.2k", "12k" — at most 4 characters, for a seventh of a phone's
+ *  width. Rounded DOWN, so it never shows more than was earned. */
+export function formatXpShort(xp: number): string {
+  const n = Math.round(xp);
+  if (n < 1000) return String(n);
+  const tenths = Math.floor(n / 100);
+  return n < 10_000 && tenths % 10 !== 0 ? `${(tenths / 10).toLocaleString()}k` : `${Math.floor(n / 1000)}k`;
+}

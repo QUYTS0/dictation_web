@@ -6,7 +6,7 @@ import { Check } from "lucide-react";
 import type { DashboardWeek } from "@/lib/types/learning";
 import type { XpDay, XpSummary } from "@/lib/types/xp";
 import { dayDetails, formatDayKey, formatDayMinutesLong, formatDayMinutesShort, goalProgress, weekCountLabel, weeklyTrack, type TrackDay } from "@/lib/dashboard/week";
-import { formatXp } from "@/lib/xp/levels";
+import { formatXp, formatXpShort } from "@/lib/xp/levels";
 import { GoalRing } from "./GoalRing";
 
 type OpenDay = { index: number; pinned: boolean } | null;
@@ -22,11 +22,11 @@ function dayStatusText(day: TrackDay, xpDay: XpDay | undefined): string {
     .join(", ");
 }
 
-/** Under a day: its XP ("+85") when XP is available, else its minutes. */
+/** Under a day: its XP ("+85", "+1.2k") when XP is available, else its minutes. */
 function dayValueLabel(day: TrackDay, xpDay: XpDay | undefined, hasXp: boolean): string {
   if (day.state === "future") return "";
   if (!hasXp) return formatDayMinutesShort(day.activeSec);
-  return xpDay && xpDay.xp > 0 ? `+${formatXp(xpDay.xp)}` : "—";
+  return xpDay && xpDay.xp > 0 ? `+${formatXpShort(xpDay.xp)}` : "—";
 }
 
 /**
@@ -84,7 +84,7 @@ export function WeeklyTrack({ week, xp }: { week: DashboardWeek; xp?: XpSummary 
       <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-0.5">
         <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-300">Weekly consistency track</h2>
         {countLabel && (
-          <span className="font-mono text-xs text-slate-400" data-testid="weekly-track-count">
+          <span className="text-xs tabular-nums text-slate-400" data-testid="weekly-track-count">
             <span aria-hidden="true" className="hidden sm:inline">
               ·{" "}
             </span>
@@ -132,7 +132,7 @@ export function WeeklyTrack({ week, xp }: { week: DashboardWeek; xp?: XpSummary 
                 <span
                   aria-hidden="true"
                   className={clsx(
-                    "mb-2 h-4 text-[11px] font-semibold leading-4 tracking-wider",
+                    "mb-2 h-4 text-xs font-semibold leading-4 tracking-wide",
                     day.practiced || isToday ? "text-slate-300" : "text-slate-400"
                   )}
                 >
@@ -165,7 +165,7 @@ export function WeeklyTrack({ week, xp }: { week: DashboardWeek; xp?: XpSummary 
                 <span
                   aria-hidden="true"
                   className={clsx(
-                    "mt-1.5 h-3 font-mono text-[10px] leading-3 tabular-nums",
+                    "mt-1.5 h-4 font-mono text-xs leading-4 tracking-tighter tabular-nums sm:tracking-normal",
                     isToday ? "font-medium text-reward" : "text-slate-400"
                   )}
                 >
@@ -177,13 +177,13 @@ export function WeeklyTrack({ week, xp }: { week: DashboardWeek; xp?: XpSummary 
                     id={popoverId}
                     data-testid="day-details"
                     className={clsx(
-                      "animate-pop-in absolute bottom-full z-20 mb-1 w-max max-w-[13rem] origin-bottom rounded-lg border border-line bg-white px-3 py-2 text-left text-xs text-ink shadow-lg",
+                      "animate-pop-in absolute bottom-full z-20 mb-1 w-max max-w-[14rem] origin-bottom rounded-lg border border-line bg-white px-3 py-2 text-left text-[13px] leading-snug text-ink shadow-lg",
                       POPOVER_ALIGN[i]
                     )}
                   >
                     <p className="font-semibold">{isToday ? `Today · ${date}` : date}</p>
                     <p className="mt-0.5 text-muted">{details.parts.join(" · ")}</p>
-                    {details.xpLabel && <p className="mt-1 font-mono font-bold text-primary-600">{details.xpLabel}</p>}
+                    {details.xpLabel && <p className="mt-1 font-mono text-[13px] font-bold text-primary-600">{details.xpLabel}</p>}
                   </div>
                 )}
               </li>

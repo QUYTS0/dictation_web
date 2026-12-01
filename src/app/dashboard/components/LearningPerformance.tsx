@@ -5,6 +5,7 @@ import { formatAggregateScore } from "@/lib/practice/scoreFormat";
 import { formatDurationSeconds } from "@/lib/utils/time";
 import { formatDayKey, formatDayMinutesLong, lastSevenDays } from "@/lib/dashboard/week";
 import type { DashboardSummary, DashboardWeek } from "@/lib/types/learning";
+import { CardHeading } from "./CardHeading";
 import { WeekBarsSkeleton } from "./DashboardSkeleton";
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -76,34 +77,33 @@ export function LearningPerformance({ summary, week, weekPending = false }: { su
 
   return (
     <section aria-labelledby="progress-heading" data-testid="your-progress" className="space-y-3.5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="progress-heading" className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-ink">
-          <BarChart3 size={16} className="text-primary-600" aria-hidden="true" />
-          Learning performance
-        </h2>
-        {activeTime.trackedSince && (
-          <p className="text-xs font-medium text-muted">
-            Tracked since {new Date(activeTime.trackedSince).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}
-          </p>
-        )}
-      </div>
+      <CardHeading
+        id="progress-heading"
+        icon={BarChart3}
+        title="Learning performance"
+        sub={
+          activeTime.trackedSince
+            ? `Tracked since ${new Date(activeTime.trackedSince).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}`
+            : undefined
+        }
+      />
 
       <dl className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {metrics.map((m) => {
           const Icon = m.icon;
           return (
             <div key={m.key} data-testid={`progress-${m.key}`} className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-5 shadow-xs">
-              <dt className="flex items-center gap-1.5 text-xs font-semibold text-ink">
-                <Icon size={14} className={m.iconClass} aria-hidden="true" />
+              <dt className="flex items-center gap-1.5 text-sm font-semibold text-ink">
+                <Icon size={15} className={m.iconClass} aria-hidden="true" />
                 {m.label}
               </dt>
               <dd className="flex items-baseline gap-2">
                 <span className="font-mono text-3xl font-bold tracking-tight tabular-nums text-ink">{m.value}</span>
-                {m.suffix && <span className="font-mono text-xs text-muted">{m.suffix}</span>}
+                {m.suffix && <span className="font-mono text-sm text-muted">{m.suffix}</span>}
               </dd>
-              <dd className="text-xs leading-relaxed text-muted">{m.note}</dd>
+              <dd className="text-sm text-muted">{m.note}</dd>
               {m.key === "active" && videos.length > 0 && (
-                <dd data-testid="progress-videos" className="border-t border-line pt-3 text-xs leading-relaxed text-muted">
+                <dd data-testid="progress-videos" className="border-t border-line pt-3 text-sm text-muted">
                   {videos.join(" · ")}
                 </dd>
               )}
@@ -143,7 +143,7 @@ function SevenDayBars({ week }: { week: DashboardWeek }) {
           />
         ))}
       </div>
-      <p className="mt-1.5 text-[11px] font-medium text-muted">Last 7 days</p>
+      <p className="mt-1.5 text-xs font-medium text-muted">Last 7 days</p>
     </dd>
   );
 }

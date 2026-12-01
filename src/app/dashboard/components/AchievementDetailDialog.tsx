@@ -44,7 +44,7 @@ export function AchievementDetailDialog({ track, onClose }: { track: Achievement
       </div>
 
       <p data-testid="achievement-value" className="mb-3 rounded-xl bg-surface px-4 py-3 text-sm text-ink">
-        {info.metricLabel}: <span className="font-mono font-bold">{info.format(track.value)}</span>
+        {info.metricLabel}: <span className="font-bold tabular-nums">{info.format(track.value)}</span>
       </p>
 
       <ol aria-label={`${info.name} tiers`} className="space-y-2">

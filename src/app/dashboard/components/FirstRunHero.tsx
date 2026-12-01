@@ -43,7 +43,7 @@ export function FirstRunHero({ url, onUrlChange }: { url: string; onUrlChange: (
               </span>
               <div>
                 <p className="text-sm font-semibold">{step.title}</p>
-                <p className="mt-0.5 text-xs leading-relaxed text-slate-300">{step.detail}</p>
+                <p className="mt-0.5 text-sm text-slate-300">{step.detail}</p>
               </div>
             </li>
           ))}

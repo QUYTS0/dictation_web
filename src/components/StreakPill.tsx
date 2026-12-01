@@ -98,17 +98,17 @@ export function StreakPill({ streakDays, userId }: { streakDays: number; userId?
             <p className="mb-1.5 flex items-center gap-1 font-semibold text-reward">
               <Flame size={14} aria-hidden="true" /> {streakDays}-day streak
             </p>
-            <p className="text-[11px] leading-relaxed text-slate-300">
+            <p className="text-xs leading-relaxed text-slate-300">
               {active
                 ? "Days in a row with practice in any mode. Practice every day to keep it going."
                 : "Practice in any mode today to start a streak."}
             </p>
             {(goal || milestone !== undefined) && (
-              <dl className="mt-2.5 space-y-1 border-t border-white/10 pt-2.5 text-[11px]">
+              <dl className="mt-2.5 space-y-1 border-t border-white/10 pt-2.5 text-xs">
                 {goal && (
                   <div data-testid="streak-goal" className="flex justify-between gap-2">
                     <dt className="text-slate-400">Today&apos;s goal</dt>
-                    <dd className={clsx("font-mono font-semibold", goal.met ? "text-success" : "text-slate-200")}>
+                    <dd className={clsx("font-semibold tabular-nums", goal.met ? "text-success" : "text-slate-200")}>
                       {goal.met ? "Met ✓" : `${goal.minutes} / ${goal.goalMinutes} min`}
                     </dd>
                   </div>
@@ -116,7 +116,7 @@ export function StreakPill({ streakDays, userId }: { streakDays: number; userId?
                 {milestone !== undefined && (
                   <div data-testid="streak-milestone" className="flex justify-between gap-2">
                     <dt className="text-slate-400">Next milestone</dt>
-                    <dd className="font-mono font-semibold text-slate-200">
+                    <dd className="font-semibold tabular-nums text-slate-200">
                       {milestone ? `${milestone.days} days · ${milestone.toGo} to go` : "All passed ✓"}
                     </dd>
                   </div>

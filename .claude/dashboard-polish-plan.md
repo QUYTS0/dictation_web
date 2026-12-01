@@ -1,6 +1,6 @@
 # Dashboard polish plan: smoother and more modern
 
-Status: **approved 2026-12-01 (§11). Phases A and B built 2026-12-01 (§3, §4, results below each); C–F not started.** Builds on `dashboard-redesign-plan.md` (D1–D16) and keeps its rules: data honesty (§6.8), one home per task (D13), one amber action (D15). Item numbers are those of the review of 2026-12-01; 26 and 27 were found while planning.
+Status: **approved 2026-12-01 (§11). Phases A, B and C built 2026-12-01 (§3–§5, results below each); D–F not started.** Builds on `dashboard-redesign-plan.md` (D1–D16) and keeps its rules: data honesty (§6.8), one home per task (D13), one amber action (D15). Item numbers are those of the review of 2026-12-01; 26 and 27 were found while planning.
 
 ## 1. Baseline (measured on `48eb9bf`)
 
@@ -97,6 +97,16 @@ As built:
 - **C1. Sizes (11).** No text below 12px (22 classes today). Sentences go from `text-xs` to `text-sm`: Continue meta, deck line, league zone line, metric notes, diagnostics text. Micro-labels stay 12px. XP under a day gets a compact form (`+1.2k`) so 12px fits seven columns at 320px. Header tabs: `text-sm` from `xl` if it fits with the XP pill at 1280px (measure), else they stay as they are.
 - **C2. One heading (13).** New `CardHeading` (16px bold, 32px icon tile, optional sub-line and action): Continue, League, Review deck, Learning performance, Needs attention, Achievements. The hero keeps its own labels. Heading text and levels don't change.
 - **C3. Monospace for numbers only (14).** Phrases use the sans font with `tabular-nums`: week count, XP to next level, league reset, "Card 1 of 12", tier names, footer.
+
+**Results (2026-12-01).** Text pieces at 12px or below, 1440px: 205 of 232 → **76 of 238**; below 12px: 62 → **0** (also in popovers, dialogs, the flipped card and the grade buttons). No text below 4.5:1 in any of those states. League names cut off at 1024px: 4 → **0**. Header tabs are 14px from 1280px, and fit there with a 128-day streak and 12,340 XP. Placeholders re-matched: exact from 768px up (hero within 1px); layout shift while loading still 0.000. No sideways scroll from 320 to 1920px. The phone page is about 70px taller than the baseline (4,725 → 4,799px); phase F shortens it.
+
+As built:
+- `CardHeading` in six cards. The league's reset time, the tier count and "Tracked since" moved to the line under the title, so headings don't wrap in narrow cards.
+- Mono numbers beside 14px text are 13px: JetBrains Mono looks larger.
+- A league row's "XP" is for screen readers only where the list is narrower than 19.5rem (phones under 390px, and the 1024px layout), because the name needs the room.
+- The weekly count now fits beside its heading from 390px; below that it still takes its own line.
+- Still 12px on purpose: micro-labels, badges, the Fill the gap / Meaning switch and "Start review" (larger, they wrap on a 375px phone).
+- Not changed: `/leaderboard` keeps its own page headings (it does get the larger rows).
 
 ## 6. Phase D: cards
 

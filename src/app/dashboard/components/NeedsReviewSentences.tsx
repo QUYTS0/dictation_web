@@ -21,7 +21,7 @@ export function NeedsReviewSentences({ userId, roundId, count }: { userId: strin
       <ul className="space-y-1.5">
         {listed.map((s) => (
           <li key={s.segmentIndex} className="flex min-w-0 items-baseline gap-2 rounded-lg bg-surface px-3 py-2 text-sm text-ink">
-            <span className="shrink-0 font-mono text-[11px] text-muted">#{s.segmentIndex + 1}</span>
+            <span className="shrink-0 font-mono text-xs text-muted">#{s.segmentIndex + 1}</span>
             <span className="min-w-0 truncate">{s.text ?? `Sentence ${s.segmentIndex + 1}`}</span>
           </li>
         ))}

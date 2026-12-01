@@ -6,6 +6,7 @@ import { Award } from "lucide-react";
 import { TIER_NAMES, TRACKS, trackStatus } from "@/lib/achievements/catalog";
 import type { AchievementTierLevel, AchievementTrack, AchievementTrackId } from "@/lib/types/achievements";
 import { AchievementDetailDialog } from "./AchievementDetailDialog";
+import { CardHeading } from "./CardHeading";
 
 const TIER_ICON_CLASS: Record<AchievementTierLevel, string> = {
   1: "text-amber-600",
@@ -28,15 +29,16 @@ export function AchievementsCase({ tracks }: { tracks: AchievementTrack[] }) {
 
   return (
     <section data-testid="achievements" aria-labelledby="achievements-heading" className="h-full space-y-4 rounded-2xl border border-line bg-white p-5 shadow-xs">
-      <div className="flex items-center justify-between gap-2">
-        <h2 id="achievements-heading" className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-ink">
-          <Award size={16} className="text-primary-600" aria-hidden="true" />
-          Achievements
-        </h2>
-        <span data-testid="achievements-count" className="font-mono text-xs text-muted">
-          {unlockedTiers}/{totalTiers} tiers
-        </span>
-      </div>
+      <CardHeading
+        id="achievements-heading"
+        icon={Award}
+        title="Achievements"
+        sub={
+          <span data-testid="achievements-count" className="tabular-nums">
+            {unlockedTiers}/{totalTiers} tiers
+          </span>
+        }
+      />
 
       <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
         {tracks.map((t) => {
@@ -72,8 +74,8 @@ export function AchievementsCase({ tracks }: { tracks: AchievementTrack[] }) {
                   {current && <span className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-success ring-2 ring-white" />}
                 </span>
                 <span className="w-full" aria-hidden="true">
-                  <span className="block truncate text-[11px] font-bold leading-tight text-ink">{info.name}</span>
-                  <span className={clsx("block font-mono text-[10px]", current ? "text-ink" : "text-muted")}>{tierLabel}</span>
+                  <span className="block text-balance text-xs font-bold leading-tight text-ink">{info.name}</span>
+                  <span className={clsx("mt-0.5 block text-xs", current ? "text-ink" : "text-muted")}>{tierLabel}</span>
                   {next && (
                     <span className="mt-1.5 block h-1 w-full overflow-hidden rounded-full bg-line">
                       <span className="animate-progress-fill block h-full rounded-full bg-primary-600" style={{ width: `${pct}%` }} />

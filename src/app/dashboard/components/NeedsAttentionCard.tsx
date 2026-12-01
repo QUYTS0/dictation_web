@@ -9,6 +9,7 @@ import type { ErrorType } from "@/lib/types";
 import { errorTypeDescription, errorTypeLabel } from "@/lib/constants/errorTypes";
 import { mistakeExampleQueryOptions, useDashboardMistakeExampleQuery } from "@/lib/queries/dashboard";
 import { formatLastActive } from "@/lib/utils/time";
+import { CardHeading } from "./CardHeading";
 import { DiagnosticsBodySkeleton, MistakeExampleSkeleton } from "./DashboardSkeleton";
 
 interface ErrorPattern {
@@ -56,16 +57,16 @@ function ExamplePanel({
       style={example.isPending && keepHeightPx !== null ? { minHeight: keepHeightPx } : undefined}
     >
       <p className="text-xs font-bold uppercase tracking-wider text-ink">Example: {label}</p>
-      <p className="text-xs leading-relaxed text-muted">{errorTypeDescription(errorType)}</p>
+      <p className="text-sm text-muted">{errorTypeDescription(errorType)}</p>
       {example.isPending ? (
         <MistakeExampleSkeleton />
       ) : example.isError ? (
-        <p className="text-xs text-muted">Couldn&apos;t load an example.</p>
+        <p className="text-sm text-muted">Couldn&apos;t load an example.</p>
       ) : !example.data ? (
-        <p className="text-xs text-muted">No example to show for this type yet.</p>
+        <p className="text-sm text-muted">No example to show for this type yet.</p>
       ) : (
         <>
-          <dl data-testid="mistake-example" className="space-y-1.5 rounded-lg border border-line bg-white p-3 font-mono text-xs">
+          <dl data-testid="mistake-example" className="space-y-1.5 rounded-lg border border-line bg-white p-3 text-sm">
             <div className="flex items-start gap-2">
               <dt className="shrink-0 font-bold text-red-600">Your answer:</dt>
               <dd className="text-red-600 line-through decoration-red-300">&ldquo;{example.data.userText}&rdquo;</dd>
@@ -75,11 +76,11 @@ function ExamplePanel({
               <dd className="font-semibold text-emerald-700">&ldquo;{example.data.expectedText}&rdquo;</dd>
             </div>
           </dl>
-          <p className="text-[11px] text-muted">
+          <p className="text-xs text-muted">
             {[example.data.videoTitle, formatLastActive(example.data.createdAt)].filter(Boolean).join(" · ")}
           </p>
           {example.data.explanation && (
-            <div className="rounded-lg border border-line bg-white p-2.5 text-[11px] leading-relaxed text-ink">
+            <div className="rounded-lg border border-line bg-white p-2.5 text-sm text-ink">
               <p className="mb-0.5 font-semibold text-primary-600">Saved explanation</p>
               <p className="whitespace-pre-wrap">{example.data.explanation}</p>
             </div>
@@ -116,27 +117,24 @@ export function NeedsAttentionCard({ userId, patterns, loading }: { userId: stri
       data-testid="needs-attention"
       className="@container h-full rounded-2xl border border-line bg-white p-5 shadow-xs sm:p-6"
     >
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-danger/30 bg-danger/10 text-danger" aria-hidden="true">
-            <AlertCircle size={16} />
-          </span>
-          <div>
-            <h2 id="needs-attention-heading" className="text-base font-bold leading-tight text-ink">
-              Needs attention
-            </h2>
-            {!loading && patterns.length > 0 && <p className="mt-0.5 text-xs text-muted">{mostCommonMistakeLine(patterns)}</p>}
-          </div>
-        </div>
-        {active && (
-          <Link
-            href={`/history?errorType=${encodeURIComponent(active.errorType)}`}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-primary-600 px-4 py-2 text-xs font-bold text-white shadow-xs press hover:bg-primary-700"
-          >
-            Review {errorTypeLabel(active.errorType).toLowerCase()} mistakes <ArrowRight size={14} aria-hidden="true" />
-          </Link>
-        )}
-      </div>
+      <CardHeading
+        id="needs-attention-heading"
+        icon={AlertCircle}
+        tone="danger"
+        title="Needs attention"
+        className="mb-5"
+        sub={loading ? "" : (mostCommonMistakeLine(patterns) ?? undefined)}
+        action={
+          active && (
+            <Link
+              href={`/history?errorType=${encodeURIComponent(active.errorType)}`}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-primary-600 px-4 py-2 text-sm font-semibold text-white shadow-xs press hover:bg-primary-700"
+            >
+              Review {errorTypeLabel(active.errorType).toLowerCase()} mistakes <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+          )
+        }
+      />
 
       {loading ? (
         <DiagnosticsBodySkeleton />
@@ -145,7 +143,7 @@ export function NeedsAttentionCard({ userId, patterns, loading }: { userId: stri
       ) : (
         <div className={clsx("grid items-start gap-5 @3xl:grid-cols-12", wasLoading && "animate-content-in")}>
           <div className="space-y-2.5 @3xl:col-span-5">
-            <p className="text-xs font-semibold text-muted">Mistakes by type</p>
+            <p className="text-sm font-semibold text-muted">Mistakes by type</p>
             <ul className="space-y-2">
               {patterns.map((p) => {
                 const isActive = p.errorType === active.errorType;
@@ -165,9 +163,9 @@ export function NeedsAttentionCard({ userId, patterns, loading }: { userId: stri
                         isActive ? "border-primary-600 bg-surface" : "border-line hover:border-primary-500/40"
                       )}
                     >
-                      <span className="mb-1.5 flex justify-between text-xs">
+                      <span className="mb-1.5 flex items-baseline justify-between gap-2 text-sm">
                         <span className="font-bold text-ink">{errorTypeLabel(p.errorType)}</span>
-                        <span className="font-mono tabular-nums text-muted">
+                        <span className="font-mono text-[13px] tabular-nums text-muted">
                           {p.count} ({p.percentage}%)
                         </span>
                       </span>

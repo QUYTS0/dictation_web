@@ -35,7 +35,7 @@ export default function AppFooter() {
           <span>English listening, dictation &amp; shadowing studio</span>
         </p>
         {user && (streak || leagueRank) && (
-          <p className="flex flex-wrap items-center justify-center gap-x-2 font-mono">
+          <p className="flex flex-wrap items-center justify-center gap-x-2 tabular-nums">
             {streak && (
               <span data-testid="footer-streak">
                 Streak:{" "}

@@ -15,7 +15,7 @@ export function TodayTarget({ week, allDone = false }: { week: DashboardWeek; al
   const { minutes, goalMinutes, pct, met } = goalProgress(week);
   return (
     <div data-testid="today-target" data-met={met} className="space-y-2">
-      <div className="flex items-center justify-between gap-2 text-xs">
+      <div className="flex items-center justify-between gap-2 text-sm">
         <span className="font-medium text-slate-200">Practice time</span>
         <span data-testid="today-target-value" className={`font-mono font-bold ${met ? "text-success" : "text-reward"}`}>
           <span aria-hidden="true">
@@ -30,7 +30,7 @@ export function TodayTarget({ week, allDone = false }: { week: DashboardWeek; al
         <div className={`animate-progress-fill h-full rounded-full ${met ? "bg-success" : "bg-primary-600"}`} style={{ width: `${pct}%` }} />
       </div>
       {met && (
-        <p data-testid={allDone ? "today-all-done" : undefined} className="text-xs font-semibold text-success">
+        <p data-testid={allDone ? "today-all-done" : undefined} className="text-sm font-semibold text-success">
           {allDone ? "All done for today ✓" : "Goal met today ✓"}
         </p>
       )}
