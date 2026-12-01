@@ -5,7 +5,7 @@ import clsx from "clsx";
 import { Check } from "lucide-react";
 import type { DashboardWeek } from "@/lib/types/learning";
 import type { XpDay, XpSummary } from "@/lib/types/xp";
-import { dayDetails, formatDayKey, formatDayMinutesLong, formatDayMinutesShort, goalProgress, weeklyTrack, type TrackDay } from "@/lib/dashboard/week";
+import { dayDetails, formatDayKey, formatDayMinutesLong, formatDayMinutesShort, goalProgress, weekCountLabel, weeklyTrack, type TrackDay } from "@/lib/dashboard/week";
 import { formatXp } from "@/lib/xp/levels";
 import { GoalRing } from "./GoalRing";
 
@@ -35,7 +35,8 @@ function dayValueLabel(day: TrackDay, xpDay: XpDay | undefined, hasXp: boolean):
  * word reviews included); today is the goal ring (today's minutes toward the
  * daily goal, a check once it's met); later days are plain dots.
  * Under each day: the XP earned that day (its active minutes while XP is
- * unavailable).
+ * unavailable). The count beside the heading covers the week so far only
+ * (plan §4.5.12).
  *
  * A practiced day is a button with a details popover — hover (mouse), focus
  * (keyboard) or tap/click (pins it open); Escape, leaving or tapping outside
@@ -44,7 +45,8 @@ function dayValueLabel(day: TrackDay, xpDay: XpDay | undefined, hasXp: boolean):
  * left out. Inactive and future days have no popover.
  */
 export function WeeklyTrack({ week, xp }: { week: DashboardWeek; xp?: XpSummary }) {
-  const { days, activeCount, todayIndex } = weeklyTrack(week);
+  const { days, activeCount, countedDays, todayIndex } = weeklyTrack(week);
+  const countLabel = weekCountLabel({ activeCount, countedDays });
   const goal = goalProgress(week);
   const xpByDate = new Map((xp?.days ?? []).map((d) => [d.date, d]));
   const [open, setOpen] = useState<OpenDay>(null);
@@ -78,11 +80,17 @@ export function WeeklyTrack({ week, xp }: { week: DashboardWeek; xp?: XpSummary 
 
   return (
     <div data-testid="weekly-track" className="max-w-3xl pt-2">
-      <div className="mb-3 flex items-center gap-2">
+      {/* On a phone the count takes its own line, without the dot. */}
+      <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-0.5">
         <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-300">Weekly consistency track</h2>
-        <span className="font-mono text-xs text-slate-400" data-testid="weekly-track-count">
-          · {activeCount}/7 active
-        </span>
+        {countLabel && (
+          <span className="font-mono text-xs text-slate-400" data-testid="weekly-track-count">
+            <span aria-hidden="true" className="hidden sm:inline">
+              ·{" "}
+            </span>
+            {countLabel}
+          </span>
+        )}
       </div>
 
       <div className="relative">

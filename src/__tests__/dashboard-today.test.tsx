@@ -355,7 +355,7 @@ describe("welcome and Your progress", () => {
     const first = renderDashboard();
     const welcome = await screen.findByTestId("dashboard-welcome");
     expect(within(welcome).getByRole("heading", { name: "Welcome back, learner" })).toBeInTheDocument();
-    expect(await within(welcome).findByTestId("streak-status")).toHaveTextContent("12-day streak · today is done");
+    expect(await within(welcome).findByTestId("streak-status")).toHaveTextContent("12-day streak · kept today");
     first.unmount();
     responses.summary = summaryOf({ streakDays: 0, streakToday: today });
     renderDashboard();
@@ -710,6 +710,37 @@ describe("the hero's one amber action (plan §4.5.11)", () => {
     expect(within(hero()).getByRole("button", { name: "Start a new video" })).not.toHaveAttribute("data-next"); // quiet meanwhile
     await act(async () => releaseContinue());
     await waitFor(() => expect(amber()).toEqual([screen.getByTestId("today-row-practice")]));
+  });
+
+  it("a phone stacks welcome → Today → the week and level; from lg the week sits back under the welcome, Today beside both", async () => {
+    extras.week = weekOf(300);
+    extras.xp = xpOf(0);
+    renderDashboard();
+    await screen.findByTestId("hero-level");
+    const welcome = screen.getByTestId("hero-welcome");
+    const today = screen.getByTestId("hero-today");
+    const week = screen.getByTestId("hero-week");
+    // The page order (reading and Tab order) is the phone's; nothing is re-ordered by CSS alone.
+    expect([...welcome.parentElement!.children]).toEqual([welcome, today, week]);
+    expect(welcome).toContainElement(screen.getByTestId("streak-status"));
+    expect(today).toContainElement(screen.getByTestId("today-plan"));
+    expect(today).toContainElement(screen.getByTestId("today-row-practice"));
+    expect(week).toContainElement(screen.getByTestId("weekly-track"));
+    expect(week).toContainElement(screen.getByTestId("hero-level"));
+    expect(welcome.parentElement).toHaveClass("grid-cols-1", "lg:grid-cols-12", "lg:grid-rows-[auto_1fr]");
+    expect(welcome).toHaveClass("lg:col-span-7", "lg:col-start-1", "lg:row-start-1");
+    expect(today).toHaveClass("lg:col-span-5", "lg:col-start-8", "lg:row-start-1", "lg:row-span-2");
+    expect(week).toHaveClass("lg:col-span-7", "lg:col-start-1", "lg:row-start-2");
+  });
+
+  it("practiced today with tasks left: the streak line only says the streak is kept, the list says what's left", async () => {
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "UTC", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+    extras.week = weekOf(20 * 60);
+    responses.summary = summaryOf({ streakDays: 4, streakActiveToday: true, streakToday: today });
+    renderDashboard();
+    await screen.findByTestId("today-row-sentences");
+    expect(screen.getByTestId("streak-status")).toHaveTextContent("4-day streak · kept today");
+    expect(hero().textContent).not.toMatch(/today is done|all done/i);
   });
 
   it("the level bar sits with the week on the left, not in the Today panel", async () => {

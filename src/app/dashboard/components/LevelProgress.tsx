@@ -6,15 +6,18 @@ import { formatXp, levelProgress } from "@/lib/xp/levels";
 import type { XpSummary } from "@/lib/types/xp";
 
 /**
- * The hero's level bar (plan §1): "Level 14 · 4,850 / 5,000 XP" — total XP
- * against the next level's threshold, the bar showing progress through the
- * current level. Visually quieter than Today's target, as in the reference.
- * When the XP goes up while the page is open (e.g. it refetches after a
- * practice session), the number counts up and the gain floats up once.
+ * The hero's level bar (plan §1, §4.5.12): "Level 7 · 460 XP to Level 8" —
+ * what is left to the next level, the bar showing progress through the
+ * current one; the totals are in the screen-reader text. Visually quieter
+ * than Today's target, as in the reference. When the XP goes up while the
+ * page is open (e.g. it refetches after a practice session), the number
+ * counts down to what is left now and the gain floats up once.
  */
 export function LevelProgress({ xp }: { xp: XpSummary }) {
   const { level, nextLevelXp, pct } = levelProgress(xp.totalXp);
   const shownXp = useCountUp(xp.totalXp);
+  // Never below zero mid-count, when the level itself has just changed.
+  const shownLeft = Math.max(0, nextLevelXp - shownXp);
   // The gain since the last value seen here (state adjusted during render,
   // so no effect is needed); cleared once its float has played.
   const [prevXp, setPrevXp] = useState(xp.totalXp);
@@ -43,10 +46,10 @@ export function LevelProgress({ xp }: { xp: XpSummary }) {
             </span>
           )}
           <span aria-hidden="true">
-            {formatXp(shownXp)} / {formatXp(nextLevelXp)} XP
+            {formatXp(shownLeft)} XP to Level {level + 1}
           </span>
           <span className="sr-only">
-            {formatXp(xp.totalXp)} XP of {formatXp(nextLevelXp)} for level {level + 1}
+            {formatXp(nextLevelXp - xp.totalXp)} XP to level {level + 1}, {formatXp(xp.totalXp)} of {formatXp(nextLevelXp)} XP
           </span>
         </span>
       </div>

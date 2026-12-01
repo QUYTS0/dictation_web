@@ -203,10 +203,19 @@ describe("XP counts up on change", () => {
     expect(screen.queryByText("+60 XP")).toBeNull();
     rerender(<LevelProgress xp={xpOf(2400)} />);
     expect(screen.getByText("+60 XP")).toHaveAttribute("aria-hidden", "true");
-    expect(screen.getByTestId("hero-level-xp")).toHaveTextContent("2,400 XP of 2,800 for level 8");
-    await waitFor(() => expect(screen.getByTestId("hero-level-xp")).toHaveTextContent("2,400 / 2,800 XP"));
+    expect(screen.getByTestId("hero-level-xp")).toHaveTextContent("400 XP to level 8, 2,400 of 2,800 XP");
+    await waitFor(() => expect(screen.getByTestId("hero-level-xp")).toHaveTextContent("400 XP to Level 8"));
     fireEvent.animationEnd(screen.getByText("+60 XP"));
     expect(screen.queryByText("+60 XP")).toBeNull();
+  });
+
+  it("level bar: what is left never goes below zero while a change of level is still counting", async () => {
+    const { rerender } = render(<LevelProgress xp={xpOf(2900)} />);
+    expect(screen.getByTestId("hero-level-xp")).toHaveTextContent("700 XP to Level 9");
+    // Back into level 8 (2,800 is its end): the old total is still on screen for a moment.
+    rerender(<LevelProgress xp={xpOf(2700)} />);
+    expect(screen.getByTestId("hero-level-xp").textContent).toMatch(/^0 XP to Level 8/);
+    await waitFor(() => expect(screen.getByTestId("hero-level-xp")).toHaveTextContent("100 XP to Level 8"));
   });
 });
 

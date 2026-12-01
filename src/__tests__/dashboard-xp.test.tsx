@@ -170,11 +170,12 @@ describe("level curve (50·L·(L−1))", () => {
     expect(levelProgress(-5).level).toBe(1);
   });
 
-  it("the hero's level bar: 'Level 10 · 4,850 / 5,500 XP'", () => {
+  it("the hero's level bar: 'Level 10 · 650 XP to Level 11'; the totals are in the screen-reader text", () => {
     render(<LevelProgress xp={XP} />);
     const bar = screen.getByTestId("hero-level");
     expect(bar).toHaveTextContent("Level 10");
-    expect(screen.getByTestId("hero-level-xp")).toHaveTextContent("4,850 XP of 5,500 for level 11");
+    expect(screen.getByText("650 XP to Level 11")).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getByText("650 XP to level 11, 4,850 of 5,500 XP")).toHaveClass("sr-only");
   });
 });
 

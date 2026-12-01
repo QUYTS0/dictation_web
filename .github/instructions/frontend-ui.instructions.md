@@ -38,7 +38,9 @@ The product plan behind the current Dashboard is `.claude/dashboard-redesign-pla
   1. Monday recap banner (first visit of a league week only)
   2. Hero: welcome, streak status, weekly consistency track, level bar | **Today list** (practice
      time toward the goal, then what is left today — minutes to the goal, sentences, words — then
-     "All done for today ✓"), Start a new video
+     "All done for today ✓"), Start a new video. On a phone: welcome and streak, Today, then the
+     week and level. Only the Today list says the day is done; the streak line only says the
+     streak is kept.
   3. Continue learning (resume + its sentences to look at again), and below it
   4. the Review deck, both 8 columns, with the League card running beside both (4 columns, two
      rows; it takes their height and lists as many whole rows as fit). With no Continue card it

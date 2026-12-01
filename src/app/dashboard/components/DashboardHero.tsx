@@ -39,12 +39,17 @@ interface DashboardHeroProps {
 }
 
 /**
- * The returning learner's hero (plan §1, §4.5.1–2, §4.5.5, §4.5.11):
+ * The returning learner's hero (plan §1, §4.5.1–2, §4.5.5, §4.5.11–12):
  * welcome, streak status, the weekly consistency track (XP per day) and the
  * level bar on the left; on the right, today's panel: the Today list
  * (practice time toward the goal, then what is left, each going to its card;
  * plan §4.5.9) and "Start a new video", which opens the app's one New video
  * dialog (the header's; NewVideoDialog).
+ *
+ * Three blocks, in the order a phone stacks them: welcome, Today, the week.
+ * Today comes before the week so the amber action is on a phone's first
+ * screen; from `lg` the grid puts the week back under the welcome. The page
+ * order is the reading and Tab order at every width.
  *
  * One amber action at a time: the first open Today row while something is
  * left ("start here"); "Start a new video" only once nothing is (otherwise it
@@ -77,26 +82,19 @@ export function DashboardHero({
       className="relative overflow-hidden rounded-2xl p-6 text-white shadow-md md:p-8"
       style={HERO_SURFACE_STYLE}
     >
-      <div className="relative grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-        <div className="min-w-0 space-y-3 lg:col-span-7">
+      {/* The second row takes whatever height the Today panel adds, so the week stays right under the welcome. */}
+      <div className="relative grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-y-3">
+        <div data-testid="hero-welcome" className="min-w-0 space-y-3 lg:col-span-7 lg:col-start-1 lg:row-start-1">
           <h1 id="dashboard-welcome-heading" className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
             Welcome back, {name}
           </h1>
           <StreakStatusLine summary={summary} />
-          {week ? (
-            <WeeklyTrack week={week} xp={xp} />
-          ) : weekPending ? (
-            <div aria-hidden="true" data-testid="weekly-track-pending" className="h-[92px] max-w-3xl animate-pulse rounded-lg bg-white/[0.04]" />
-          ) : null}
-          {/* Lifetime progress, not today's: it sits with the week, not in the Today panel. */}
-          {xp && (
-            <div className="max-w-3xl pt-1">
-              <LevelProgress xp={xp} />
-            </div>
-          )}
         </div>
 
-        <div className="min-w-0 space-y-4 rounded-xl border border-white/10 bg-white/[0.04] p-5 lg:col-span-5">
+        <div
+          data-testid="hero-today"
+          className="min-w-0 space-y-4 rounded-xl border border-white/10 bg-white/[0.04] p-5 lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1"
+        >
           <TodayPlan
             week={week}
             weekPending={weekPending}
@@ -130,6 +128,22 @@ export function DashboardHero({
             </button>
           )}
         </div>
+
+        {(week || weekPending || xp) && (
+          <div data-testid="hero-week" className="min-w-0 space-y-3 lg:col-span-7 lg:col-start-1 lg:row-start-2">
+            {week ? (
+              <WeeklyTrack week={week} xp={xp} />
+            ) : weekPending ? (
+              <div aria-hidden="true" data-testid="weekly-track-pending" className="h-[92px] max-w-3xl animate-pulse rounded-lg bg-white/[0.04]" />
+            ) : null}
+            {/* Lifetime progress, not today's: it sits with the week, not in the Today panel. */}
+            {xp && (
+              <div className="max-w-3xl pt-1">
+                <LevelProgress xp={xp} />
+              </div>
+            )}
+          </div>
+        )}
       </div>
       {celebrationBurst !== null && <ConfettiBurst key={celebrationBurst} />}
       {goalOpen && <ProfileDialog onClose={() => setGoalOpen(false)} returnFocusRef={changeGoalRef} />}

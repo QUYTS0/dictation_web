@@ -21,9 +21,11 @@ export const activeMinutes = (activeSec: number) => Math.floor(Math.max(0, activ
  * local week. ✓ (done) = any practice that day, the streak's own day set.
  * Today is always the ember marker (practiced or not); later days are
  * future. Days the rolling window doesn't cover can't be practiced ones
- * (it spans two weeks), so they count as missed.
+ * (it spans two weeks), so they count as missed. `countedDays` are the days
+ * the week's count is out of: those already over, plus today once it's
+ * practiced (until then it can still be, so it isn't a miss).
  */
-export function weeklyTrack(week: DashboardWeek): { days: TrackDay[]; activeCount: number; todayIndex: number } {
+export function weeklyTrack(week: DashboardWeek): { days: TrackDay[]; activeCount: number; countedDays: number; todayIndex: number } {
   const byDate = new Map(week.days.map((d) => [d.date, d]));
   const days = WEEKDAY_LABELS.map((weekday, i): TrackDay => {
     const date = addDaysToKey(week.weekStart, i);
@@ -32,7 +34,22 @@ export function weeklyTrack(week: DashboardWeek): { days: TrackDay[]; activeCoun
     const state: TrackDayState = date === week.today ? "today" : date > week.today ? "future" : practiced ? "done" : "missed";
     return { date, weekday, state, practiced: state !== "future" && practiced, activeSec: state === "future" ? 0 : (known?.activeSec ?? 0) };
   });
-  return { days, activeCount: days.filter((d) => d.practiced).length, todayIndex: days.findIndex((d) => d.state === "today") };
+  return {
+    days,
+    activeCount: days.filter((d) => d.practiced).length,
+    countedDays: days.filter((d) => d.practiced || d.state === "missed").length,
+    todayIndex: days.findIndex((d) => d.state === "today"),
+  };
+}
+
+/**
+ * The weekly track's count (plan §4.5.12): "3 of 3 days so far", and "5 of 7
+ * days" once the week is complete — never out of days that haven't come yet.
+ * Null when there is nothing to count (Monday, before any practice).
+ */
+export function weekCountLabel({ activeCount, countedDays }: { activeCount: number; countedDays: number }): string | null {
+  if (countedDays === 0) return null;
+  return `${activeCount} of ${count(countedDays, "day", "days")}${countedDays < WEEKDAY_LABELS.length ? " so far" : ""}`;
 }
 
 /** Today's target: minutes so far against the goal (a preference only). */

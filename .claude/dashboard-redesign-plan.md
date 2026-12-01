@@ -23,6 +23,7 @@ Reference source: `C:\Users\Tri.Nguyen\source\repos\dictalearn---gamified-englis
 | D13 | One home per task (2026-11-26) | **Next up removed**: it always repeated another card. Its sentences move into the **Continue card**, the **League card** takes its place beside Continue, and the hero gets a **Today list** (what's left today, each row jumping to its card, then "All done for today ✓"). The hero button is renamed **"Start a new video"**. The end-of-round "Library" button now opens My Learning. Details in §4.5.9. |
 | D14 | League beside both (2026-11-26) | The **review deck** narrows to Continue's width (8 col) and the **League card runs beside both** (4 col, two rows), taking their height and listing **as many whole rows as fit** (at least the top 3) with the zones marked. One grid keeps the three cards in place, so none is rebuilt when the layout changes. Details in §4.5.10. |
 | D15 | One amber action (2026-11-26) | The hero has **one amber action at a time**: the **first open Today row** ("start here") while something is left, and **"Start a new video" only once nothing is** (a quiet link before that; the header's New video is on every page). A new first row, **"N min to today's goal"**, goes to the Continue card, or starts a new video when nothing is unfinished. The **level bar moves to the left column** under the weekly track, and the columns line up at the top (hero about 60px shorter). Details in §4.5.11. |
+| D16 | Hero wording and phone order (2026-11-30) | The streak line says **"kept today"**, not "today is done" (only the Today list says the day is done). **On a phone, Today comes before the week.** The level bar shows **what's left** ("460 XP to Level 8"). The week's count covers **the week so far** ("3 of 3 days so far"), not "3/7 active". Details in §4.5.12. |
 
 Defaults chosen in this plan (not asked; change them before implementation if you disagree):
 
@@ -52,9 +53,9 @@ Legend: ✅ data exists today · 🔨 built by this plan · ❌ dropped
 | Navbar sound toggle | — | ❌ | Dropped. |
 | Avatar dropdown | `UserButton` | ✅ | Add **"Profile & preferences"** (public name, leaderboard visibility, daily goal). |
 | **Hero** (navy): "Welcome back, {name}" | Welcome row, `page.tsx:189-201` | ✅ | Name = public name ?? email prefix (today: email prefix, `page.tsx:162`). Under it, the **streak status line** (§4.5.2). |
-| Hero: Weekly Consistency Track Mon–Sun, ✓ per day, ember on today, **+XP** per day | — | 🔨 | ✓ = active that local day (same day set as the streak, which now includes vocabulary review, D9). Under each day: **XP earned that day**, as in the reference. Ember marker on today. "· N/7 active". Each day opens a **details popover** (§4.5.5). |
+| Hero: Weekly Consistency Track Mon–Sun, ✓ per day, ember on today, **+XP** per day | — | 🔨 | ✓ = active that local day (same day set as the streak, which now includes vocabulary review, D9). Under each day: **XP earned that day**, as in the reference. Ember marker on today. "· N/7 active" *(since D16: "· N of N days so far")*. Each day opens a **details popover** (§4.5.5). |
 | Hero: Today's Daily Target 24/30 min + bar | — | 🔨 | Today's active minutes / goal (D3). Teal bar and a "Goal met today ✓" label when met. |
-| Hero: Level N progress bar | — | 🔨 (D1) | Real: "Level 14 · 4,850 / 5,000 XP". |
+| Hero: Level N progress bar | — | 🔨 (D1) | Real: "Level 14 · 4,850 / 5,000 XP" *(since D16: what's left, "460 XP to Level 8")*. |
 | Hero: amber "Claim Daily Streak (+25 XP)" | — | 🔨 (D10) | Same amber button, labelled **"Start today's practice"**. It opens a link box inside the hero (§4.5.1). There is no claim action: XP is calculated, and the active-day bonus (+10 XP, §3.3) is automatic. |
 | **Continue card** ("Pick up where you left off") | `ContinueLearningCard.tsx` | ✅ | Larger 5/12 thumbnail with play overlay, clickable title, CTA. Meta line = mode · Round N · last practiced (speaker/source/category ❌, not stored). Thumbnail badges: Round N + mode (duration ❌: `videos.duration_sec` exists but nothing writes it; CEFR ❌). Adds the **resume point** "Resume at sentence 13 of 58" (§4.5.6). |
 | Continue: Round N progress, 3 bars | Single coverage bar | ✅ | **All three are real:** Dictation `round.progress.coveredSentences.dictation / requiredSentenceCount`, Shadowing `…shadowing / requiredSentenceCount`, Listening `listening.coverageRatio` / "Listened through". Rows hide when their data is null. |
@@ -83,13 +84,14 @@ Hero — navy gradient, full width
 ┌ Welcome back, Tri ─────────────────────────────┬ TODAY                           ⚙ ┐
 │ Your 12-day streak ends at midnight. One       │ Practice time         11 / 15 min │
 │ sentence or one word review keeps it going.    │ ███████████░░░░                   │
-│ WEEKLY CONSISTENCY TRACK · 5/7 active          │ [○ 4 min to today's goal       ↓] │ ← amber: start here
+│ WEEKLY CONSISTENCY TRACK · 6 of 7 days         │ [○ 4 min to today's goal       ↓] │ ← amber: start here
 │ Mon  Tue  Wed  Thu  Fri  Sat  Sun              │  ○ 3 sentences need another look ↓│
 │  ✓────✓────✓────·────✓────✓────◔              │  ○ 2 words are due              ↓ │
 │ +85  +90  +110  —   +95  +140 +40              │  + Start a new video   (quiet)    │
-│ ● Level 14              4,850 / 5,000 XP       │                                   │
+│ ● Level 14              150 XP to Level 15     │                                   │
 └────────────────────────────────────────────────┴───────────────────────────────────┘
 (All done: "All done for today ✓", and [ + Start a new video ] becomes the amber button.)
+(Below lg the hero is one column: welcome and streak line, then TODAY, then the week and level.)
 8 col:    Continue learning (thumbnail + bars + resume point;      ┐  League card (weekly XP),
           its sentences to look at again + "Review sentences")     │  runs beside both: as many
 8 col:    Spaced repetition deck (Fill the gap / Meaning, grades,  │  rows as fit, zones marked
@@ -276,7 +278,7 @@ One line under "Welcome back", chosen from the summary's `streakDays` and `strea
 | State | Line |
 |---|---|
 | Streak 0 | "Ready for today's practice?" |
-| Active today | "12-day streak · today is done ✓" |
+| Active today | "12-day streak · kept today" *(D16; was "today is done", which contradicted a Today list with tasks left)* |
 | Not active today, before 18:00 | "Keep your 12-day streak going today." |
 | Not active today, from 18:00 | Phase 2: "Your 12-day streak ends at midnight. Any practice today keeps it going." Phase 3 (once word reviews count, D9): "… One sentence or one word review keeps it going." |
 | Summary is from an earlier local day (page left open past midnight) | "Ready for today's practice?" (no claim until it refetches) |
@@ -371,6 +373,13 @@ The amber "Start a new video" was the loudest thing on the page, but on most day
 - **Follow-up (same day):**
   - **One New video dialog.** "Start a new video" and the minutes row (nothing unfinished) open the header's **New video** dialog, not a box inside the hero: `NewVideoDialogProvider` (`src/components/NewVideoDialog.tsx`, mounted once in `Providers.tsx`) owns the dialog and the half-typed link, so a link typed after opening it from the hero is still there when the header's button opens it, and the other way round. Focus returns to whatever opened it. Outside the provider (a component rendered on its own) `useNewVideoDialog` gives the caller a dialog of its own. The hero's inline link box is gone; the first-run hero keeps its field.
   - **Aligned rows.** Every Today row has the same box (it bleeds 0.625rem past the panel's content edge and pads it back, with a 1px border, amber or transparent), so the circles, labels and arrows line up with "Practice time", the minutes on the right and "Start a new video" below, amber row or not.
+
+#### 4.5.12 Hero wording and phone order (D16) — done 2026-11-30
+
+- **The streak line speaks of the streak only:** "4-day streak · kept today". It said "today is done" beside a Today list that could still have sentences and words left. Only the list says the day is done ("All done for today ✓").
+- **Below `lg`, Today comes before the week.** The weekly track and level bar took about 320px before the Today list on a phone, which put the amber row under the fold on a 375×667 screen with the recap banner showing. The hero is three blocks in page order: welcome (with the streak line), Today, the week (with the level bar). From `lg` the grid places the week back under the welcome, with Today beside both, so the desktop looks the same. Nothing is re-ordered by CSS alone on a phone: the page order is the reading and Tab order at every width, so on a desktop Tab reaches Today before the day markers. The second grid row is `1fr`, so a tall Today panel never pushes the week away from the welcome. With neither the week nor XP, the week block is left out (no empty gap).
+- **Level bar:** "460 XP to Level 8" instead of "2,340 / 2,800 XP". The totals are in the screen-reader text ("460 XP to level 8, 2,340 of 2,800 XP"). The number counts down on a gain and never below zero; "+N XP" still floats up.
+- **Week count** (`weekCountLabel`): "3 of 3 days so far" instead of "3/7 active", which read as a failing score early in the week. It counts the days that are over, plus today **once it's practiced**: until then today isn't a miss (the streak line's own rule), so a perfect week reads "2 of 2 days so far" on Wednesday morning. Nothing is shown on Monday before any practice. "5 of 7 days", without "so far", once the week is complete. On a narrow phone the count takes its own line under the heading.
 
 ## 5. Phases
 

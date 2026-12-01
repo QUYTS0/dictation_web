@@ -22,13 +22,14 @@ function localHour(now: Date, timeZone: string): number {
  * any practice on the viewer's local day keeps the streak. Evaluated in the
  * zone the server used for `streakToday`; if the local date has moved on
  * since (page left open past midnight), it makes no claim until the summary
- * refetches.
+ * refetches. It speaks of the streak only: whether the day's tasks are done
+ * is the Today list's to say ("All done for today ✓", plan §4.5.12).
  */
 export function streakStatus(s: StreakFields, now: Date): { tone: StreakTone; text: string } {
   const neutral = { tone: "neutral" as const, text: "Ready for today's practice?" };
   if (s.streakDays <= 0 || localDayKey(now, s.streakTimeZone) !== s.streakToday) return neutral;
   const n = s.streakDays;
-  if (s.streakActiveToday) return { tone: "done", text: `${n}-day streak · today is done` };
+  if (s.streakActiveToday) return { tone: "done", text: `${n}-day streak · kept today` };
   if (localHour(now, s.streakTimeZone) < STREAK_URGENT_HOUR) return { tone: "nudge", text: `Keep your ${n}-day streak going today.` };
   // Since migration 046 a vocabulary review is a practice day too (D9).
   return { tone: "urgent", text: `Your ${n}-day streak ends at midnight. One sentence or one word review keeps it going.` };

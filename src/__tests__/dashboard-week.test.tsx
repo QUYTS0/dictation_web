@@ -38,7 +38,7 @@ import { ToastProvider } from "@/components/ToastProvider";
 import { WeeklyTrack } from "@/app/dashboard/components/WeeklyTrack";
 import { TodayPlan } from "@/app/dashboard/components/TodayPlan";
 import { TodayTarget } from "@/app/dashboard/components/TodayTarget";
-import { formatDayMinutesLong, formatDayMinutesShort, goalProgress, lastSevenDays, weeklyTrack } from "@/lib/dashboard/week";
+import { formatDayMinutesLong, formatDayMinutesShort, goalProgress, lastSevenDays, weekCountLabel, weeklyTrack } from "@/lib/dashboard/week";
 import { addDaysToKey, mondayOfKey, weekdayIndexMonday0 } from "@/lib/utils/streak";
 
 // ---------------------------------------------------------------- fixtures
@@ -150,8 +150,8 @@ describe("local week arithmetic", () => {
     expect(mondayOfKey("2026-03-08")).toBe("2026-03-02");
   });
 
-  it("weeklyTrack: Monday–Sunday with done / missed / today / future, today's index and the active count", () => {
-    const { days, activeCount, todayIndex } = weeklyTrack(WEEK);
+  it("weeklyTrack: Monday–Sunday with done / missed / today / future, today's index, the active and counted days", () => {
+    const { days, activeCount, countedDays, todayIndex } = weeklyTrack(WEEK);
     expect(days.map((d) => [d.weekday, d.date, d.state])).toEqual([
       ["Mon", "2026-11-23", "done"],
       ["Tue", "2026-11-24", "missed"],
@@ -162,7 +162,32 @@ describe("local week arithmetic", () => {
       ["Sun", "2026-11-29", "future"],
     ]);
     expect(activeCount).toBe(2); // last week's Thursday is not this week
+    expect(countedDays).toBe(3); // Mon, Tue and today (practiced)
     expect(todayIndex).toBe(2);
+  });
+
+  it("weekCountLabel: out of the week so far, never out of days still to come; today counts once it's practiced", () => {
+    const label = (today: string, ...practiced: string[]) =>
+      weekCountLabel(
+        weeklyTrack({
+          ...weekOf({ today }),
+          days: Array.from({ length: 7 }, (_, i) => addDaysToKey("2026-11-23", i)).map((date) => ({ date, practiced: practiced.includes(date), activeSec: 0 })),
+        })
+      );
+    const [mon, tue, wed, thu, fri, sat, sun] = Array.from({ length: 7 }, (_, i) => addDaysToKey("2026-11-23", i));
+    // Monday: nothing to count until it's practiced.
+    expect(label(mon)).toBeNull();
+    expect(label(mon, mon)).toBe("1 of 1 day so far");
+    // A perfect week reads as one, also before today's practice.
+    expect(label(wed, mon, tue)).toBe("2 of 2 days so far");
+    expect(label(wed, mon, tue, wed)).toBe("3 of 3 days so far");
+    // Missed days do count.
+    expect(label(tue)).toBe("0 of 1 day so far");
+    expect(label(thu, mon, thu)).toBe("2 of 4 days so far");
+    // Sunday: complete only once it's practiced.
+    expect(label(sun, mon, tue, wed, fri)).toBe("4 of 6 days so far");
+    expect(label(sun, mon, tue, wed, fri, sun)).toBe("5 of 7 days");
+    expect(label(sun, mon, tue, wed, thu, fri, sat, sun)).toBe("7 of 7 days");
   });
 
   it("goalProgress: whole minutes rounded down — met only once the goal is really reached", () => {
@@ -189,7 +214,7 @@ describe("local week arithmetic", () => {
 describe("WeeklyTrack + day details (plan §4.5.5, Phase 4)", () => {
   it("count, markers and minute labels; only practiced days are buttons, each named with its date and time", () => {
     render(<WeeklyTrack week={WEEK} />);
-    expect(screen.getByTestId("weekly-track-count")).toHaveTextContent("· 2/7 active");
+    expect(screen.getByTestId("weekly-track-count")).toHaveTextContent("· 2 of 3 days so far");
     const list = screen.getByRole("list", { name: "This week, Monday to Sunday" });
     expect(within(list).getAllByRole("listitem").map((li) => li.dataset.state)).toEqual(["done", "missed", "today", "future", "future", "future", "future"]);
     expect(within(list).getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual([
@@ -201,6 +226,12 @@ describe("WeeklyTrack + day details (plan §4.5.5, Phase 4)", () => {
     expect(screen.getByTestId("track-day-2026-11-27")).toHaveTextContent("Fri, Nov 27: upcoming");
     expect(screen.getByTestId("track-day-2026-11-23")).toHaveTextContent("22m");
     expect(screen.queryByTestId("day-details")).toBeNull();
+  });
+
+  it("Monday before any practice: no count at all (never '0 of …')", () => {
+    render(<WeeklyTrack week={weekOf({ today: "2026-11-23" })} />);
+    expect(screen.getByRole("heading", { name: "Weekly consistency track" })).toBeInTheDocument();
+    expect(screen.queryByTestId("weekly-track-count")).toBeNull();
   });
 
   it("keyboard: focus opens the day's details (date, minutes, Active); Escape and blur close them", () => {
@@ -366,6 +397,7 @@ describe("Dashboard hero and Learning performance with the week", () => {
     await waitFor(() => expect(weekGets()).toBe(1));
     await waitFor(() => expect(within(hero).queryByTestId("weekly-track-pending")).toBeNull());
     expect(within(hero).queryByTestId("weekly-track")).toBeNull();
+    expect(within(hero).queryByTestId("hero-week")).toBeNull(); // no empty block (and gap) left behind either
     expect(within(hero).queryByTestId("today-target")).toBeNull();
     expect(within(hero).getByRole("button", { name: "Start a new video" })).toBeInTheDocument();
     await screen.findByTestId("your-progress");

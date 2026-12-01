@@ -148,8 +148,8 @@ describe("streakStatus (plan §4.5.2)", () => {
     expect(streakStatus({ ...base, streakDays: 0 }, morning)).toEqual({ tone: "neutral", text: "Ready for today's practice?" });
   });
 
-  it("already practiced today → done", () => {
-    expect(streakStatus({ ...base, streakActiveToday: true }, evening)).toEqual({ tone: "done", text: "12-day streak · today is done" });
+  it("already practiced today → the streak is kept (never 'today is done': that's the Today list's claim)", () => {
+    expect(streakStatus({ ...base, streakActiveToday: true }, evening)).toEqual({ tone: "done", text: "12-day streak · kept today" });
   });
 
   it(`not practiced yet: a nudge before ${STREAK_URGENT_HOUR}:00 local, the urgent line from then on`, () => {
