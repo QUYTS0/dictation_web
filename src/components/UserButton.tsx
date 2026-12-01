@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/context/auth";
 import { ProfileDialog } from "@/components/ProfileDialog";
+import { Skeleton } from "@/components/Skeleton";
 
 /**
  * Shows a "Sign in" button for guests, or a compact user avatar with a
@@ -38,7 +39,8 @@ export default function UserButton() {
     };
   }, [open]);
 
-  if (loading) return null;
+  // Its place is kept while the session loads.
+  if (loading) return <Skeleton className="h-9 w-9 shrink-0 rounded-full" />;
 
   if (!user) {
     return (

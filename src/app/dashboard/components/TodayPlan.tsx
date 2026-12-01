@@ -5,6 +5,7 @@ import clsx from "clsx";
 import { ArrowDown, Circle, CircleCheck, Clock, Plus, SlidersHorizontal } from "lucide-react";
 import { isOpenRow, type TodayRow } from "@/lib/dashboard/today";
 import type { DashboardWeek } from "@/lib/types/learning";
+import { TodayRowSkeleton, TodayTargetSkeleton } from "./DashboardSkeleton";
 import { TodayTarget } from "./TodayTarget";
 
 /** A Today row's destination: the card that owns the task. */
@@ -24,12 +25,16 @@ export const AMBER_ACTION =
 const ROW_BASE = "group -mx-2.5 flex w-[calc(100%+1.25rem)] items-center gap-2.5 rounded-lg px-[calc(0.625rem-1px)] py-2 text-left text-sm";
 const ROW_QUIET = "border border-transparent text-slate-100 transition-colors hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60";
 const ROW_NEXT = AMBER_ACTION;
+/** The most rows there can be (practice, sentences, words): the place kept while some are unknown. */
+const MAX_ROWS = 3;
 
 interface TodayPlanProps {
   /** The goal part; undefined while loading (`weekPending`) or unavailable. */
   week: DashboardWeek | undefined;
   weekPending: boolean;
   rows: TodayRow[];
+  /** Some source hasn't answered yet: keep the place of the rows still unknown. */
+  pending?: boolean;
   allDone: boolean;
   /** Single out the first open row as the amber "start here" (every source has answered). */
   highlightFirst: boolean;
@@ -86,14 +91,28 @@ function JumpRow({ target, label, next, onJump }: { target: TodayJumpTarget; lab
  * at again, words to review — each going to the ONE card that owns the task,
  * and "All done for today ✓" once everything is clear. The first open row is
  * the hero's amber "start here". Nothing it can't know is shown as zero or as
- * done.
+ * done: while a source is loading, the rows it may bring are blank lines under
+ * the known ones, so the list keeps its height as they arrive.
  */
-export function TodayPlan({ week, weekPending, rows, allDone, highlightFirst, onChangeGoal, changeGoalRef, onJump, onStartNewVideo }: TodayPlanProps) {
-  if (!week && !weekPending && rows.length === 0) return null;
+export function TodayPlan({
+  week,
+  weekPending,
+  rows,
+  pending = false,
+  allDone,
+  highlightFirst,
+  onChangeGoal,
+  changeGoalRef,
+  onJump,
+  onStartNewVideo,
+}: TodayPlanProps) {
+  const unknownRows = pending ? Math.max(0, MAX_ROWS - rows.length) : 0;
+  if (!week && !weekPending && rows.length + unknownRows === 0) return null;
   const nextIndex = highlightFirst ? rows.findIndex(isOpenRow) : -1;
   return (
     <section data-testid="today-plan" aria-labelledby="today-heading" className="space-y-3">
-      <div className="flex items-center justify-between gap-2">
+      {/* min-h: the goal button's height, also before it's there. */}
+      <div className="flex min-h-[22px] items-center justify-between gap-2">
         <h2 id="today-heading" className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-200">
           <Clock size={16} className="text-slate-300" aria-hidden="true" />
           Today
@@ -115,10 +134,10 @@ export function TodayPlan({ week, weekPending, rows, allDone, highlightFirst, on
       {week ? (
         <TodayTarget week={week} allDone={allDone} />
       ) : weekPending ? (
-        <div aria-hidden="true" className="h-11 animate-pulse rounded-lg bg-white/[0.04]" />
+        <TodayTargetSkeleton />
       ) : null}
 
-      {rows.length > 0 && (
+      {rows.length + unknownRows > 0 && (
         <ul aria-label="Today's tasks" className="space-y-1 border-t border-white/10 pt-2.5">
           {rows.map((row, i) => {
             const next = i === nextIndex;
@@ -154,6 +173,9 @@ export function TodayPlan({ week, weekPending, rows, allDone, highlightFirst, on
               </li>
             );
           })}
+          {Array.from({ length: unknownRows }, (_, i) => (
+            <TodayRowSkeleton key={`pending-${i}`} />
+          ))}
         </ul>
       )}
     </section>

@@ -1,13 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState, type Ref } from "react";
 import Link from "next/link";
 import clsx from "clsx";
+import { useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, ArrowRight } from "lucide-react";
 import type { ErrorType } from "@/lib/types";
 import { errorTypeDescription, errorTypeLabel } from "@/lib/constants/errorTypes";
-import { useDashboardMistakeExampleQuery } from "@/lib/queries/dashboard";
+import { mistakeExampleQueryOptions, useDashboardMistakeExampleQuery } from "@/lib/queries/dashboard";
 import { formatLastActive } from "@/lib/utils/time";
+import { DiagnosticsBodySkeleton, MistakeExampleSkeleton } from "./DashboardSkeleton";
 
 interface ErrorPattern {
   errorType: ErrorType;
@@ -31,16 +33,32 @@ export function mostCommonMistakeLine(patterns: ErrorPattern[]): string | null {
   return `${list} are your most common recorded mistakes.`;
 }
 
-function ExamplePanel({ userId, errorType }: { userId: string | undefined; errorType: ErrorType }) {
+function ExamplePanel({
+  userId,
+  errorType,
+  ref,
+  keepHeightPx,
+}: {
+  userId: string | undefined;
+  errorType: ErrorType;
+  ref: Ref<HTMLDivElement>;
+  /** The panel's height before the type changed: kept while the new example loads. */
+  keepHeightPx: number | null;
+}) {
   const example = useDashboardMistakeExampleQuery(userId, errorType);
   const label = errorTypeLabel(errorType);
 
   return (
-    <div data-testid="mistake-example-panel" className="space-y-3 rounded-xl border border-line bg-surface p-4">
+    <div
+      ref={ref}
+      data-testid="mistake-example-panel"
+      className="space-y-3 rounded-xl border border-line bg-surface p-4"
+      style={example.isPending && keepHeightPx !== null ? { minHeight: keepHeightPx } : undefined}
+    >
       <p className="text-xs font-bold uppercase tracking-wider text-ink">Example: {label}</p>
       <p className="text-xs leading-relaxed text-muted">{errorTypeDescription(errorType)}</p>
       {example.isPending ? (
-        <div aria-busy="true" aria-label="Loading an example" className="h-16 animate-pulse rounded-lg bg-white" />
+        <MistakeExampleSkeleton />
       ) : example.isError ? (
         <p className="text-xs text-muted">Couldn&apos;t load an example.</p>
       ) : !example.data ? (
@@ -76,10 +94,20 @@ function ExamplePanel({ userId, errorType }: { userId: string | undefined; error
  * "Needs attention · error diagnostics" (plan §1): selectable frequency
  * bars, and for the selected type its meaning, the latest real mistake of
  * that type and its saved explanation, plus a link to all of them in
- * History (which reads `?errorType=`).
+ * History (which reads `?errorType=`). Pointing at a type reads its example
+ * ahead; while one loads, the panel keeps its height (never the old example
+ * under the new heading).
  */
 export function NeedsAttentionCard({ userId, patterns, loading }: { userId: string | undefined; patterns: ErrorPattern[]; loading: boolean }) {
+  const queryClient = useQueryClient();
   const [selected, setSelected] = useState<ErrorType | null>(null);
+  const [keepHeightPx, setKeepHeightPx] = useState<number | null>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  // The placeholder was on screen: the diagnostics fade in over it.
+  const [wasLoading] = useState(loading);
+  const readAhead = (errorType: ErrorType) => {
+    if (userId) void queryClient.prefetchQuery(mistakeExampleQueryOptions(userId, errorType));
+  };
   const active = patterns.find((p) => p.errorType === selected) ?? patterns[0] ?? null;
 
   return (
@@ -111,11 +139,11 @@ export function NeedsAttentionCard({ userId, patterns, loading }: { userId: stri
       </div>
 
       {loading ? (
-        <p className="text-sm text-muted">Loading…</p>
+        <DiagnosticsBodySkeleton />
       ) : !active ? (
         <p className="text-sm text-muted">No mistakes recorded yet.</p>
       ) : (
-        <div className="grid items-start gap-5 @3xl:grid-cols-12">
+        <div className={clsx("grid items-start gap-5 @3xl:grid-cols-12", wasLoading && "animate-content-in")}>
           <div className="space-y-2.5 @3xl:col-span-5">
             <p className="text-xs font-semibold text-muted">Mistakes by type</p>
             <ul className="space-y-2">
@@ -126,7 +154,12 @@ export function NeedsAttentionCard({ userId, patterns, loading }: { userId: stri
                     <button
                       type="button"
                       aria-pressed={isActive}
-                      onClick={() => setSelected(p.errorType)}
+                      onPointerEnter={() => readAhead(p.errorType)}
+                      onFocus={() => readAhead(p.errorType)}
+                      onClick={() => {
+                        setKeepHeightPx(panelRef.current?.offsetHeight ?? null);
+                        setSelected(p.errorType);
+                      }}
                       className={clsx(
                         "w-full rounded-xl border p-3 text-left transition-colors",
                         isActive ? "border-primary-600 bg-surface" : "border-line hover:border-primary-500/40"
@@ -151,7 +184,7 @@ export function NeedsAttentionCard({ userId, patterns, loading }: { userId: stri
             </ul>
           </div>
           <div className="@3xl:col-span-7">
-            <ExamplePanel userId={userId} errorType={active.errorType} />
+            <ExamplePanel ref={panelRef} userId={userId} errorType={active.errorType} keepHeightPx={keepHeightPx} />
           </div>
         </div>
       )}

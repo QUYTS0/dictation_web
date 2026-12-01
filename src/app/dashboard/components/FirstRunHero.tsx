@@ -1,7 +1,7 @@
 "use client";
 
 import { AddVideoForm } from "@/components/AddVideoForm";
-import { HERO_SURFACE_STYLE } from "./DashboardHero";
+import { HERO_SURFACE_STYLE } from "./heroSurface";
 
 const STEPS = [
   { title: "Listen", detail: "Play the video one sentence at a time." },

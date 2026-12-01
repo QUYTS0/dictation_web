@@ -6,6 +6,7 @@ import clsx from "clsx";
 import { Headphones, Plus } from "lucide-react";
 import UserButton from "@/components/UserButton";
 import { useNewVideoDialog } from "@/components/NewVideoDialog";
+import { Skeleton } from "@/components/Skeleton";
 import { StreakPill } from "@/components/StreakPill";
 import { XpPill } from "@/components/XpPill";
 import { useAuth } from "@/context/auth";
@@ -46,11 +47,14 @@ interface AppHeaderProps {
  *  - 2xl: the larger tab text.
  * If the row still runs short (long streak/XP numbers, browser zoom), the
  * tabs scroll instead of pushing the account menu off the screen.
+ *
+ * While the session, the streak or XP loads, their place is kept, so the
+ * tabs don't shift as each arrives.
  */
 export default function AppHeader({ active }: AppHeaderProps) {
-  const { user } = useAuth();
-  const streak = useStreakQuery(user?.id).data;
-  const xp = useXpQuery(user?.id).data;
+  const { user, loading } = useAuth();
+  const { data: streak, isPending: streakPending } = useStreakQuery(user?.id);
+  const { data: xp, isPending: xpPending } = useXpQuery(user?.id);
   // The app's one New video dialog (also opened by the Dashboard hero); it keeps a half-typed link.
   const newVideo = useNewVideoDialog();
   const navRef = useRef<HTMLElement>(null);
@@ -123,20 +127,36 @@ export default function AppHeader({ active }: AppHeaderProps) {
         </nav>
 
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-          {user && (
+          {/* Not known yet who's signed in: in its place, but not there (`invisible` also takes it out of the Tab order). */}
+          {(user || loading) && (
             <button
               type="button"
               onClick={newVideo.open}
               aria-haspopup="dialog"
               aria-label="New video"
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-line bg-primary-50 px-2.5 py-1.5 text-xs font-semibold text-primary-600 transition-colors hover:border-primary-500/40 hover:bg-primary-100 sm:px-3"
+              className={clsx(
+                !user && "invisible",
+                "inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-line bg-primary-50 px-2.5 py-1.5 text-xs font-semibold text-primary-600 transition-colors hover:border-primary-500/40 hover:bg-primary-100 sm:px-3"
+              )}
             >
               <Plus size={14} strokeWidth={2.25} aria-hidden="true" />
               <span className="hidden whitespace-nowrap sm:inline lg:hidden xl:inline">New video</span>
             </button>
           )}
-          {user && streak && <StreakPill streakDays={streak.streakDays} userId={user.id} />}
-          {user && xp && <XpPill totalXp={xp.totalXp} level={xp.level} />}
+          {user && streak ? (
+            <StreakPill streakDays={streak.streakDays} userId={user.id} />
+          ) : (
+            (loading || (user && streakPending)) && <Skeleton className="h-[30px] w-[82px] shrink-0 rounded-full sm:w-[86px]" />
+          )}
+          {user && xp ? (
+            <XpPill totalXp={xp.totalXp} level={xp.level} />
+          ) : (
+            (loading || (user && xpPending)) && (
+              <span className="hidden shrink-0 xl:block">
+                <Skeleton className="h-[30px] w-[158px] rounded-full" />
+              </span>
+            )
+          )}
           <UserButton />
         </div>
       </div>

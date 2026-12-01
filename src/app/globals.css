@@ -74,6 +74,12 @@ body {
     stroke-dashoffset: 81.68;
   }
 }
+/* Content taking its placeholder's place (opacity only: nothing moves). */
+@keyframes contentIn {
+  from {
+    opacity: 0;
+  }
+}
 /* A flashcard face turning into view. */
 @keyframes cardTurn {
   from {
@@ -114,6 +120,17 @@ body {
     transition:
       stroke-dashoffset 0.7s cubic-bezier(0.2, 0.8, 0.2, 1),
       stroke 0.3s ease-out;
+  }
+  /* Content that replaces a placeholder. `reveal-content` on a slot does it
+     for the card that replaces the `aria-busy` placeholder in it: the card's
+     CONTENT fades in, its surface stays solid (fading the navy hero itself
+     would flash the light page through it). In Learning performance the
+     cards are one level down, in its <dl>. Only where a placeholder really
+     was on screen: cached content just appears. */
+  .animate-content-in,
+  .reveal-content > :not([aria-busy]) > :not(dl),
+  .reveal-content > :not([aria-busy]) > dl > * > * {
+    animation: contentIn 0.18s ease-out;
   }
   .animate-card-turn {
     animation: cardTurn 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);

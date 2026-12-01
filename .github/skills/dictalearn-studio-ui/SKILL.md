@@ -59,11 +59,15 @@ Rules: use the token classes (`text-ink`, `border-line`, `bg-surface` …). Don'
 // Inset / secondary block inside a card
 <div className="rounded-xl bg-surface p-3">…</div>
 
-// Loading placeholder (same footprint as the card it replaces)
-<div aria-busy="true" aria-label="Loading …" className="min-h-[180px] animate-pulse rounded-2xl border border-line bg-white" />
+// Loading placeholder: the card's own layout classes with Skeleton blocks the size of the
+// content, so nothing moves when it arrives (see DashboardSkeleton.tsx). Never "Loading…" text.
+import { Skeleton } from "@/components/Skeleton";
+<div aria-busy="true" aria-label="Loading …" className="rounded-2xl border border-line bg-white p-5 shadow-xs">
+  <Skeleton className="h-4 w-32" />
+</div>
 
 // The navy hero — use the shared style, don't re-invent the gradient
-import { HERO_SURFACE_STYLE } from "@/app/dashboard/components/DashboardHero";
+import { HERO_SURFACE_STYLE } from "@/app/dashboard/components/heroSurface";
 <section className="relative overflow-hidden rounded-2xl p-6 text-white shadow-md md:p-8" style={HERO_SURFACE_STYLE}>
   <div className="rounded-xl border border-white/10 bg-white/[0.04] p-5">…</div> {/* inner panel */}
 </section>
@@ -120,7 +124,14 @@ Motion confirms that something just changed or appeared. It is never decoration.
   `animate-progress-fill` (bars with an inline `width`: fill from empty, slide on change),
   `animate-bar-grow` (vertical chart bars), `animate-ring-fill` (the goal ring's arc),
   `animate-card-turn` (a flashcard face turning in after a flip), `animate-xp-gain` (the
-  "+N XP" float; hidden under reduced motion). Add new ones the same way.
+  "+N XP" float; hidden under reduced motion), `animate-content-in` (content replacing a
+  placeholder: opacity only, 180 ms). Add new ones the same way.
+- **Content over a placeholder:** put `reveal-content` on the slot, only if its placeholder was on
+  screen when the page opened (`useReveal` in `dashboard/page.tsx`); cached content just appears.
+  The card's content fades and its surface stays solid: fading the navy hero itself would flash
+  the light page through it.
+- **Keep the place** of anything that arrives later (header pills, the recap, unknown Today rows).
+  A placeholder never shows a value.
 - **On change, from code:** `playOnce(el, keyframes, options)` from `src/lib/motion.ts` (Web
   Animations API) with `POP_IN` or `BUMP`. It does nothing under reduced motion or in jsdom.
   Examples: the goal ring's check when the goal is met, the header flame when the streak grows,

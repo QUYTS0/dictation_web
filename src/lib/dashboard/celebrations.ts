@@ -1,3 +1,5 @@
+import { mondayOfKey } from "@/lib/utils/streak";
+
 /**
  * Celebrations (plan §4.5.7): the first Dashboard visit after the daily
  * goal is met or a level is gained plays the confetti once and shows a
@@ -60,6 +62,19 @@ export function writeCelebrationMemory(userId: string, memory: CelebrationMemory
 }
 
 const recapKey = (userId: string) => `dictalearn:weekly-recap-seen:${userId}`;
+
+/**
+ * Whether this league week's recap may still show in this browser, asked
+ * before XP has answered (to keep its place). Only reads: `claimWeeklyRecap`
+ * decides. The league week starts Monday 00:00 UTC.
+ */
+export function recapExpected(userId: string, now: Date): boolean {
+  try {
+    return window.localStorage.getItem(recapKey(userId)) !== mondayOfKey(now.toISOString().slice(0, 10));
+  } catch {
+    return false; // Storage blocked: the recap can't be claimed, so it never shows.
+  }
+}
 
 /**
  * The Monday recap is shown on the first Dashboard visit of a league week.

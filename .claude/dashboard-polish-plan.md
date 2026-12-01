@@ -1,0 +1,136 @@
+# Dashboard polish plan: smoother and more modern
+
+Status: **approved 2026-12-01 (§11). Phase A built 2026-12-01 (§3, results below); B–F not started.** Builds on `dashboard-redesign-plan.md` (D1–D16) and keeps its rules: data honesty (§6.8), one home per task (D13), one amber action (D15). Item numbers are those of the review of 2026-12-01; 26 and 27 were found while planning.
+
+## 1. Baseline (measured on `48eb9bf`)
+
+Headless Edge, production build, every card filled with sample data. Load numbers use simulated delays (sign-in 220 ms, APIs 300–900 ms), so they are for comparing before and after, not live numbers.
+
+| Measure | Now | Target |
+|---|---|---|
+| Layout shift while loading, 1440 / 390 | 0.339 / 0.810 | ≤ 0.10 / ≤ 0.10 |
+| "Loading…" text screen | about 420 ms | never |
+| Text pieces ≤ 12px / below 12px (of 232) | 205 / 62 | ≤ 80 / 0 |
+| Lowest contrast of grey text on light surfaces | 3.89:1 | ≥ 4.5:1 |
+| Buttons with a pointer cursor | 0 of 39 | all enabled ones |
+| Phone header / page height (390px) | 103px / 4,725px | 56px / ≤ 3,600px |
+| Phone controls smaller than 32px | 28 | 0 |
+| Header stays while scrolling | not on My Learning, Bookmarks, History | every page |
+
+## 2. Order
+
+Each phase is one commit and can ship alone. The shared header (E) now comes **before** the phone work (F), because the bottom tab bar lives in it.
+
+| Phase | Items | Size | Risk |
+|---|---|---|---|
+| **A. Loading** | 1, 2, 3, 4, 9 | M | Medium (touches sign-in) |
+| **B. Feedback and contrast** | 5, 6, 7, 8, 12, 26, 27 | M | Low |
+| **C. Text and headings** | 11, 13, 14 | M | Low, wide |
+| **D. Cards** | 15–21 | M–L | Low |
+| **E. Shared header and page transitions** | 10 | M–L | **Highest** |
+| **F. Phone** | 22, 23, 24 | M | Medium |
+| G. Dark mode | 25 | L | Not scheduled (§9) |
+
+## 3. Phase A: loading
+
+**A1. Show the page as soon as the stored session is known (2).** `src/context/auth.tsx`
+- `onAuthStateChange` also sets `loading` to false. Its first event carries the stored session, after any token refresh. In the measured run the data requests started 250 ms before the page stopped saying "Loading…".
+- `getUser()` stays as the check. Same user id: keep the same object. Rejected session: sign out. **Network error: keep the user.** Today a network error looks like being signed out.
+- Safe because the server decides: all 13 endpoints the Dashboard reads call `getUser()` themselves (checked). A revoked session can show an empty shell for one round trip, never data.
+- Tests: new `auth-loading.test.tsx` (stored session; none; rejected; network error; different account). `auth-shadowing-cache.test.tsx` must pass unchanged.
+
+**A2. Placeholders with the real shape and size (1).** New `src/components/Skeleton.tsx` (one block) and `src/app/dashboard/components/DashboardSkeleton.tsx`, used by the sign-in wait, the `Suspense` fallback and each card slot, so the prerendered HTML already has the layout. Keep today's `aria-label`s (tests use them).
+
+| Card | Now | Real 390 / 768 / 1024 / 1440 |
+|---|---|---|
+| Hero | 148 | 639 / 644 / 363 / 363 |
+| Continue | 180 | 640 / 401 / 429 / 401 |
+| League | 320 | 550 / 530 / fills its slot |
+| Deck (whole card) | 170 for the card area, under the real heading | 569 / 443 / 481 / 291 |
+| Performance | 168 | 626 / 302 / 302 / 283 |
+| Needs attention | one line | 793 / 671 / 671 / 385 |
+| Achievements | 260 | 408 / 294 / row height |
+
+- Use the same layout classes as the real card, not fixed pixel heights, so later phases don't break the match.
+- Inside the hero: `TodayPlan` keeps three lines while a source is pending (known rows first, then blank lines); the level bar keeps 41px while XP is pending. Nothing unknown is shown as zero or done. A day with fewer tasks settles once, by at most about 80px.
+- A guest sees placeholders, then the sign-in card (today: text, then the card).
+
+**A3. Late arrivals don't push (3).**
+- Header: while loading, reserve New video, the streak pill (86×30), the XP pill from `xl` (158×30) and the avatar (36×36).
+- Weekly recap: new `recapExpected(userId, now)` in `celebrations.ts` reads the remembered week **without claiming it**. If this week's recap may still show, reserve its line (50px, 66px on a phone) until XP answers.
+
+**A4. Fade in over the placeholder (4).** `.animate-content-in`: opacity only, 180 ms. Used only where a placeholder was really on screen, so cached visits don't flicker.
+
+**A5. Needs attention (9).** Keep the panel's height while an example loads (today it goes 277 → 158 → 258px), replace "Loading…" with a placeholder, and prefetch a type's example on hover or focus. *Changed from the review:* not the old example under the new heading, which would be wrong for a moment.
+
+**Results (2026-12-01, same delays as §1).** Layout shift 0.339 → **0.000** (1440) and 0.810 → **0.000** (390), also 0.000 at 768 and 1024 and 0.0003 at 1920, with and without the recap, with motion on and reduced. The layout is in the first HTML; "Loading…" never shows. Unusual learners settle once: nothing to resume 0.102 (1440), week request failing 0.126 (390), new learner 0.111 (390), guest 0.096 (390), goal met with no tasks 0.015. Cached return to the Dashboard: no placeholder, no fade.
+
+As built:
+- `reveal-content` fades the card's **content**, not the card: fading the navy hero itself flashed the light page through it.
+- Signed out is still decided by the server check, so a guest never sees a premature sign-in card; only a *known* stored session skips the wait.
+- A rejected session is a 4xx other than 408/429. Anything else (offline, 5xx, rate limit) keeps the stored user.
+- `HERO_SURFACE_STYLE` moved to `heroSurface.ts` (the placeholder needs it too).
+- The weekly recap claims its week before paint (`useLayoutEffect`), so it takes its place without a gap.
+- Not reserved: the second line of wrapped text at 320px, "+N more" counts that depend on the data.
+
+## 4. Phase B: feedback and contrast
+
+- **B1. Buttons (7).** `globals.css` base layer: `cursor: pointer` on enabled buttons, tabs, radios and summaries (Tailwind 4 removed it). `.press`: scale to 0.98 for 120 ms, on primary and secondary buttons, Today rows, chips and tiles.
+- **B2. Overlays (5).** `.animate-pop-in` (fade + scale from 0.97, 160 ms): day details, streak popover, account menu. `.animate-dialog-in` (fade + 8px, 200 ms): `ModalDialog`, `AuthModal`, `ConfirmDialog`. Toasts slide in (200 ms) and fade out (160 ms). Popovers and dialogs close at once, so focus returns without a wait. The account menu also moves to the colour tokens.
+- **B3. Sliding tab (6).** One decorative `SlidingThumb` behind the existing buttons; roles and keys unchanged. Segments become equal width (`ReviewModeToggle` isn't today). 200 ms.
+- **B4. Next flashcard (8).** The next card slides in (16px, 200 ms). **No exit animation**, so grading fast with 1–4 is never delayed. Not on first load.
+- **B5. Contrast (12).** `--color-muted` `#6f7891` → `#5f6880`: at least 4.91:1 on white, page, surface and primary-50. This is app-wide. Kudos count in `muted` (the heart keeps its colour; the count is 3.14:1 today).
+- **B6. Hero labels (27, new).** Future weekday names and "—" on navy are 3.27:1 and 2.05:1 → `slate-400` (5.91:1).
+- **B7. Sticky header (26, new bug).** My Learning, Bookmarks and History wrap the page in `overflow-hidden`, so the header scrolls away. Use `overflow-x-clip`; the results page has the same wrapper.
+
+## 5. Phase C: text and headings
+
+- **C1. Sizes (11).** No text below 12px (22 classes today). Sentences go from `text-xs` to `text-sm`: Continue meta, deck line, league zone line, metric notes, diagnostics text. Micro-labels stay 12px. XP under a day gets a compact form (`+1.2k`) so 12px fits seven columns at 320px. Header tabs: `text-sm` from `xl` if it fits with the XP pill at 1280px (measure), else they stay as they are.
+- **C2. One heading (13).** New `CardHeading` (16px bold, 32px icon tile, optional sub-line and action): Continue, League, Review deck, Learning performance, Needs attention, Achievements. The hero keeps its own labels. Heading text and levels don't change.
+- **C3. Monospace for numbers only (14).** Phrases use the sans font with `tabular-nums`: week count, XP to next level, league reset, "Card 1 of 12", tier names, footer.
+
+## 6. Phase D: cards
+
+- **D1. Learning performance (15, 20).** Three cards of one height. Accuracy and Pronunciation: the number beside an 88px ring. Active practice: a 96px 7-day chart with day initials and minutes above each bar. *Changed from the review:* visible labels, not a tooltip, so touch works and there are no 7 extra Tab stops. The video counts move under the section heading. Same numbers, no trends or praise.
+- **D2. Hero on wide screens (15, 21).** Remove `max-w-3xl` from the track and level so they fill the column. *Changed from the review:* the page is not narrowed, since that width is shared by every page. The practice bar is amber until the goal is met, then teal (8.1:1; purple is 3.0:1).
+- **D3. Continue (17).** "Round 2" once (the progress panel). Shade only the bottom of the thumbnail. Larger image with fallback: YouTube answers a missing size with a 120px image rather than an error, so check `naturalWidth` on load. Fade in on load.
+- **D4. Needs attention (16).** "Review … mistakes" becomes a secondary button.
+- **D5. Achievements (15, 18).** Tiles fill the card; 48px tier-coloured medals; locked ones dashed with a lock; no green dot. Order, names and progress unchanged.
+- **D6. League rows (19).** Every row has the same left border width (transparent outside a zone) and kudos padding, which fixes the 3px offset. Medals for 1–3; initials tinted from the name. Still no photos.
+
+## 7. Phase E: shared header and page transitions (10)
+
+- New `src/components/AppChrome.tsx` in the root layout: shows `AppHeader` by pathname on the 7 signed-in routes; the 9 page-level `<AppHeader>` go. **No files move**, because tests and code import 101 distinct `@/app/...` paths.
+- Page wrappers change `min-h-screen` → `flex-1`. Vocabulary's fixed height becomes `calc(100dvh − header)`; check it first, it is the fragile one.
+- The active tab's background slides between tabs (200 ms).
+- `PageTransition`: cross-fade of the page content, 180 ms; the header stays still; off under reduced motion. Use React's `ViewTransition` **through a wrapper with a plain fallback**: Next's bundled React has it, but the installed React 19.2.4 (used by Jest) does not, so a direct import would break every page test.
+- *Dropped:* the thumbnail morph. The practice page shows a YouTube player, so there is no matching image.
+- Check: back/forward keeps the scroll position; the practice pages are unaffected; unsent practice data is still flushed on leaving a page.
+
+## 8. Phase F: phone
+
+- **F1. Bottom tab bar (22).** `MobileTabBar` below `md` on the signed-in pages: Dashboard, My Learning, Vocabulary, History, **More** (Bookmarks, Leaderboard). The header becomes one 56px row. Safe-area padding; toasts and page end sit above the bar. The practice pages keep their own layout.
+- **F2. Shorter page (23).** Performance cards in a swipe row with a visible peek (scroll-snap, no script). Mistake types as an accordion with one open. Achievements in three columns where they fit.
+- **F3. Tap areas (24).** At least 40px on touch screens, by enlarging the hit area and not the drawing. Neighbouring areas must not overlap.
+
+## 9. Not in this plan
+
+- **Dark mode (25):** 412 fixed-colour classes in 72 files. Worth its own plan after phase C.
+- Glass blur, staggered entrances, hover lifts, endless loops: banned by the design guide, and they would make it feel slower.
+
+## 10. Every phase
+
+1. `npm run lint`, `npm run build`, `npm test`. A test changes only where this plan changes the behaviour.
+2. Browser: 320, 390, 768, 1024, 1280, 1440, 1920px; no sideways scroll; reduced motion shows no movement; keyboard and focus return.
+3. Before/after numbers for the rows of §1 the phase touches, with screenshots.
+4. Docs in the same commit: design guide §6 (new motion classes; "a new card simply appears" → B4; the rule on tabs below `lg` → F1), `frontend-ui.instructions.md`, and this file's status.
+
+Rollback: revert that phase's commit. No phase needs a migration, an API change or a new dependency.
+
+## 11. Decisions
+
+| # | Question | Decision (2026-12-01) |
+|---|---|---|
+| P1 | Include E (shared header)? It carries the most risk. | **Yes**, after D |
+| P2 | Bottom bar tabs | **Dashboard, My Learning, Vocabulary, History, More** (Bookmarks, Leaderboard) |
+| P3 | Dark mode | **Later**, separate plan |

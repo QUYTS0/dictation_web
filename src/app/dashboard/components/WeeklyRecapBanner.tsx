@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { CalendarCheck, X } from "lucide-react";
-import { claimWeeklyRecap } from "@/lib/dashboard/celebrations";
+import { Skeleton } from "@/components/Skeleton";
+import { claimWeeklyRecap, recapExpected } from "@/lib/dashboard/celebrations";
 import { activeMinutes } from "@/lib/dashboard/week";
 import { lastWeekResultText } from "@/lib/leagues/tiers";
 import { formatXp } from "@/lib/xp/levels";
@@ -22,6 +23,18 @@ export function weeklyRecapText(last: XpSummary["lastLeagueWeek"], league: Leagu
   return `Last week: ${parts.join(" · ")}`;
 }
 
+/** The recap's place while XP loads, when this week's recap may still show. */
+export function WeeklyRecapPending({ userId }: { userId: string }) {
+  const [expected] = useState(() => recapExpected(userId, new Date()));
+  if (!expected) return null;
+  return (
+    <div aria-hidden="true" data-testid="weekly-recap-pending" className="flex h-[66px] items-center gap-3 rounded-xl border border-line bg-white px-4 shadow-xs sm:h-[50px]">
+      <Skeleton className="size-[18px] shrink-0 rounded-full" />
+      <Skeleton className="h-3.5 w-64 max-w-[70%]" />
+    </div>
+  );
+}
+
 /**
  * The Monday recap (plan §4.5.7): last league week's XP, active time and
  * words reviewed, above the hero on the first Dashboard visit of a new
@@ -34,7 +47,8 @@ export function WeeklyRecapBanner({ userId, xp, leagueLastWeek = null }: { userI
   const weekKey = new Date(xp.leagueWeekStart).toISOString().slice(0, 10);
   const hadActivity = xp.lastLeagueWeek.xp > 0;
 
-  useEffect(() => {
+  // Before paint: it takes the place kept for it without a gap in between.
+  useLayoutEffect(() => {
     // Claimed (remembered) on first show: a later visit this week won't show it again.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (hadActivity && claimWeeklyRecap(userId, weekKey)) setVisible(true);

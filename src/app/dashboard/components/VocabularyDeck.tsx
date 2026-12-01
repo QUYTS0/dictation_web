@@ -12,6 +12,7 @@ import { vocabularyHeadline, type Source } from "@/lib/dashboard/today";
 import { invalidateAfterVocabularyReview, submitVocabularyReview, useVocabularyReviewQueueQuery } from "@/lib/queries/vocabulary";
 import type { ReviewGrade, VocabularyStatsResponse } from "@/lib/types";
 import type { DashboardSummary } from "@/lib/types/learning";
+import { DeckBodySkeleton, DeckModeSkeleton } from "./DashboardSkeleton";
 
 const MAX_CHIPS = 8;
 const MAX_RECENT = 6;
@@ -49,6 +50,8 @@ export function VocabularyDeck({
   const [revealed, setRevealed] = useState(false);
   const [busy, setBusy] = useState<ReviewGrade | null>(null);
   const deckRef = useRef<HTMLElement>(null);
+  // The batch's placeholder was on screen: the cards fade in over it.
+  const [wasPending] = useState(queue.isPending);
 
   const remaining = (queue.data ?? []).filter((item) => !graded.has(item.id));
   const current = remaining.find((item) => item.id === selectedId) ?? remaining[0] ?? null;
@@ -127,7 +130,8 @@ export function VocabularyDeck({
             <h2 id="vocabulary-heading" className="text-base font-bold leading-tight text-ink">
               Review deck
             </h2>
-            <p className="text-xs text-muted">
+            {/* min-h: the line's height, also before the counts are known. */}
+            <p className="min-h-4 text-xs text-muted">
               {reviewLine && (
                 <span data-testid="vocab-nudge" className="font-semibold text-amber-700">
                   {reviewLine}
@@ -139,7 +143,7 @@ export function VocabularyDeck({
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {current && <ReviewModeToggle mode={mode} onChange={setMode} />}
+          {current ? <ReviewModeToggle mode={mode} onChange={setMode} /> : queue.isPending && <DeckModeSkeleton />}
           {showReviewButton && (
             <Link
               href="/vocabulary/review"
@@ -152,13 +156,13 @@ export function VocabularyDeck({
       </div>
 
       {queue.isPending ? (
-        <div aria-busy="true" aria-label="Loading review cards" className="min-h-[170px] animate-pulse rounded-xl bg-surface" />
+        <DeckBodySkeleton />
       ) : queue.isError && !queue.data ? (
         <p className="text-sm text-red-600">Couldn&apos;t load your review cards.</p>
       ) : current ? (
         // flex-1: when the row is taller (beside the League card) the flashcard
         // grows into the space instead of leaving it empty below.
-        <div className="grid flex-1 gap-5 @3xl:grid-cols-12">
+        <div className={clsx("grid flex-1 gap-5 @3xl:grid-cols-12", wasPending && "animate-content-in")}>
           <div className="flex flex-col gap-3 @3xl:col-span-7">
             <ReviewCard
               className="flex-1"

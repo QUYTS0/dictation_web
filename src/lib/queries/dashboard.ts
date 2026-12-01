@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { queryOptions, useQuery } from "@tanstack/react-query";
 import type { ErrorType } from "@/lib/types";
 import type { DashboardMistakeExample, DashboardSummary, DashboardWeek } from "@/lib/types/learning";
 import { viewerTimeZone } from "@/lib/utils/streak";
@@ -20,9 +20,9 @@ export const dashboardKeys = {
   week: (userId: string | undefined) => ["dashboard-week", userId] as const,
 };
 
-/** The latest recorded mistake of the selected type (diagnostics panel). */
-export function useDashboardMistakeExampleQuery(userId: string | undefined, errorType: ErrorType | null) {
-  return useQuery({
+/** The query itself, also used to read an example ahead (hovering its type). */
+export const mistakeExampleQueryOptions = (userId: string | undefined, errorType: ErrorType | null) =>
+  queryOptions({
     queryKey: dashboardKeys.mistakeExample(userId, errorType),
     queryFn: async (): Promise<DashboardMistakeExample | null> => {
       const res = await fetch(`/api/dashboard/mistake-example?errorType=${encodeURIComponent(errorType ?? "")}`);
@@ -31,6 +31,10 @@ export function useDashboardMistakeExampleQuery(userId: string | undefined, erro
     },
     enabled: !!userId && !!errorType,
   });
+
+/** The latest recorded mistake of the selected type (diagnostics panel). */
+export function useDashboardMistakeExampleQuery(userId: string | undefined, errorType: ErrorType | null) {
+  return useQuery(mistakeExampleQueryOptions(userId, errorType));
 }
 
 /** `?tz=<browser IANA zone>` — the streak's "today" is the viewer's local

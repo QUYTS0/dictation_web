@@ -5,6 +5,7 @@ import { formatAggregateScore } from "@/lib/practice/scoreFormat";
 import { formatDurationSeconds } from "@/lib/utils/time";
 import { formatDayKey, formatDayMinutesLong, lastSevenDays } from "@/lib/dashboard/week";
 import type { DashboardSummary, DashboardWeek } from "@/lib/types/learning";
+import { WeekBarsSkeleton } from "./DashboardSkeleton";
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const clampPct = (pct: number) => Math.min(100, Math.max(0, pct));
@@ -27,9 +28,9 @@ interface Metric {
  * non-zero video counts as one line. Descriptive only: no rankings, trends
  * or praise labels. The first card adds the last 7 local days' active time
  * as bars (today highlighted) when the week is available — the same union
- * rule as its total, per day.
+ * rule as its total, per day; while the week loads, their place is kept.
  */
-export function LearningPerformance({ summary, week }: { summary: DashboardSummary; week?: DashboardWeek }) {
+export function LearningPerformance({ summary, week, weekPending = false }: { summary: DashboardSummary; week?: DashboardWeek; weekPending?: boolean }) {
   const { activeTime, sentenceAccuracy: acc, shadowing } = summary;
   const azure = shadowing.azure;
   const accuracyPct = acc.practiced > 0 ? Math.round((100 * acc.correct) / acc.practiced) : null;
@@ -107,6 +108,11 @@ export function LearningPerformance({ summary, week }: { summary: DashboardSumma
                 </dd>
               )}
               {m.key === "active" && week && <SevenDayBars week={week} />}
+              {m.key === "active" && !week && weekPending && (
+                <dd aria-hidden="true" className="mt-auto pt-1">
+                  <WeekBarsSkeleton />
+                </dd>
+              )}
               {m.bar && (
                 <dd className="mt-auto h-1.5 w-full overflow-hidden rounded-full bg-line" aria-hidden="true">
                   <div className={`animate-progress-fill h-full rounded-full ${m.bar.className}`} style={{ width: `${clampPct(m.bar.pct)}%` }} />

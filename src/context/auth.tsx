@@ -35,6 +35,16 @@ const AuthContext = createContext<AuthContextValue>({
   openAuthModal: () => {},
 });
 
+/**
+ * The server (or the client itself) said this session isn't valid: missing,
+ * expired for good, revoked. Not a failure to ask — a network error, a
+ * timeout, a rate limit or a server error says nothing about the session.
+ */
+function isSessionRejected(error: { status?: number }): boolean {
+  const status = error.status ?? 0;
+  return status >= 400 && status < 500 && status !== 408 && status !== 429;
+}
+
 // ---- Provider ----
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -46,33 +56,49 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const supabase = createClient();
 
-    // Hydrate from the existing session
-    supabase.auth.getUser().then(({ data }) => {
-      setUser(data.user ?? null);
-      setLoading(false);
-    });
+    // Keep the same reference when the signed-in user hasn't actually changed,
+    // so effects keyed on `user` (like dashboard data fetches) don't
+    // spuriously re-run (e.g. on tab switches, see below).
+    const applyUser = (next: User | null) =>
+      setUser((prev) => {
+        if (prev?.id === next?.id) return prev;
+        // Signed out, or a different account signed in on this tab: the
+        // previous account's Shadowing cache must not survive (keys are
+        // already user-scoped; this also frees the storage).
+        if (prev) {
+          clearShadowingCache();
+          // Learning Reports P5: pending AI saves are the previous account's.
+          clearAllPending();
+        }
+        return next;
+      });
 
-    // Stay in sync with sign-in / sign-out events. Supabase re-emits this
-    // (e.g. TOKEN_REFRESHED) whenever the tab regains focus/visibility, with
-    // a freshly parsed user object each time — keep the same reference when
-    // the signed-in user hasn't actually changed so effects keyed on `user`
-    // (like dashboard data fetches) don't spuriously re-run on tab switches.
+    // Check the stored session with the server. Only a rejected session signs
+    // out; when the check itself couldn't be made (offline, a server error),
+    // whoever the stored session says is signed in stays.
+    supabase.auth.getUser().then(
+      ({ data, error }) => {
+        if (!error || isSessionRejected(error)) applyUser(data.user ?? null);
+        setLoading(false);
+      },
+      () => setLoading(false)
+    );
+
+    // Stay in sync with sign-in / sign-out events. The first one
+    // (INITIAL_SESSION) carries the stored session, a round trip before the
+    // check above answers: a known user needn't wait for it. Nothing private
+    // can show early — every API checks the session itself. Without a session
+    // the check answers at once, so it still decides "signed out".
+    // Supabase re-emits this (e.g. TOKEN_REFRESHED) whenever the tab regains
+    // focus/visibility, with a freshly parsed user object each time.
     const { data: listener } = supabase.auth.onAuthStateChange(
       (_event, session) => {
-        setUser((prev) => {
-          if (prev?.id === session?.user?.id) return prev;
-          // Signed out, or a different account signed in on this tab: the
-          // previous account's Shadowing cache must not survive (keys are
-          // already user-scoped; this also frees the storage).
-          if (prev) {
-            clearShadowingCache();
-            // Learning Reports P5: pending AI saves are the previous account's.
-            clearAllPending();
-          }
-          return session?.user ?? null;
-        });
-        // Close the modal on successful sign-in
-        if (session?.user) setModalOpen(false);
+        applyUser(session?.user ?? null);
+        if (session?.user) {
+          setLoading(false);
+          // Close the modal on successful sign-in
+          setModalOpen(false);
+        }
       }
     );
 

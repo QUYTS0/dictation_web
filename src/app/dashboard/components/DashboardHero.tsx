@@ -8,17 +8,12 @@ import { ProfileDialog } from "@/components/ProfileDialog";
 import type { TodayPlanResult } from "@/lib/dashboard/today";
 import type { DashboardSummary, DashboardWeek } from "@/lib/types/learning";
 import type { XpSummary } from "@/lib/types/xp";
+import { LevelSkeleton, WeeklyTrackSkeleton } from "./DashboardSkeleton";
+import { HERO_SURFACE_STYLE } from "./heroSurface";
 import { LevelProgress } from "./LevelProgress";
 import { StreakStatusLine } from "./StreakStatusLine";
 import { AMBER_ACTION, TodayPlan, type TodayJumpTarget } from "./TodayPlan";
 import { WeeklyTrack } from "./WeeklyTrack";
-
-/** The navy hero surface (reference "Approved DictaLearn" hero). */
-export const HERO_SURFACE_STYLE = {
-  background:
-    "radial-gradient(ellipse 70% 55% at 88% 12%, rgba(91, 92, 226, 0.15) 0%, rgba(91, 92, 226, 0) 70%), linear-gradient(135deg, #151b35 0%, #1b2145 52%, #25285c 100%)",
-  border: "1px solid rgba(221, 227, 239, 0.12)",
-} as const;
 
 interface DashboardHeroProps {
   name: string;
@@ -27,8 +22,10 @@ interface DashboardHeroProps {
    *  unavailable — `weekPending` tells which. */
   week: DashboardWeek | undefined;
   weekPending: boolean;
-  /** XP and level; undefined while loading or unavailable (bar left out). */
+  /** XP and level; undefined while loading (`xpPending`: its place is kept)
+   *  or unavailable (bar left out). */
   xp: XpSummary | undefined;
+  xpPending?: boolean;
   /** What's left today, whether everything is clear, and the one amber action (plan §4.5.11). */
   today: TodayPlanResult;
   onJump: (target: TodayJumpTarget) => void;
@@ -57,7 +54,7 @@ interface DashboardHeroProps {
  * practice row itself starts a new video (nothing unfinished), it is the only
  * new-video control here. If the week or XP can't be loaded (e.g. migration
  * 047 / 048 not applied yet), their parts are left out — never shown as
- * zeros. Goal-met and level-up confetti plays inside the hero.
+ * zeros; while they load, their place is kept. Goal-met and level-up confetti plays inside the hero.
  */
 export function DashboardHero({
   name,
@@ -65,6 +62,7 @@ export function DashboardHero({
   week,
   weekPending,
   xp,
+  xpPending = false,
   today,
   onJump,
   celebrationBurst,
@@ -99,6 +97,7 @@ export function DashboardHero({
             week={week}
             weekPending={weekPending}
             rows={today.rows}
+            pending={today.next === null}
             allDone={today.allDone}
             highlightFirst={today.next === "row"}
             onChangeGoal={() => setGoalOpen(true)}
@@ -129,19 +128,15 @@ export function DashboardHero({
           )}
         </div>
 
-        {(week || weekPending || xp) && (
+        {(week || weekPending || xp || xpPending) && (
           <div data-testid="hero-week" className="min-w-0 space-y-3 lg:col-span-7 lg:col-start-1 lg:row-start-2">
             {week ? (
               <WeeklyTrack week={week} xp={xp} />
             ) : weekPending ? (
-              <div aria-hidden="true" data-testid="weekly-track-pending" className="h-[92px] max-w-3xl animate-pulse rounded-lg bg-white/[0.04]" />
+              <WeeklyTrackSkeleton />
             ) : null}
             {/* Lifetime progress, not today's: it sits with the week, not in the Today panel. */}
-            {xp && (
-              <div className="max-w-3xl pt-1">
-                <LevelProgress xp={xp} />
-              </div>
-            )}
+            {(xp || xpPending) && <div className="max-w-3xl pt-1">{xp ? <LevelProgress xp={xp} /> : <LevelSkeleton />}</div>}
           </div>
         )}
       </div>

@@ -15,12 +15,13 @@ import { prefersReducedMotion } from "@/lib/motion";
 import { AchievementsCase } from "./components/AchievementsCase";
 import { ContinueLearningCard } from "./components/ContinueLearningCard";
 import { DashboardHero } from "./components/DashboardHero";
+import { AchievementsSkeleton, ContinueSkeleton, DashboardSkeleton, HeroSkeleton, LeagueSkeleton, PerformanceSkeleton } from "./components/DashboardSkeleton";
 import { FirstRunHero } from "./components/FirstRunHero";
 import { LeagueCard } from "./components/LeagueCard";
 import { LearningPerformance } from "./components/LearningPerformance";
 import { NeedsAttentionCard } from "./components/NeedsAttentionCard";
 import { VocabularyDeck } from "./components/VocabularyDeck";
-import { WeeklyRecapBanner } from "./components/WeeklyRecapBanner";
+import { WeeklyRecapBanner, WeeklyRecapPending } from "./components/WeeklyRecapBanner";
 import { useDashboardCelebrations } from "./components/useDashboardCelebrations";
 import { useScrollRestoration } from "@/hooks/useScrollRestoration";
 import { useDashboardSummaryQuery, useDashboardErrorPatternsQuery, useDashboardWeekQuery } from "@/lib/queries/dashboard";
@@ -44,6 +45,13 @@ function jumpToCard(id: string) {
   if (!el) return;
   el.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
   el.focus({ preventScroll: true });
+}
+
+/** "reveal-content" for a slot whose placeholder was on screen when the page
+ *  opened (its content fades in over it); nothing for one already cached. */
+function useReveal(pending: boolean): string | undefined {
+  const [wasPending] = useState(pending);
+  return wasPending ? "reveal-content" : undefined;
 }
 
 /**
@@ -79,7 +87,7 @@ function DashboardContent() {
   const summaryQuery = useDashboardSummaryQuery(userId);
   const summary = summaryQuery.data;
   const weekQuery = useDashboardWeekQuery(userId);
-  const xp = useXpQuery(userId).data;
+  const { data: xp, isPending: xpPending } = useXpQuery(userId);
   const achievementsQuery = useAchievementsQuery(userId);
   const leagueQuery = useLeaderboardQuery(userId, "week");
   const profile = useProfileQuery(userId).data;
@@ -88,6 +96,11 @@ function DashboardContent() {
   const { data: errorPatternsData, isLoading: errorPatternsLoading } = useDashboardErrorPatternsQuery(userId);
 
   useScrollRestoration(pathname, userId, !summaryQuery.isLoading && !continueQuery.isLoading);
+
+  const revealSummary = useReveal(summaryQuery.isPending);
+  const revealContinue = useReveal(continueQuery.isPending);
+  const revealLeague = useReveal(leagueQuery.isPending);
+  const revealAchievements = useReveal(achievementsQuery.isPending);
 
   // The ONE resume item; its round's sentences to look at again live in its card.
   const continueTop = continueQuery.data?.items[0] ?? null;
@@ -108,7 +121,7 @@ function DashboardContent() {
     continueQuery.isError && !continueQuery.data ? (
       <div className="rounded-2xl border border-line bg-white p-5 text-sm text-red-600">Couldn&apos;t load your unfinished videos.</div>
     ) : !continueQuery.data ? (
-      <div aria-busy="true" aria-label="Loading continue learning" className="min-h-[180px] animate-pulse rounded-2xl border border-line bg-white" />
+      <ContinueSkeleton />
     ) : continueTop ? (
       <ContinueLearningCard item={continueTop} userId={userId} />
     ) : summary && summary.libraryVideos > 0 ? (
@@ -142,13 +155,13 @@ function DashboardContent() {
     leagueQuery.data && userId ? (
       <LeagueCard userId={userId} board={leagueQuery.data} fill={leagueTall} />
     ) : leagueQuery.isPending ? (
-      <div aria-busy="true" aria-label="Loading your league" className="h-full min-h-[320px] animate-pulse rounded-2xl border border-line bg-white" />
+      <LeagueSkeleton />
     ) : null;
   const deckSlot = <VocabularyDeck userId={userId} summary={summary} vocab={vocab} showReviewButton={showVocabReviewButton} />;
   const achievementsSlot = achievementsQuery.data ? (
     <AchievementsCase tracks={achievementsQuery.data.tracks} />
   ) : achievementsQuery.isPending ? (
-    <div aria-busy="true" aria-label="Loading achievements" className="min-h-[260px] animate-pulse rounded-2xl border border-line bg-white" />
+    <AchievementsSkeleton />
   ) : null;
 
   return (
@@ -159,7 +172,7 @@ function DashboardContent() {
 
         <main className={clsx("mx-auto flex w-full flex-1 flex-col gap-8 py-8 sm:gap-10", PAGE_WIDTH_CLASS.wide, PAGE_PADDING_CLASS.wide)}>
           {loading ? (
-            <p className="text-sm text-muted">Loading…</p>
+            <DashboardSkeleton />
           ) : !user ? (
             <section className="rounded-2xl border border-line bg-white p-8 shadow-xs">
               <h1 className="text-2xl font-bold tracking-tight text-ink">Dashboard</h1>
@@ -176,24 +189,32 @@ function DashboardContent() {
           ) : (
             <>
               {/* Last week's recap: first visit of a new league week only. */}
-              {userId && xp && <WeeklyRecapBanner userId={userId} xp={xp} leagueLastWeek={leagueQuery.data?.lastWeek ?? null} />}
+              {userId &&
+                (xp ? (
+                  <WeeklyRecapBanner userId={userId} xp={xp} leagueLastWeek={leagueQuery.data?.lastWeek ?? null} />
+                ) : (
+                  xpPending && <WeeklyRecapPending userId={userId} />
+                ))}
 
               {/* Hero: welcome, streak status and the week; the Today list, level and "Start a new video". */}
-              {summaryPending ? (
-                <div aria-busy="true" aria-label="Loading your dashboard" className="min-h-[148px] animate-pulse rounded-2xl bg-hero/90" />
-              ) : (
-                <DashboardHero
-                  name={name}
-                  summary={summary}
-                  week={weekQuery.data}
-                  weekPending={weekQuery.isPending}
-                  xp={xp}
-                  today={today}
-                  onJump={(target) => jumpToCard(JUMP_TARGET_ID[target])}
-                  celebrationBurst={celebrationBurst}
-                  onStartNewVideo={newVideo.open}
-                />
-              )}
+              <div className={revealSummary}>
+                {summaryPending ? (
+                  <HeroSkeleton />
+                ) : (
+                  <DashboardHero
+                    name={name}
+                    summary={summary}
+                    week={weekQuery.data}
+                    weekPending={weekQuery.isPending}
+                    xp={xp}
+                    xpPending={xpPending}
+                    today={today}
+                    onJump={(target) => jumpToCard(JUMP_TARGET_ID[target])}
+                    celebrationBurst={celebrationBurst}
+                    onStartNewVideo={newVideo.open}
+                  />
+                )}
+              </div>
 
               {/* 1–2. The resume card (with its sentences to look at again) above the
                   review deck (≈ 2/3), and this week's league running beside both (≈ 1/3),
@@ -209,6 +230,7 @@ function DashboardContent() {
                     key="continue"
                     className={clsx(
                       "min-w-0",
+                      revealContinue,
                       leagueTall ? "lg:col-span-8 lg:col-start-1 lg:row-start-1" : "w-full max-w-3xl",
                       leagueSlot && !leagueTall && "lg:col-span-12 lg:row-start-1"
                     )}
@@ -221,6 +243,7 @@ function DashboardContent() {
                     key="league"
                     className={clsx(
                       "relative min-w-0 lg:col-span-4 lg:col-start-9",
+                      revealLeague,
                       leagueTall ? "lg:row-span-2 lg:row-start-1 lg:min-h-[36rem]" : continueSlot ? "lg:row-start-2" : "lg:row-start-1"
                     )}
                   >
@@ -235,10 +258,10 @@ function DashboardContent() {
               {/* 3. Learning performance — the canonical metrics, each its own card. */}
               {summaryQuery.isError && !summary ? (
                 <p className="text-sm text-red-600">Failed to load your progress. Please refresh and try again.</p>
-              ) : summary ? (
-                <LearningPerformance summary={summary} week={weekQuery.data} />
               ) : (
-                <div aria-busy="true" aria-label="Loading your progress" className="min-h-[168px] animate-pulse rounded-2xl border border-line bg-white" />
+                <div className={revealSummary}>
+                  {summary ? <LearningPerformance summary={summary} week={weekQuery.data} weekPending={weekQuery.isPending} /> : <PerformanceSkeleton />}
+                </div>
               )}
 
               {/* 4. Error diagnostics (≈ 2/3) and achievements (≈ 1/3); diagnostics take
@@ -247,7 +270,7 @@ function DashboardContent() {
                 <div className={clsx("min-w-0", achievementsSlot && "lg:col-span-8")}>
                   <NeedsAttentionCard userId={userId} patterns={errorPatternsData?.patterns ?? []} loading={errorPatternsLoading} />
                 </div>
-                {achievementsSlot && <div className="min-w-0 lg:col-span-4">{achievementsSlot}</div>}
+                {achievementsSlot && <div className={clsx("min-w-0 lg:col-span-4", revealAchievements)}>{achievementsSlot}</div>}
               </div>
             </>
           )}
@@ -260,7 +283,13 @@ function DashboardContent() {
 
 export default function DashboardPage() {
   return (
-    <Suspense fallback={<p className="p-8 text-sm text-slate-500">Loading…</p>}>
+    <Suspense
+      fallback={
+        <div className={clsx("mx-auto flex w-full flex-1 flex-col gap-8 py-8 sm:gap-10", PAGE_WIDTH_CLASS.wide, PAGE_PADDING_CLASS.wide)}>
+          <DashboardSkeleton />
+        </div>
+      }
+    >
       <DashboardContent />
     </Suspense>
   );
