@@ -105,7 +105,7 @@ export function WeeklyTrack({ week, xp }: { week: DashboardWeek; xp?: XpSummary 
           />
         </div>
 
-        <ol ref={listRef} aria-label="This week, Monday to Sunday" className="relative grid grid-cols-7">
+        <ol ref={listRef} aria-label="This week, Monday to Sunday" className="@container relative grid grid-cols-7 [--tap-max:calc(100cqi/7)]">
           {days.map((day, i) => {
             const isToday = day.state === "today";
             const isOpen = open?.index === i;
@@ -151,7 +151,7 @@ export function WeeklyTrack({ week, xp }: { week: DashboardWeek; xp?: XpSummary 
                     onBlur={() => hide(i, true)}
                     onClick={() => toggle(i)}
                     onKeyDown={onKeyDown(i)}
-                    className="relative flex size-6 items-center justify-center rounded-full focus-visible:outline-none lg:size-7 focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-hero"
+                    className="tap relative flex size-6 items-center justify-center rounded-full focus-visible:outline-none lg:size-7 focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-hero"
                   >
                     {marker}
                   </button>

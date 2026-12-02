@@ -22,7 +22,7 @@ export const AMBER_ACTION =
 // sides and pads it back, so circles, labels and arrows line up whether a row is amber or
 // quiet, with "Practice time" above and "Start a new video" below. (Both kinds have a 1px
 // border, amber or transparent, so the padding gives that pixel back.)
-const ROW_BASE = "group -mx-2.5 flex w-[calc(100%+1.25rem)] items-center gap-2.5 rounded-lg px-[calc(0.625rem-1px)] py-2 text-left text-sm";
+const ROW_BASE = "tap group -mx-2.5 flex w-[calc(100%+1.25rem)] items-center gap-2.5 rounded-lg px-[calc(0.625rem-1px)] py-2 text-left text-sm";
 const ROW_QUIET = "border border-transparent text-slate-100 press hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60";
 const ROW_NEXT = AMBER_ACTION;
 /** The most rows there can be (practice, sentences, words): the place kept while some are unknown. */
@@ -124,7 +124,7 @@ export function TodayPlan({
             onClick={onChangeGoal}
             aria-label="Change daily goal"
             title="Change daily goal"
-            className="rounded-md p-1 text-slate-400 press hover:bg-white/10 hover:text-white"
+            className="tap rounded-md p-1 text-slate-400 press hover:bg-white/10 hover:text-white"
           >
             <SlidersHorizontal size={14} aria-hidden="true" />
           </button>

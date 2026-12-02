@@ -1,5 +1,6 @@
 import { Skeleton } from "@/components/Skeleton";
 import { HERO_SURFACE_STYLE } from "./heroSurface";
+import { PERFORMANCE_CARD, PERFORMANCE_CARDS, PERFORMANCE_ROW } from "./performanceRow";
 
 /**
  * The Dashboard's loading placeholders (.claude/dashboard-polish-plan.md, A2).
@@ -21,13 +22,13 @@ function Line({ height, width, dark }: { height: string; width: string; dark?: b
 }
 
 /** A card's heading (CardHeading): icon tile, title, and the line under it. */
-function HeadingSkeleton({ width, sub = "w-40" }: { width: string; sub?: string | null }) {
+function HeadingSkeleton({ width, sub = "w-40", subHeight = "h-5" }: { width: string; sub?: string | null; subHeight?: string }) {
   return (
     <div className="flex min-w-0 items-center gap-2.5">
       <Skeleton className="size-8 shrink-0 rounded-lg" />
       <div className="min-w-0">
         <Line height="h-5" width={width} />
-        {sub && <Line height="h-5" width={`max-w-full ${sub}`} />}
+        {sub && <Line height={subHeight} width={`max-w-full ${sub}`} />}
       </div>
     </div>
   );
@@ -226,7 +227,7 @@ export function DeckSkeleton() {
     <div aria-busy="true" aria-label="Loading your review deck" className={`@container flex h-full flex-col p-5 sm:p-6 ${CARD}`}>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <HeadingSkeleton width="w-28" />
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-3">
           <DeckModeSkeleton />
           <Skeleton className="h-[30px] w-[117px] rounded-lg" />
         </div>
@@ -264,9 +265,10 @@ export function PerformanceSkeleton() {
         {/* The video counts. */}
         <Line height="h-5" width="w-[22rem] max-w-full" />
       </div>
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+      <div className={PERFORMANCE_ROW}>
+        <div className={PERFORMANCE_CARDS}>
         {[true, false, false].map((chart, i) => (
-          <div key={i} className={`@container flex flex-col gap-3 p-5 ${CARD}`}>
+          <div key={i} className={`@container flex flex-col gap-3 p-5 ${PERFORMANCE_CARD} ${CARD}`}>
             <Line height="h-5" width="w-32" />
             {chart ? (
               <>
@@ -289,6 +291,7 @@ export function PerformanceSkeleton() {
             )}
           </div>
         ))}
+        </div>
       </div>
     </div>
   );
@@ -324,7 +327,9 @@ export function DiagnosticsBodySkeleton() {
           ))}
         </div>
       </div>
-      <div className="space-y-3 rounded-xl border border-line bg-surface p-4 @3xl:col-span-7">
+      {/* On a phone the example is closed: only its button shows. */}
+      <Skeleton className="h-[46px] w-full rounded-xl md:hidden" />
+      <div className="space-y-3 rounded-xl border border-line bg-surface p-4 max-md:hidden @3xl:col-span-7">
         <Line height="h-4" width="w-36" />
         <Line height="h-[60px] sm:h-10" width="w-full" />
         <MistakeExampleSkeleton />
@@ -337,7 +342,8 @@ export function DiagnosticsSkeleton() {
   return (
     <div aria-hidden="true" className={`@container h-full p-5 sm:p-6 ${CARD}`}>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <HeadingSkeleton width="w-32" sub="w-80" />
+        {/* The sentence under the title takes two lines on a phone. */}
+        <HeadingSkeleton width="w-32" sub="w-80" subHeight="h-10 sm:h-5" />
         <Skeleton className="h-9 w-60 rounded-xl" />
       </div>
       <DiagnosticsBodySkeleton />
@@ -347,11 +353,12 @@ export function DiagnosticsSkeleton() {
 
 export function AchievementsSkeleton() {
   return (
-    <div aria-busy="true" aria-label="Loading achievements" className={`flex h-full flex-col gap-4 p-5 ${CARD}`}>
+    <div aria-busy="true" aria-label="Loading achievements" className={`@container flex h-full flex-col gap-4 p-5 ${CARD}`}>
       <HeadingSkeleton width="w-28" />
-      <div className="grid flex-1 auto-rows-fr grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
+      <div className="grid flex-1 auto-rows-fr grid-cols-2 gap-2.5 @[18rem]:grid-cols-3">
         {Array.from({ length: 6 }, (_, i) => (
-          <Skeleton key={i} className="min-h-[124px] rounded-xl" />
+          // In narrow three-column tiles the names take two lines.
+          <Skeleton key={i} className="min-h-[124px] rounded-xl @min-[18rem]:@max-[28rem]:min-h-[138px]" />
         ))}
       </div>
     </div>

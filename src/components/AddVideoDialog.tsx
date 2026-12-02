@@ -34,7 +34,7 @@ export function AddVideoDialog({ url, onUrlChange, onClose }: AddVideoDialogProp
           type="button"
           onClick={onClose}
           aria-label="Close new video"
-          className="rounded-lg p-1.5 text-muted press hover:bg-surface hover:text-ink"
+          className="tap rounded-lg p-1.5 text-muted press hover:bg-surface hover:text-ink"
         >
           <X size={18} />
         </button>

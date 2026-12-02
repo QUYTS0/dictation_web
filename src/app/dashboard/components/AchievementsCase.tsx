@@ -22,7 +22,7 @@ export function AchievementsCase({ tracks }: { tracks: AchievementTrack[] }) {
   const selected = tracks.find((t) => t.track === openTrack);
 
   return (
-    <section data-testid="achievements" aria-labelledby="achievements-heading" className="flex h-full flex-col gap-4 rounded-2xl border border-line bg-white p-5 shadow-xs">
+    <section data-testid="achievements" aria-labelledby="achievements-heading" className="@container flex h-full flex-col gap-4 rounded-2xl border border-line bg-white p-5 shadow-xs">
       <CardHeading
         id="achievements-heading"
         icon={Award}
@@ -34,7 +34,8 @@ export function AchievementsCase({ tracks }: { tracks: AchievementTrack[] }) {
         }
       />
 
-      <ul className="grid flex-1 auto-rows-fr grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
+      {/* Three columns wherever the names fit (from an 18rem card: a 390px phone too). */}
+      <ul className="grid flex-1 auto-rows-fr grid-cols-2 gap-2.5 @[18rem]:grid-cols-3">
         {tracks.map((t) => {
           const info = TRACKS[t.track];
           const { current, next, pct } = trackStatus(t);

@@ -1,6 +1,6 @@
 # Dashboard polish plan: smoother and more modern
 
-Status: **approved 2026-12-01 (§11). Phases A–E built 2026-12-01/02 (§3–§7, results below each); F not started.** Builds on `dashboard-redesign-plan.md` (D1–D16) and keeps its rules: data honesty (§6.8), one home per task (D13), one amber action (D15). Item numbers are those of the review of 2026-12-01; 26 and 27 were found while planning.
+Status: **approved 2026-12-01 (§11). All six phases (A–F) built 2026-12-01/02 (§3–§8, results below each); dark mode later (§9).** Builds on `dashboard-redesign-plan.md` (D1–D16) and keeps its rules: data honesty (§6.8), one home per task (D13), one amber action (D15). Item numbers are those of the review of 2026-12-01; 26 and 27 were found while planning.
 
 ## 1. Baseline (measured on `48eb9bf`)
 
@@ -150,6 +150,17 @@ As built:
 - **F1. Bottom tab bar (22).** `MobileTabBar` below `md` on the signed-in pages: Dashboard, My Learning, Vocabulary, History, **More** (Bookmarks, Leaderboard). The header becomes one 56px row. Safe-area padding; toasts and page end sit above the bar. The practice pages keep their own layout.
 - **F2. Shorter page (23).** Performance cards in a swipe row with a visible peek (scroll-snap, no script). Mistake types as an accordion with one open. Achievements in three columns where they fit.
 - **F3. Tap areas (24).** At least 40px on touch screens, by enlarging the hit area and not the drawing. Neighbouring areas must not overlap.
+
+**Results (2026-12-02).** Measured with touch emulated (`pointer: coarse`). Dashboard at 390px: header 103 → **57px**; page 4,949 → **4,178px** (320px: 5,203 → 4,438); controls with a touch target under 40px 37 → **0** (320px: 36 → 3, the week's day markers, capped at their 34px column so neighbours don't overlap); overlapping targets 0. The Leaderboard page, which shares the league rows, went from 20 to 0. The bottom bar: 57px, labels fit from 320px, More opens above it (44px rows) and closes on a page change, Escape or a tap elsewhere; it stays put (its own layer) while the page cross-fades. Every page ends above the bar; a toast sits 24px above it. The swipe row: cards 304px at 390px with the next one peeking, all three one height, ending flush at the page edge; a focusable, named region only while it scrolls. Needs attention on a phone: 852 → 528px with the example closed, 862px when a type is picked. Achievements: three columns from an 18rem card (390px phones; two at 320px). From 768px nothing changed: the 14 desktop and laptop layouts are identical to phase E, the bar is hidden and the body has no padding. Placeholders re-matched (390px exact except the deck's existing 16px); layout shift while loading still 0.000. Phases B and E's checks still pass.
+
+As built:
+- **Short of the ≤ 3,600px target** (§1): 4,178px. What's left is mostly content: the hero (629px), Continue (704px), the deck (588px), the league (495px). Further options, not built: Continue's thumbnail beside its title on a phone, the league card's rows collapsed to your own, the deck's "Up next" behind a button.
+- **The example closes on phones only** (below `md`), not in every narrow card: tablets and small laptops (768, 1024px), whose diagnostics card is also single-column, keep it open as before. It opens below the list when a type is picked rather than under the type itself (that would need the panel twice in the page, or reordering a list by CSS).
+- **Safe area:** the bar pads `env(safe-area-inset-bottom)`, which is only non-zero with `viewport-fit=cover`. That isn't set: it would also put the header and page edges under a phone's notch in landscape on every page. Until then iOS keeps its home indicator over the bar's bottom edge, as for any fixed bar.
+- The tabs are sized by their labels (`flex-auto`), so "My Learning" fits at 320px.
+- The `tap` class is in the components layer, so a positioning utility on the same element still wins; word chips now truncate inside the button.
+- Not changed (outside this plan): other pages' own small controls — My Learning's filter tabs and remove buttons (13), Vocabulary's checkboxes and play buttons (26, and their existing whole-card link beneath them), History's date fields and Retry (4), Bookmarks' Retry (1).
+- Tests: `phone.test.tsx` (the bar, More, the page ending above it, `tap`, the swipe row's region, the example on demand, the achievement columns). Header tests now look inside the header (jsdom has no CSS, so the bar's tabs are there too); type-button queries in two tests are anchored (`/^Missing word/`), as the example's button also names the type.
 
 ## 9. Not in this plan
 

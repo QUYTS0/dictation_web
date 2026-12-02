@@ -412,8 +412,8 @@ describe("Needs attention (existing error-pattern data, descriptive only)", () =
     errorPatterns = { total: 9, patterns: [{ errorType: "wrong_form", count: 5, percentage: 56 }, { errorType: "missing_word", count: 4, percentage: 44 }] };
     renderDashboard();
     const card = await screen.findByTestId("needs-attention");
-    const missing = await within(card).findByRole("button", { name: /Missing word/ });
-    expect(within(card).getByRole("button", { name: /Wrong form/ })).toHaveAttribute("aria-pressed", "true");
+    const missing = await within(card).findByRole("button", { name: /^Missing word/ });
+    expect(within(card).getByRole("button", { name: /^Wrong form/ })).toHaveAttribute("aria-pressed", "true");
     fireEvent.click(missing);
     expect(missing).toHaveAttribute("aria-pressed", "true");
     expect(within(card).getByTestId("mistake-example-panel")).toHaveTextContent("Your answer has fewer words than the sentence");

@@ -105,7 +105,7 @@ export function ProfileDialog({ onClose, returnFocusRef }: ProfileDialogProps) {
             type="button"
             onClick={onClose}
             aria-label="Close profile and preferences"
-            className="rounded-lg p-1.5 text-muted press hover:bg-surface hover:text-ink"
+            className="tap rounded-lg p-1.5 text-muted press hover:bg-surface hover:text-ink"
           >
             <X size={18} />
           </button>
@@ -129,7 +129,7 @@ export function ProfileDialog({ onClose, returnFocusRef }: ProfileDialogProps) {
                     <label
                       key={minutes}
                       className={clsx(
-                        "relative flex cursor-pointer items-center justify-center rounded-lg border px-2 py-2 text-sm font-semibold press has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary-500 has-[:focus-visible]:ring-offset-1",
+                        "tap relative flex cursor-pointer items-center justify-center rounded-lg border px-2 py-2 text-sm font-semibold press has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary-500 has-[:focus-visible]:ring-offset-1",
                         checked ? "border-primary-600 bg-primary-50 text-primary-700" : "border-line text-ink hover:bg-surface",
                         !profile && "animate-pulse cursor-default opacity-60"
                       )}
@@ -208,13 +208,13 @@ export function ProfileDialog({ onClose, returnFocusRef }: ProfileDialogProps) {
         )}
 
         <div className="mt-6 flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="rounded-xl px-4 py-2 text-sm font-semibold text-muted press hover:bg-surface hover:text-ink">
+          <button type="button" onClick={onClose} className="tap rounded-xl px-4 py-2 text-sm font-semibold text-muted press hover:bg-surface hover:text-ink">
             Cancel
           </button>
           <button
             type="submit"
             disabled={!profile || update.isPending}
-            className="rounded-xl bg-primary-600 px-4 py-2 text-sm font-semibold text-white press hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="tap rounded-xl bg-primary-600 px-4 py-2 text-sm font-semibold text-white press hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {update.isPending ? "Saving…" : "Save"}
           </button>

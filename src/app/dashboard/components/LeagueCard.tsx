@@ -105,7 +105,7 @@ export function LeagueCard({ userId, board, fill = false }: { userId: string; bo
       {hidden ? (
         <div data-testid="league-hidden" className="space-y-2 text-sm text-muted">
           <p>You&apos;re hidden from leaderboards, so you don&apos;t see them either.</p>
-          <button type="button" onClick={openPreferences} className="font-semibold text-primary-600 hover:text-primary-700">
+          <button type="button" onClick={openPreferences} className="tap font-semibold text-primary-600 hover:text-primary-700">
             Show me in Preferences
           </button>
         </div>
@@ -122,7 +122,7 @@ export function LeagueCard({ userId, board, fill = false }: { userId: string; bo
                 aria-selected={tab === t}
                 aria-controls={`league-panel-${t}`}
                 onClick={() => setTab(t)}
-                className={clsx("relative flex-1 rounded-md px-2 py-1.5 transition-colors", tab === t ? "text-ink" : "text-muted hover:text-ink")}
+                className={clsx("tap relative flex-1 rounded-md px-2 py-1.5 transition-colors", tab === t ? "text-ink" : "text-muted hover:text-ink")}
               >
                 {t === "week" ? "This week" : "All time"}
               </button>
@@ -176,7 +176,7 @@ export function LeagueCard({ userId, board, fill = false }: { userId: string; bo
         </>
       )}
 
-      <Link href="/leaderboard" className="mt-auto inline-flex items-center gap-1 text-sm font-semibold text-primary-600 hover:text-primary-700">
+      <Link href="/leaderboard" className="tap mt-auto inline-flex items-center gap-1 self-start text-sm font-semibold text-primary-600 hover:text-primary-700">
         Full leaderboard <ArrowRight size={15} aria-hidden="true" />
       </Link>
 

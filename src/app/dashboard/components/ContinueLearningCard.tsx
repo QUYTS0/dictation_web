@@ -236,7 +236,7 @@ export function ContinueLearningCard({ item, userId }: { item: LibraryItem; user
               <h4 className="text-sm font-bold text-ink">{sentencesHeadline(toReview.count)}</h4>
               <Link
                 href={`/results/${toReview.roundId}`}
-                className="inline-flex items-center gap-1 text-sm font-semibold text-primary-600 transition-colors hover:text-primary-700"
+                className="tap inline-flex items-center gap-1 text-sm font-semibold text-primary-600 transition-colors hover:text-primary-700"
               >
                 Review sentences <ArrowRight size={15} aria-hidden="true" />
               </Link>

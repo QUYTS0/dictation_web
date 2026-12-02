@@ -41,8 +41,9 @@ interface AppHeaderProps {
  *
  * Layout by width (measured, not guessed: the six tabs need ~510px in the
  * one-row header, ~630px at 2xl's larger text):
- *  - below lg (phones, tablets): two rows; the tabs get their own full-width
- *    row, which scrolls sideways only on a phone.
+ *  - below md (phones): one row, brand and account; the tabs are the
+ *    bottom tab bar (MobileTabBar).
+ *  - md to lg (tablets): two rows; the tabs get their own full-width row.
  *  - lg: one row; "New video" is icon-only and the XP pill is hidden.
  *  - xl: the XP pill, the "New video" label and the larger tab text come
  *    back (tabs closer together: it all fits at 1280px with a 3-digit streak
@@ -126,7 +127,7 @@ export default function AppHeader({ active }: AppHeaderProps) {
       >
         {/* Compact on phones so the brand and the account buttons share one
             row down to 360px; narrower than that, only the icon shows. */}
-        <Link href="/" className="flex h-14 shrink-0 items-center gap-2 sm:gap-2.5 lg:h-auto">
+        <Link href="/" className="tap flex h-14 shrink-0 items-center gap-2 sm:gap-2.5 lg:h-auto">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-600 text-white shadow-sm sm:h-10 sm:w-10" aria-hidden="true">
             <Headphones size={20} />
           </span>
@@ -145,7 +146,7 @@ export default function AppHeader({ active }: AppHeaderProps) {
             // Below lg: a full-bleed row (the negative margins cancel
             // PAGE_PADDING_CLASS.wide) that scrolls sideways if it must.
             // Scrollbar hidden at every width.
-            "group/nav relative order-last -mx-4 flex w-[calc(100%+2rem)] items-center gap-1 overflow-x-auto px-4 pb-2.5 [scrollbar-width:none] sm:-mx-6 sm:w-[calc(100%+3rem)] sm:px-6 [&::-webkit-scrollbar]:hidden",
+            "group/nav relative order-last -mx-4 flex max-md:hidden w-[calc(100%+2rem)] items-center gap-1 overflow-x-auto px-4 pb-2.5 [scrollbar-width:none] sm:-mx-6 sm:w-[calc(100%+3rem)] sm:px-6 [&::-webkit-scrollbar]:hidden",
             // lg+: inline between brand and actions; min-w-0 lets it give way
             // (and scroll) before the account menu is pushed off-screen.
             "lg:order-none lg:mx-0 lg:w-auto lg:min-w-0 lg:gap-0.5 lg:px-0 lg:py-1 2xl:gap-1"
@@ -187,7 +188,7 @@ export default function AppHeader({ active }: AppHeaderProps) {
               aria-label="New video"
               className={clsx(
                 !user && "invisible",
-                "inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-line bg-primary-50 px-2.5 py-1.5 text-xs font-semibold text-primary-600 press hover:border-primary-500/40 hover:bg-primary-100 sm:px-3"
+                "tap inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-line bg-primary-50 px-2.5 py-1.5 text-xs font-semibold text-primary-600 press hover:border-primary-500/40 hover:bg-primary-100 sm:px-3"
               )}
             >
               <Plus size={14} strokeWidth={2.25} aria-hidden="true" />

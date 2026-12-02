@@ -123,7 +123,7 @@ export function ReviewCard({ item, mode, revealed, onFlip, size = "compact", cap
             &rdquo;
           </p>
           {item.note && <p className="whitespace-pre-wrap text-sm text-slate-300">{item.note}</p>}
-          <button type="button" onClick={onFlip} className="self-start text-xs font-medium text-slate-300 underline-offset-2 hover:text-white hover:underline">
+          <button type="button" onClick={onFlip} className="tap self-start text-xs font-medium text-slate-300 underline-offset-2 hover:text-white hover:underline">
             Flip back
           </button>
         </div>
@@ -164,7 +164,7 @@ export function ReviewGradeButtons({
             aria-keyshortcuts={key}
             aria-label={`${label}, next review ${interval === "today" ? "today" : `in ${interval}`}`}
             className={clsx(
-              "flex items-center justify-center gap-2 rounded-lg border font-semibold press disabled:opacity-50",
+              "tap flex items-center justify-center gap-2 rounded-lg border font-semibold press disabled:opacity-50",
               size === "large" ? "px-4 py-3 text-sm" : "px-2 py-2 text-sm",
               tone[grade]
             )}
@@ -196,7 +196,7 @@ export function ReviewModeToggle({ mode, onChange }: { mode: ReviewMode; onChang
           aria-checked={mode === o.value}
           onClick={() => onChange(o.value)}
           className={clsx(
-            "relative rounded-md px-2.5 py-1 transition-colors",
+            "tap relative rounded-md px-2.5 py-1 transition-colors",
             mode === o.value ? "font-bold text-ink" : "text-muted hover:text-ink"
           )}
         >

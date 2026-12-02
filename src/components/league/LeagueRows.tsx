@@ -91,7 +91,7 @@ function KudosButton({ row, userId }: { row: LeagueWeekRow; userId: string | und
         });
       }}
       className={clsx(
-        "flex items-center gap-1 rounded-md px-1.5 py-1 text-[13px] press",
+        "tap flex items-center gap-1 rounded-md px-1.5 py-1 text-[13px] press",
         // The heart carries the color; the count stays readable.
         "group text-muted",
         row.youGaveKudos ? "cursor-default" : "hover:bg-surface"

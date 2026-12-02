@@ -1,10 +1,10 @@
 "use client";
 
-import { useRef, useState, type Ref } from "react";
+import { useId, useRef, useState, type Ref } from "react";
 import Link from "next/link";
 import clsx from "clsx";
 import { useQueryClient } from "@tanstack/react-query";
-import { AlertCircle, ArrowRight } from "lucide-react";
+import { AlertCircle, ArrowRight, ChevronDown } from "lucide-react";
 import type { ErrorType } from "@/lib/types";
 import { errorTypeDescription, errorTypeLabel } from "@/lib/constants/errorTypes";
 import { mistakeExampleQueryOptions, useDashboardMistakeExampleQuery } from "@/lib/queries/dashboard";
@@ -56,7 +56,8 @@ function ExamplePanel({
       className="space-y-3 rounded-xl border border-line bg-surface p-4"
       style={example.isPending && keepHeightPx !== null ? { minHeight: keepHeightPx } : undefined}
     >
-      <p className="text-xs font-bold uppercase tracking-wider text-ink">Example: {label}</p>
+      {/* On a phone the button that opens the panel names it instead. */}
+      <p className="text-xs font-bold uppercase tracking-wider text-ink max-md:hidden">Example: {label}</p>
       <p className="text-sm text-muted">{errorTypeDescription(errorType)}</p>
       {example.isPending ? (
         <MistakeExampleSkeleton />
@@ -97,12 +98,16 @@ function ExamplePanel({
  * that type and its saved explanation, plus a link to all of them in
  * History (which reads `?errorType=`). Pointing at a type reads its example
  * ahead; while one loads, the panel keeps its height (never the old example
- * under the new heading).
+ * under the new heading). On a phone (below md) the example is closed until a
+ * type is picked, and can be closed again: the card is about 40% shorter.
  */
 export function NeedsAttentionCard({ userId, patterns, loading }: { userId: string | undefined; patterns: ErrorPattern[]; loading: boolean }) {
   const queryClient = useQueryClient();
   const [selected, setSelected] = useState<ErrorType | null>(null);
   const [keepHeightPx, setKeepHeightPx] = useState<number | null>(null);
+  // Phones only (CSS): whether the example is open.
+  const [exampleOpen, setExampleOpen] = useState(false);
+  const exampleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   // The placeholder was on screen: the diagnostics fade in over it.
   const [wasLoading] = useState(loading);
@@ -128,7 +133,7 @@ export function NeedsAttentionCard({ userId, patterns, loading }: { userId: stri
           active && (
             <Link
               href={`/history?errorType=${encodeURIComponent(active.errorType)}`}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-primary-50 px-4 py-[7px] text-sm font-semibold text-primary-700 press hover:border-primary-500/40 hover:bg-primary-100"
+              className="tap inline-flex items-center gap-1.5 rounded-xl border border-line bg-primary-50 px-4 py-[7px] text-sm font-semibold text-primary-700 press hover:border-primary-500/40 hover:bg-primary-100"
             >
               Review {errorTypeLabel(active.errorType).toLowerCase()} mistakes <ArrowRight size={15} aria-hidden="true" />
             </Link>
@@ -155,8 +160,9 @@ export function NeedsAttentionCard({ userId, patterns, loading }: { userId: stri
                       onPointerEnter={() => readAhead(p.errorType)}
                       onFocus={() => readAhead(p.errorType)}
                       onClick={() => {
-                        setKeepHeightPx(panelRef.current?.offsetHeight ?? null);
+                        setKeepHeightPx(panelRef.current?.offsetHeight || null);
                         setSelected(p.errorType);
+                        setExampleOpen(true);
                       }}
                       className={clsx(
                         "w-full rounded-xl border p-3 text-left press",
@@ -182,7 +188,19 @@ export function NeedsAttentionCard({ userId, patterns, loading }: { userId: stri
             </ul>
           </div>
           <div className="@3xl:col-span-7">
-            <ExamplePanel ref={panelRef} userId={userId} errorType={active.errorType} keepHeightPx={keepHeightPx} />
+            <button
+              type="button"
+              aria-expanded={exampleOpen}
+              aria-controls={exampleId}
+              onClick={() => setExampleOpen((o) => !o)}
+              className="flex w-full items-center justify-between gap-2 rounded-xl border border-line bg-surface px-4 py-3 text-left text-sm font-semibold text-ink press hover:border-primary-500/40 md:hidden"
+            >
+              Example: {errorTypeLabel(active.errorType)}
+              <ChevronDown size={16} aria-hidden="true" className={clsx("shrink-0 text-muted transition-transform", exampleOpen && "rotate-180")} />
+            </button>
+            <div id={exampleId} className={clsx("max-md:mt-3", !exampleOpen && "max-md:hidden")}>
+              <ExamplePanel ref={panelRef} userId={userId} errorType={active.errorType} keepHeightPx={keepHeightPx} />
+            </div>
           </div>
         </div>
       )}

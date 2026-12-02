@@ -36,7 +36,7 @@ export function AchievementDetailDialog({ track, onClose }: { track: Achievement
           type="button"
           onClick={onClose}
           aria-label={`Close ${info.name}`}
-          className="rounded-lg p-1.5 text-muted press hover:bg-surface hover:text-ink"
+          className="tap rounded-lg p-1.5 text-muted press hover:bg-surface hover:text-ink"
         >
           <X size={18} />
         </button>

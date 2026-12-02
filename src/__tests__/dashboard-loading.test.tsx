@@ -180,7 +180,7 @@ describe("Needs attention", () => {
     );
     await screen.findByText("No example to show for this type yet.");
     expect(requested()).toEqual(["wrong_form"]);
-    const missing = screen.getByRole("button", { name: /Missing word/ });
+    const missing = screen.getByRole("button", { name: /^Missing word/ });
     await act(async () => void fireEvent.pointerEnter(missing));
     expect(requested()).toEqual(["wrong_form", "missing_word"]);
     await act(async () => void fireEvent.click(missing));
@@ -195,7 +195,7 @@ describe("Needs attention", () => {
     const panel = screen.getByTestId("mistake-example-panel");
     Object.defineProperty(panel, "offsetHeight", { value: 277 });
     expect(panel.style.minHeight).toBe("");
-    fireEvent.click(screen.getByRole("button", { name: /Missing word/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Missing word/ }));
     expect(screen.getByLabelText("Loading an example")).toBeInTheDocument();
     expect(panel.style.minHeight).toBe("277px");
     expect(screen.queryByTestId("mistake-example")).toBeNull();

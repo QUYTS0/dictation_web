@@ -85,7 +85,7 @@ export function StreakPill({ streakDays, userId }: { streakDays: number; userId?
         aria-expanded={open}
         aria-controls={popoverId}
         aria-label={`Daily streak: ${dayLabel(streakDays)}`}
-        className="flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1.5 text-ink press hover:border-primary-500/40 sm:px-3"
+        className="tap flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1.5 text-ink press hover:border-primary-500/40 sm:px-3"
       >
         <Flame ref={flameRef} size={16} aria-hidden="true" className={clsx("origin-bottom", active ? "fill-reward/30 text-reward" : "text-muted")} />
         <span className="text-xs font-bold tabular-nums">{dayLabel(streakDays)}</span>

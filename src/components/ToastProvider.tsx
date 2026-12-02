@@ -79,7 +79,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       <div
         role="status"
         aria-live="polite"
-        className="pointer-events-none fixed bottom-6 right-6 z-[100] flex max-w-[calc(100vw-3rem)] flex-col items-end gap-2"
+        className="pointer-events-none fixed bottom-[calc(1.5rem+var(--tab-bar-h,0px))] right-6 z-[100] flex max-w-[calc(100vw-3rem)] flex-col items-end gap-2"
       >
         {toasts.map((toast) => {
           const isError = toast.tone === "error";
@@ -113,7 +113,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                 type="button"
                 onClick={() => dismiss(toast.id)}
                 aria-label="Dismiss notification"
-                className="press ml-1 rounded-md p-1 text-slate-400 hover:bg-white/10 hover:text-white"
+                className="tap press ml-1 rounded-md p-1 text-slate-400 hover:bg-white/10 hover:text-white"
               >
                 <X size={13} />
               </button>

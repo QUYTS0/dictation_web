@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
 import type { LucideIcon } from "lucide-react";
 import { BarChart3, Clock, Mic2, Target } from "lucide-react";
 import clsx from "clsx";
@@ -7,6 +10,7 @@ import { formatDayKey, formatDayMinutesLong, formatDayMinutesShort, lastSevenDay
 import type { DashboardSummary, DashboardWeek } from "@/lib/types/learning";
 import { CardHeading } from "./CardHeading";
 import { WeekBarsSkeleton } from "./DashboardSkeleton";
+import { PERFORMANCE_CARD, PERFORMANCE_CARDS, PERFORMANCE_ROW } from "./performanceRow";
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const clampPct = (pct: number) => Math.min(100, Math.max(0, pct));
@@ -50,6 +54,19 @@ function MetricRing({ pct, className }: { pct: number; className: string }) {
   );
 }
 
+/** Whether an element scrolls sideways now (a phone's swipe row), for keyboard access. */
+function useScrollsSideways(ref: React.RefObject<HTMLElement | null>): boolean {
+  const [scrolls, setScrolls] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => setScrolls(el.scrollWidth > el.clientWidth + 1));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [ref]);
+  return scrolls;
+}
+
 /**
  * "Learning performance" — the three canonical outcome metrics, each its own
  * card and its own number (§6.8: never recomputed or blended here), and the
@@ -59,11 +76,14 @@ function MetricRing({ pct, className }: { pct: number; className: string }) {
  * could read as 0). The first card charts the last 7 local days' active time
  * when the week is available — the same union rule as its total, per day,
  * each day's minutes written above its bar; while the week loads, its place
- * is kept.
+ * is kept. On a phone the cards are a swipe row (performanceRow.ts); while it
+ * scrolls it is a named, focusable region, so arrow keys scroll it too.
  */
 export function LearningPerformance({ summary, week, weekPending = false }: { summary: DashboardSummary; week?: DashboardWeek; weekPending?: boolean }) {
   const { activeTime, sentenceAccuracy: acc, shadowing } = summary;
   const azure = shadowing.azure;
+  const rowRef = useRef<HTMLDivElement>(null);
+  const swipes = useScrollsSideways(rowRef);
   const accuracyPct = acc.practiced > 0 ? Math.round((100 * acc.correct) / acc.practiced) : null;
 
   const metrics: Metric[] = [
@@ -125,7 +145,15 @@ export function LearningPerformance({ summary, week, weekPending = false }: { su
         }
       />
 
-      <dl className="grid grid-cols-1 gap-4 md:grid-cols-3">
+      <div
+        ref={rowRef}
+        role={swipes ? "region" : undefined}
+        aria-label={swipes ? "Learning performance cards, scroll sideways for more" : undefined}
+        tabIndex={swipes ? 0 : undefined}
+        data-testid="progress-row"
+        className={PERFORMANCE_ROW}
+      >
+      <dl className={PERFORMANCE_CARDS}>
         {metrics.map((m) => {
           const Icon = m.icon;
           const number = (
@@ -135,7 +163,7 @@ export function LearningPerformance({ summary, week, weekPending = false }: { su
             </span>
           );
           return (
-            <div key={m.key} data-testid={`progress-${m.key}`} className="@container flex flex-col gap-3 rounded-2xl border border-line bg-white p-5 shadow-xs">
+            <div key={m.key} data-testid={`progress-${m.key}`} className={clsx("@container flex flex-col gap-3 rounded-2xl border border-line bg-white p-5 shadow-xs", PERFORMANCE_CARD)}>
               <dt className="flex items-center gap-1.5 text-sm font-semibold text-ink">
                 <Icon size={15} className={m.iconClass} aria-hidden="true" />
                 {m.label}
@@ -168,6 +196,7 @@ export function LearningPerformance({ summary, week, weekPending = false }: { su
           );
         })}
       </dl>
+      </div>
     </section>
   );
 }

@@ -144,12 +144,12 @@ export function VocabularyDeck({
           </>
         }
         action={
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-3">
             {current ? <ReviewModeToggle mode={mode} onChange={setMode} /> : queue.isPending && <DeckModeSkeleton />}
             {showReviewButton && (
               <Link
                 href="/vocabulary/review"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-bold text-primary-600 press hover:border-primary-500/40 hover:bg-primary-50"
+                className="tap inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-bold text-primary-600 press hover:border-primary-500/40 hover:bg-primary-50"
               >
                 Start review <ArrowRight size={14} aria-hidden="true" />
               </Link>
@@ -194,11 +194,11 @@ export function VocabularyDeck({
                         setAfterGrade(false);
                       }}
                       className={clsx(
-                        "max-w-[16rem] truncate rounded-lg border px-3 py-1.5 text-sm font-medium press",
+                        "tap max-w-[16rem] rounded-lg border px-3 py-1.5 text-sm font-medium press",
                         selected ? "border-primary-600 bg-primary-600 text-white" : "border-line bg-surface text-ink hover:border-primary-500/40"
                       )}
                     >
-                      {item.canonical_form ?? item.term}
+                      <span className="block truncate">{item.canonical_form ?? item.term}</span>
                     </button>
                   </li>
                 );
@@ -208,7 +208,7 @@ export function VocabularyDeck({
             <p className="text-xs text-muted pointer-coarse:hidden">
               Keys: <kbd className="font-mono">Space</kbd> flip · <kbd className="font-mono">1</kbd>–<kbd className="font-mono">4</kbd> rate
             </p>
-            <Link href="/vocabulary" className="mt-auto inline-flex items-center gap-1 text-sm font-semibold text-primary-600 hover:text-primary-700">
+            <Link href="/vocabulary" className="tap mt-auto inline-flex items-center gap-1 text-sm font-semibold text-primary-600 hover:text-primary-700">
               View vocabulary <ArrowRight size={15} aria-hidden="true" />
             </Link>
           </div>
@@ -231,7 +231,7 @@ export function VocabularyDeck({
               ))}
             </ul>
           )}
-          <Link href="/vocabulary" className="inline-flex items-center gap-1 text-sm font-semibold text-primary-600 hover:text-primary-700">
+          <Link href="/vocabulary" className="tap inline-flex items-center gap-1 text-sm font-semibold text-primary-600 hover:text-primary-700">
             View vocabulary <ArrowRight size={15} aria-hidden="true" />
           </Link>
         </div>

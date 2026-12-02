@@ -67,7 +67,7 @@ export function WeeklyRecapBanner({ userId, xp, leagueLastWeek = null }: { userI
         type="button"
         onClick={() => setVisible(false)}
         aria-label="Dismiss last week's summary"
-        className="rounded-lg p-1 text-muted press hover:bg-surface hover:text-ink"
+        className="tap rounded-lg p-1 text-muted press hover:bg-surface hover:text-ink"
       >
         <X size={16} aria-hidden="true" />
       </button>

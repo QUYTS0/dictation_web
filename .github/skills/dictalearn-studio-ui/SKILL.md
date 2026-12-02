@@ -108,8 +108,10 @@ import { HERO_SURFACE_STYLE } from "@/app/dashboard/components/heroSurface";
   something must be clipped sideways). A page that fits the screen with its own scrolling panes
   (the Vocabulary bank) puts `data-fit-viewport` on its root and `lg:min-h-0`: the body then takes
   exactly the screen's height (globals.css). Don't hard-code the header's height.
-- **Header** (`AppHeader`): below `lg` the nav tabs get their own full-width row under the brand
-  (scrolling sideways on a phone); from `lg` they sit inline. Anything added to the header's
+- **Header** (`AppHeader`): on a phone (below `md`) one 56px row, brand and account, with the tabs
+  in the bottom tab bar (`MobileTabBar`, fixed, `data-tab-bar`: the body then ends above it and
+  toasts sit above it via `--tab-bar-h`); from `md` to `lg` the nav tabs get their own full-width
+  row under the brand; from `lg` they sit inline. Anything added to the header's
   right-hand group must still fit at 1024px and 1280px; check with the browser, not by eye.
 
 ## 5. Component recipes
@@ -184,6 +186,15 @@ Motion confirms that something just changed or appeared. It is never decoration.
   plain click toggle closes what the tap just opened.
 - Touch screens: hide keyboard-only hints with `pointer-coarse:hidden` (and say "Tap" there).
   Every page must work from 320px wide with no sideways scrolling.
+- **Touch targets: at least 40×40.** A small control gets `tap` (globals.css): an invisible target
+  that size on touch screens, drawing unchanged. It must not clip its overflow (truncate a label
+  inside it, not on it), and neighbours' targets must not overlap: leave 40px pitch, or cap a row
+  of columns with `[--tap-max:calc(100cqi/N)]` on an `@container` row. Where controls are
+  stacked with no gap (menu rows), make the rows themselves 40px on touch (`pointer-coarse:py-2.5`).
+- **Phone layouts:** a row of equal cards can become a swipe row (scroll-snap, cards 85% wide so
+  the next one peeks in, bleeding to the screen's edges; a named, focusable region while it
+  scrolls: `performanceRow.ts`). Secondary detail can start closed on a phone behind a button
+  with `aria-expanded` (Needs attention's example).
 - Lists of ranked items are `<ol>`; tabs use `role="tablist"` / `tab` / `tabpanel`.
 - Contrast: `text-muted` only on `white` / `surface` / `page`. On `hero`, use white or light slate.
 

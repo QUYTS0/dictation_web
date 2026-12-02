@@ -82,6 +82,46 @@ body {
 }
 
 /*
+ * A small control's touch target (`tap`): on a touch screen at least 40×40,
+ * centred on the control and drawn nowhere. Only where there is room: the
+ * neighbours' targets must not overlap (a row of columns caps the width with
+ * --tap-max), and the control itself must not clip its overflow. In the
+ * components layer, so a positioning utility on the same element wins.
+ */
+@layer components {
+  @media (pointer: coarse) {
+    .tap {
+      position: relative;
+    }
+    .tap::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: max(100%, min(40px, var(--tap-max, 40px)));
+      height: max(100%, 40px);
+      translate: -50% -50%;
+    }
+  }
+}
+
+/*
+ * The phone's bottom tab bar (MobileTabBar, `data-tab-bar`, below md): the
+ * page ends above it, and so do toasts and anything scrolled into view
+ * (--tab-bar-h). With border-box sizing the body's min height includes the
+ * padding, so a short page doesn't scroll.
+ */
+@media (width < 48rem) {
+  body:has([data-tab-bar]) {
+    --tab-bar-h: calc(3.5rem + 1px + env(safe-area-inset-bottom));
+    padding-bottom: var(--tab-bar-h);
+  }
+  html:has([data-tab-bar]) {
+    scroll-padding-bottom: calc(3.5rem + 1px + env(safe-area-inset-bottom));
+  }
+}
+
+/*
  * Motion (.github/skills/dictalearn-studio-ui, §6): things move only when
  * something changes or first appears, briefly and with an ease-out, and
  * nothing loops forever. Everything here is off under reduced motion.
@@ -246,14 +286,17 @@ body {
 ::view-transition {
   pointer-events: none;
 }
-::view-transition-group(app-header) {
+::view-transition-group(app-header),
+::view-transition-group(app-tab-bar) {
   animation: none;
   z-index: 100;
 }
-::view-transition-old(app-header) {
+::view-transition-old(app-header),
+::view-transition-old(app-tab-bar) {
   display: none;
 }
-::view-transition-new(app-header) {
+::view-transition-new(app-header),
+::view-transition-new(app-tab-bar) {
   animation: none;
 }
 ::view-transition-old(.page-out) {

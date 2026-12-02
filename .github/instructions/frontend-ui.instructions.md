@@ -78,8 +78,10 @@ The product plan behind the current Dashboard is `.claude/dashboard-redesign-pla
 ## Navigation behavior
 
 - Do not hide primary destinations inside the avatar dropdown.
-- Every primary destination is reachable at every width. Below `lg` the header tabs get their
-  own row (scrolling sideways on a phone); never hide the nav on small screens.
+- Every primary destination is reachable at every width. On a phone (below `md`) they are the
+  bottom tab bar (`MobileTabBar`: Dashboard, My Learning, Vocabulary, History, More → Bookmarks,
+  Leaderboard) and the header is one row; from `md` to `lg` the header tabs get their own row;
+  from `lg` they sit inline. A new destination goes in both the header and the bar.
 - The avatar dropdown holds account items only: email, **Profile & preferences**, Sign out.
 - Avoid two top-level screens doing the same job.
 

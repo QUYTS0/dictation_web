@@ -46,7 +46,7 @@ export default function UserButton() {
     return (
       <button
         onClick={openAuthModal}
-        className="press rounded-lg bg-primary-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-primary-700"
+        className="tap press rounded-lg bg-primary-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-primary-700"
       >
         Sign in
       </button>
@@ -68,7 +68,7 @@ export default function UserButton() {
           aria-haspopup="menu"
           aria-expanded={open}
           aria-label="Account menu"
-          className="press block rounded-full"
+          className="tap press block rounded-full"
         >
           {avatarUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -103,7 +103,7 @@ export default function UserButton() {
                 setOpen(false);
                 setProfileOpen(true);
               }}
-              className="block w-full px-4 py-2 text-left text-sm text-ink transition-colors hover:bg-surface"
+              className="block w-full px-4 py-2 text-left text-sm text-ink transition-colors hover:bg-surface pointer-coarse:py-2.5"
             >
               Profile &amp; preferences
             </button>
@@ -113,7 +113,7 @@ export default function UserButton() {
                 setOpen(false);
                 signOut();
               }}
-              className="block w-full px-4 py-2 text-left text-sm text-ink transition-colors hover:bg-surface"
+              className="block w-full px-4 py-2 text-left text-sm text-ink transition-colors hover:bg-surface pointer-coarse:py-2.5"
             >
               Sign out
             </button>

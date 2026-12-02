@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import AppHeader, { type NavKey } from "@/components/AppHeader";
+import { MobileTabBar } from "@/components/MobileTabBar";
 
 /** Routes under the shared header, and the tab each belongs to. */
 const TAB_ROUTES: ReadonlyArray<readonly [prefix: string, tab: NavKey]> = [
@@ -33,9 +34,16 @@ export function activeTabFor(pathname: string): NavKey | null {
  * by the root layout above every page. It stays mounted while the learner
  * moves between tabs — so it doesn't flash or reload its streak and XP, and
  * its tab background slides to the new tab — and only the page below it
- * changes. Pages don't render a header themselves.
+ * changes. Pages don't render a header themselves. On a phone the tabs are
+ * the bottom tab bar instead (MobileTabBar), and the header is one row.
  */
 export function AppChrome() {
   const active = activeTabFor(usePathname() ?? "");
-  return active ? <AppHeader active={active} /> : null;
+  if (!active) return null;
+  return (
+    <>
+      <AppHeader active={active} />
+      <MobileTabBar active={active} />
+    </>
+  );
 }

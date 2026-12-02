@@ -7,7 +7,7 @@
  */
 import { readFileSync } from "fs";
 import { join } from "path";
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 let pathname = "/dashboard";
@@ -32,6 +32,8 @@ import { PageTransition } from "@/components/PageTransition";
 const src = (path: string) => readFileSync(join(process.cwd(), "src", path), "utf8");
 const PAGES = ["dashboard", "library", "vocabulary", "bookmarks", "history", "leaderboard", "results/[sessionId]"].map((p) => `app/${p}/page.tsx`);
 const withClient = (ui: React.ReactNode) => <QueryClientProvider client={new QueryClient()}>{ui}</QueryClientProvider>;
+/** The header itself (jsdom has no CSS: the phone's tab bar is in the page too). */
+const header = () => within(screen.getByRole("banner"));
 
 describe("which pages get the shared header", () => {
   it.each([
@@ -53,11 +55,13 @@ describe("which pages get the shared header", () => {
   it("renders the header with the current tab; nothing on a practice page", () => {
     pathname = "/library";
     const { rerender } = render(withClient(<AppChrome />));
-    expect(screen.getByRole("banner")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "My Learning" })).toHaveAttribute("aria-current", "page");
+    expect(header().getByRole("link", { name: "My Learning" })).toHaveAttribute("aria-current", "page");
+    // The phone's tab bar comes with it (phone.test.tsx).
+    expect(document.querySelector("[data-tab-bar]")).not.toBeNull();
     pathname = "/dictation/abc12345678";
     rerender(withClient(<AppChrome />));
     expect(screen.queryByRole("banner")).toBeNull();
+    expect(document.querySelector("[data-tab-bar]")).toBeNull();
   });
 
   it("the same header element stays while the page changes (it isn't rebuilt)", () => {
@@ -67,7 +71,7 @@ describe("which pages get the shared header", () => {
     pathname = "/history";
     rerender(withClient(<AppChrome />));
     expect(screen.getByRole("banner")).toBe(header);
-    expect(screen.getByRole("link", { name: "History" })).toHaveAttribute("aria-current", "page");
+    expect(within(header).getByRole("link", { name: "History" })).toHaveAttribute("aria-current", "page");
   });
 });
 
@@ -96,7 +100,7 @@ describe("one header, in the layout", () => {
 
   it("in a page change the header is its own layer and stays put; nothing moves under reduced motion", () => {
     const css = src("app/globals.css");
-    expect(css).toMatch(/::view-transition-group\(app-header\)\s*\{\s*animation: none;/);
+    expect(css).toMatch(/::view-transition-group\(app-header\),\s*::view-transition-group\(app-tab-bar\)\s*\{\s*animation: none;/);
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*\{\s*::view-transition-group\(\*\),\s*::view-transition-old\(\*\),\s*::view-transition-new\(\*\)\s*\{\s*animation: none !important;/);
   });
 });
@@ -129,7 +133,7 @@ describe("the current tab's sliding background", () => {
   it("the server's HTML: the current tab paints its own background until the slider is placed", () => {
     pathname = "/dashboard";
     render(withClient(<AppChrome />));
-    const current = screen.getByRole("link", { name: "Dashboard" });
+    const current = header().getByRole("link", { name: "Dashboard" });
     expect(current).toHaveClass("bg-primary-50", "group-data-[thumb=ready]/nav:bg-transparent");
     expect(thumb()).toHaveClass("hidden", "group-data-[thumb=ready]/nav:block");
     expect(thumb()).toHaveAttribute("aria-hidden", "true");
@@ -138,7 +142,7 @@ describe("the current tab's sliding background", () => {
   it("placed under the current tab without sliding; slides to the next tab when the page changes", () => {
     pathname = "/dashboard";
     const { rerender } = render(withClient(<AppChrome />));
-    expect(screen.getByRole("navigation").dataset.thumb).toBe("ready");
+    expect(header().getByRole("navigation").dataset.thumb).toBe("ready");
     expect(thumb().style.transform).toBe("translate(16px, 0px)");
     expect(thumb().style.width).toBe("96px");
     expect(thumb().style.transition).toBe("none"); // first placement: no slide

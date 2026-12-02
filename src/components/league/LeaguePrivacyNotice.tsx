@@ -39,7 +39,7 @@ export function LeaguePrivacyNotice({
           You appear as <strong>{displayName}</strong>. Change your name or hide yourself in Preferences.
         </p>
         <div className="mt-1.5 flex gap-3">
-          <button type="button" onClick={onOpenPreferences} className="font-semibold text-primary-600 hover:text-primary-700">
+          <button type="button" onClick={onOpenPreferences} className="tap font-semibold text-primary-600 hover:text-primary-700">
             Preferences
           </button>
           {!persistent && (
@@ -53,7 +53,7 @@ export function LeaguePrivacyNotice({
                 }
                 setDismissed(true);
               }}
-              className="font-semibold text-muted hover:text-ink"
+              className="tap font-semibold text-muted hover:text-ink"
             >
               Got it
             </button>
