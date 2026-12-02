@@ -16,6 +16,9 @@ import {
 } from "lucide-react";
 import { PageTransition } from "@/components/PageTransition";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { PageHeading } from "@/components/PageHeading";
+import { Skeleton } from "@/components/Skeleton";
+import { vocabularyHeadline } from "@/lib/dashboard/today";
 import { VocabularyCard } from "./components/VocabularyCard";
 import { VocabularyDetailDrawer } from "./components/VocabularyDetailDrawer";
 import { useAuth } from "@/context/auth";
@@ -57,7 +60,7 @@ const STAT_METRICS: Array<{
 }> = [
   {
     value: "all",
-    label: "Total Words",
+    label: "Total words",
     statsKey: "total",
     icon: (isActive) => <BookOpen className={isActive ? "text-white" : "text-primary-500"} size={20} />,
   },
@@ -77,7 +80,7 @@ const STAT_METRICS: Array<{
     value: "due",
     label: "Due",
     statsKey: "due",
-    icon: (isActive) => <AlertCircle className={isActive ? "text-white" : "text-amber-500"} size={20} />,
+    icon: (isActive) => <AlertCircle className={isActive ? "text-white" : "text-reward-ink"} size={20} />,
   },
 ];
 
@@ -136,8 +139,8 @@ function VocabularyMetricButton({
       <div className="text-left">
         <p
           className={clsx(
-            "text-[10px] font-bold uppercase tracking-wide",
-            isActive ? "text-white/80" : "text-muted"
+            "text-xs font-semibold",
+            isActive ? "text-white/90" : "text-muted"
           )}
         >
           {label}
@@ -199,7 +202,7 @@ function FilterPillGroup<T extends string>({
 }) {
   return (
     <div className="flex items-center gap-2">
-      <span className="text-[10px] font-bold uppercase tracking-widest text-muted">{label}</span>
+      <span className="text-xs font-semibold text-muted">{label}</span>
       <div className="flex gap-1 rounded-full border border-line bg-white p-1">
         {options.map((opt) => (
           <button
@@ -543,8 +546,7 @@ function VocabularyContent() {
         >
         {loading ? null : !user ? (
           <section className="rounded-2xl border border-line bg-white p-8 shadow-xs">
-            <h1 className="text-2xl font-semibold tracking-tight text-ink">Vocabulary Bank</h1>
-            <p className="mt-2 text-sm text-muted">Sign in to review and edit saved vocabulary items.</p>
+            <PageHeading title="Vocabulary Bank" sub="Sign in to review and edit saved vocabulary items." />
             <button
               onClick={openAuthModal}
               className="tap mt-4 rounded-xl bg-primary-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-700"
@@ -563,34 +565,40 @@ function VocabularyContent() {
             <div className="flex shrink-0 flex-col gap-6">
               <h1 className="sr-only">Vocabulary</h1>
 
-              <section className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-                <div>
-                  {heroState.kind === "loading" ? (
-                    <div data-testid="vocab-hero-loading">
-                      <div className="h-7 w-56 animate-pulse rounded-lg bg-line" />
-                      <div className="mt-2 h-4 w-72 animate-pulse rounded-lg bg-line" />
-                    </div>
+              {/* The visible title is the bank's status (the hidden <h1> above names the page). */}
+              <PageHeading
+                as="p"
+                testId="vocab-hero-title"
+                title={
+                  heroState.kind === "loading" ? (
+                    <span data-testid="vocab-hero-loading" className="block py-0.5">
+                      <Skeleton className="h-7 w-56 sm:h-8" />
+                    </span>
+                  ) : heroState.kind === "empty" ? (
+                    "Save your first word"
+                  ) : heroState.kind === "caughtUp" ? (
+                    "You're all caught up"
+                  ) : heroState.kind === "newOnly" ? (
+                    "Ready to learn something new"
                   ) : (
-                    <>
-                      <p className="text-xl font-bold tracking-tight text-ink">
-                        {heroState.kind === "empty" && "Save your first word"}
-                        {heroState.kind === "caughtUp" && "You're all caught up"}
-                        {heroState.kind === "newOnly" && "Ready to learn something new"}
-                        {heroState.kind === "due" &&
-                          `${heroState.due} word${heroState.due === 1 ? "" : "s"} are due`}
-                      </p>
-                      <p className="text-sm text-muted">
-                        {heroState.kind === "empty" &&
-                          "Words you save during a listening session will appear here."}
-                        {heroState.kind === "caughtUp" && "Nothing needs review right now."}
-                        {heroState.kind === "newOnly" &&
-                          "New vocabulary is ready to be introduced in your next review."}
-                        {heroState.kind === "due" && "Review to keep them fresh in memory."}
-                      </p>
-                    </>
-                  )}
-                </div>
-                <div className="flex w-full flex-wrap gap-2 sm:w-auto">
+                    vocabularyHeadline("due", heroState.due)
+                  )
+                }
+                sub={
+                  heroState.kind === "loading" ? (
+                    <Skeleton className="mt-0.5 h-4 w-72 max-w-full" />
+                  ) : heroState.kind === "empty" ? (
+                    "Words you save during a listening session will appear here."
+                  ) : heroState.kind === "caughtUp" ? (
+                    "Nothing needs review right now."
+                  ) : heroState.kind === "newOnly" ? (
+                    "New vocabulary is ready to be introduced in your next review."
+                  ) : (
+                    "Review to keep them fresh in memory."
+                  )
+                }
+                actions={
+                <>
                   {heroState.kind === "empty" && (
                     <Link
                       href="/"
@@ -615,8 +623,9 @@ function VocabularyContent() {
                     <Download size={16} />
                     Export
                   </a>
-                </div>
-              </section>
+                </>
+                }
+              />
 
               <section className="flex flex-col gap-3">
                 <div className="flex flex-wrap items-center gap-3">
@@ -747,15 +756,15 @@ function VocabularyContent() {
                 )}
               </section>
 
-              {error ? <p className="text-sm text-red-600">{error}</p> : null}
+              {error ? <p className="text-sm text-danger-ink">{error}</p> : null}
 
               {itemsQuery.isError && items.length > 0 && (
-                <p className="flex items-center gap-2 text-xs text-amber-600">
+                <p className="flex items-center gap-2 text-sm text-reward-ink">
                   Couldn&apos;t refresh your vocabulary — showing the last loaded list.
                   <button
                     type="button"
                     onClick={() => itemsQuery.refetch()}
-                    className="tap font-semibold underline hover:text-amber-700"
+                    className="tap font-semibold underline hover:text-ink"
                   >
                     Retry
                   </button>
@@ -763,7 +772,7 @@ function VocabularyContent() {
               )}
 
               {isFiltering && items.length > 0 && (
-                <p className="text-xs font-medium text-muted">
+                <p className="text-sm font-medium tabular-nums text-muted">
                   {filteredItems.length} of {items.length} words
                 </p>
               )}
@@ -810,12 +819,12 @@ function VocabularyContent() {
               {isTrueFirstLoad ? (
                 <p className="text-sm text-muted">Loading vocabulary…</p>
               ) : itemsQuery.isError && items.length === 0 ? (
-                <section className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-white p-6 text-sm text-red-600 shadow-xs">
+                <section className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-white p-6 text-sm text-danger-ink shadow-xs">
                   <span>Failed to load vocabulary.</span>
                   <button
                     type="button"
                     onClick={() => itemsQuery.refetch()}
-                    className="tap shrink-0 font-semibold underline hover:text-red-700"
+                    className="tap shrink-0 font-semibold underline hover:text-ink"
                   >
                     Retry
                   </button>

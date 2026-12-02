@@ -96,8 +96,10 @@ The product plan behind the current Dashboard is `.claude/dashboard-redesign-pla
   - `ConfettiBurst` for celebrations (it renders nothing under reduced motion)
   - `AddVideoForm` for adding a video
   - `PAGE_WIDTH_CLASS` / `PAGE_PADDING_CLASS` for page width
-- Shared Dashboard pieces live in `src/app/dashboard/components/`; league pieces in
-  `src/components/league/`.
+  - `PageHeading` for a tab's title, `CardHeading` for a card or section heading, `Badge` /
+    `ModeBadge` for status and mode labels, `formatShortDate` / `formatLastActive` for dates
+- Shared Dashboard pieces live in `src/app/dashboard/components/`; pieces used by several tabs in
+  `src/components/`; league pieces in `src/components/league/`.
 - Pure logic (week math, levels, celebrations, catalog copy) lives in `src/lib/**` and is
   unit-tested; components stay thin.
 - Server rules (thresholds, XP, leagues) live in the database. TypeScript holds presentation

@@ -1,4 +1,4 @@
-import { clsx } from "clsx";
+import { Badge, type BadgeTone } from "@/components/Badge";
 import { getVocabularyLearningStatus, type VocabularyLearningStatus } from "@/lib/utils/vocabulary";
 import type { VocabularyItem } from "@/lib/types";
 
@@ -8,10 +8,10 @@ const STATUS_LABEL: Record<VocabularyLearningStatus, string> = {
   due: "Due for review",
 };
 
-const STATUS_BADGE_CLASS: Record<VocabularyLearningStatus, string> = {
-  new: "bg-surface text-muted",
-  learning: "bg-primary-100 text-primary-700",
-  due: "bg-amber-100 text-amber-700",
+const STATUS_TONE: Record<VocabularyLearningStatus, BadgeTone> = {
+  new: "neutral",
+  learning: "primary",
+  due: "reward",
 };
 
 /** Truthful replacement for the old note-based "Mastery %" bar — status is
@@ -22,14 +22,8 @@ const STATUS_BADGE_CLASS: Record<VocabularyLearningStatus, string> = {
 export function VocabularyStatusBadge({ item }: { item: VocabularyItem }) {
   const status = getVocabularyLearningStatus(item);
   return (
-    <span
-      data-testid="vocab-status-badge"
-      className={clsx(
-        "rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide",
-        STATUS_BADGE_CLASS[status]
-      )}
-    >
-      {STATUS_LABEL[status]}
+    <span data-testid="vocab-status-badge" className="inline-flex shrink-0">
+      <Badge tone={STATUS_TONE[status]}>{STATUS_LABEL[status]}</Badge>
     </span>
   );
 }

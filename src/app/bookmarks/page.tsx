@@ -4,10 +4,11 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { clsx } from "clsx";
-import { MapPin, Search, Trash2 } from "lucide-react";
+import { Search, Trash2 } from "lucide-react";
 import { motion } from "motion/react";
 import { PageTransition } from "@/components/PageTransition";
 import AppFooter from "@/components/AppFooter";
+import { PageHeading } from "@/components/PageHeading";
 import { useAuth } from "@/context/auth";
 import { usePersistedViewState } from "@/hooks/usePersistedViewState";
 import { useScrollRestoration } from "@/hooks/useScrollRestoration";
@@ -120,8 +121,7 @@ function BookmarksPageContent() {
         >
           {loading ? null : !user ? (
             <section className="rounded-2xl border border-line bg-white p-8 shadow-xs">
-              <h1 className="text-2xl font-semibold tracking-tight text-ink">Bookmarks</h1>
-              <p className="mt-2 text-sm text-muted">Sign in to review the sentences you&apos;ve bookmarked.</p>
+              <PageHeading title="Bookmarks" sub="Sign in to review the sentences you've bookmarked." />
               <button
                 onClick={openAuthModal}
                 className="tap mt-4 rounded-xl bg-primary-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-700"
@@ -131,19 +131,12 @@ function BookmarksPageContent() {
             </section>
           ) : (
             <>
-              <section className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
-                <div>
-                  <h1 className="mb-1 text-2xl font-semibold tracking-tight text-ink">Bookmarks</h1>
-                  <p className="text-sm text-muted">Jump back to sentences you&apos;ve marked across every video.</p>
-                </div>
-                <div className="flex items-center gap-3 rounded-2xl border border-line bg-white p-3 px-5 shadow-sm">
-                  <MapPin className="text-primary-500" size={20} />
-                  <div>
-                    <p className="text-[10px] font-bold uppercase tracking-wide text-muted">Total Bookmarks</p>
-                    <p className="text-lg font-black leading-none text-ink">{items.length}</p>
-                  </div>
-                </div>
-              </section>
+              <PageHeading
+                title="Bookmarks"
+                count={itemsQuery.data ? items.length : null}
+                sub="Jump back to sentences you've marked across every video."
+                testId="bookmarks-heading"
+              />
 
               <section className="flex gap-3">
                 <div className="relative flex-1 overflow-hidden rounded-2xl border border-line bg-white shadow-sm transition-all focus-within:ring-2 focus-within:ring-primary-500/30">
@@ -158,17 +151,17 @@ function BookmarksPageContent() {
                 </div>
               </section>
 
-              {error ? <p className="text-sm text-red-600">{error}</p> : null}
+              {error ? <p className="text-sm text-danger-ink">{error}</p> : null}
 
               {itemsQuery.isLoading ? (
                 <p className="text-sm text-muted">Loading bookmarks…</p>
               ) : itemsQuery.isError && items.length === 0 ? (
-                <section className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-white p-6 text-sm text-red-600 shadow-xs">
+                <section className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-white p-6 text-sm text-danger-ink shadow-xs">
                   <span>Failed to load bookmarks.</span>
                   <button
                     type="button"
                     onClick={() => itemsQuery.refetch()}
-                    className="tap shrink-0 font-semibold underline hover:text-red-700"
+                    className="tap shrink-0 font-semibold underline hover:text-ink"
                   >
                     Retry
                   </button>
@@ -180,19 +173,19 @@ function BookmarksPageContent() {
               ) : (
                 <>
                   {itemsQuery.isError && (
-                    <p className="flex items-center gap-2 text-xs text-amber-600">
+                    <p className="flex items-center gap-2 text-sm text-reward-ink">
                       Couldn&apos;t refresh your bookmarks — showing the last loaded list.
                       <button
                         type="button"
                         onClick={() => itemsQuery.refetch()}
-                        className="tap font-semibold underline hover:text-amber-700"
+                        className="tap font-semibold underline hover:text-ink"
                       >
                         Retry
                       </button>
                     </p>
                   )}
                   {isFiltering && (
-                    <p className="text-xs font-medium text-muted">
+                    <p className="text-sm font-medium tabular-nums text-muted">
                       {filteredItems.length} of {items.length} bookmarks
                     </p>
                   )}
@@ -231,7 +224,7 @@ function BookmarksPageContent() {
                               <button
                                 onClick={() => handleDelete(item.id)}
                                 disabled={isDeleting}
-                                className="tap rounded-xl border border-line bg-white p-2 transition-colors hover:bg-red-50 disabled:opacity-40"
+                                className="tap rounded-xl border border-line bg-white p-2 transition-colors hover:bg-danger/10 disabled:opacity-40"
                                 aria-label={isDeleting ? `Removing bookmark` : `Remove bookmark`}
                               >
                                 <Trash2 size={16} className="text-muted" />

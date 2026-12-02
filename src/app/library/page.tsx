@@ -9,6 +9,7 @@ import { PageTransition } from "@/components/PageTransition";
 import AppFooter from "@/components/AppFooter";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { LibraryCard } from "@/components/library/LibraryCard";
+import { PageHeading } from "@/components/PageHeading";
 import { useAuth } from "@/context/auth";
 import { usePersistedViewState } from "@/hooks/usePersistedViewState";
 import { useScrollRestoration } from "@/hooks/useScrollRestoration";
@@ -76,8 +77,7 @@ function LibraryPageContent() {
             <p className="text-sm text-muted">Loading…</p>
           ) : !user ? (
             <section className="rounded-2xl border border-line bg-white p-8 shadow-xs">
-              <h1 className="text-2xl font-semibold tracking-tight text-ink">My Learning</h1>
-              <p className="mt-2 text-sm text-muted">Sign in to see the videos you have saved and worked on.</p>
+              <PageHeading title="My Learning" sub="Sign in to see the videos you have saved and worked on." />
               <button
                 onClick={openAuthModal}
                 className="tap mt-4 rounded-xl bg-primary-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-700"
@@ -87,12 +87,7 @@ function LibraryPageContent() {
             </section>
           ) : (
             <>
-              <section className="flex flex-col gap-1">
-                <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
-                  My Learning {total > 0 && filter === "all" && <span className="text-lg font-medium text-muted">({total})</span>}
-                </h1>
-                <p className="text-sm text-muted sm:text-base">Your saved videos and learning progress.</p>
-              </section>
+              <PageHeading title="My Learning" count={total > 0 && filter === "all" ? total : null} sub="Your saved videos and learning progress." />
 
               <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter my learning">
                 {FILTER_TABS.map(({ filter: f, label }) => (
@@ -112,9 +107,9 @@ function LibraryPageContent() {
                 ))}
               </div>
 
-              {removeError && <p className="text-sm text-red-600">{removeError}</p>}
+              {removeError && <p className="text-sm text-danger-ink">{removeError}</p>}
               {libraryQuery.isError && !libraryQuery.data ? (
-                <p className="text-sm text-red-600">
+                <p className="text-sm text-danger-ink">
                   Couldn&apos;t load your videos.{" "}
                   <button type="button" onClick={() => libraryQuery.refetch()} className="tap font-semibold underline">
                     Retry

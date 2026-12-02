@@ -1,11 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { clsx } from "clsx";
 import { Headphones, PlayCircle, Trash2 } from "lucide-react";
+import { Badge, ModeBadge, type BadgeTone } from "@/components/Badge";
 import type { LibraryItem } from "@/lib/types/learning";
-
-const MODE_LABEL = { dictation: "Dictation", listening: "Listening", shadowing: "Shadowing" } as const;
+import { formatLastActive } from "@/lib/utils/time";
 
 /**
  * Where "Continue"/"Start" opens the video. Without `?mode=` the practice
@@ -34,12 +33,12 @@ export function listeningText(item: LibraryItem): string | null {
   return null;
 }
 
-const STATE_BADGE: Record<LibraryItem["state"], { label: string; className: string }> = {
-  not_started: { label: "Not started", className: "bg-surface text-muted" },
-  in_progress: { label: "In progress", className: "bg-primary-50 text-primary-600" },
-  completed: { label: "Practice complete", className: "bg-emerald-50 text-emerald-600" },
-  listening: { label: "Listening", className: "bg-sky-50 text-sky-700" },
-  listening_prior_revision: { label: "Listening", className: "bg-sky-50 text-sky-700" },
+const STATE_BADGE: Record<LibraryItem["state"], { label: string; tone: BadgeTone }> = {
+  not_started: { label: "Not started", tone: "neutral" },
+  in_progress: { label: "In progress", tone: "primary" },
+  completed: { label: "Practice complete", tone: "success" },
+  listening: { label: "Listening", tone: "listen" },
+  listening_prior_revision: { label: "Listening", tone: "listen" },
 };
 
 export function LibraryCard({ item, onRemove }: { item: LibraryItem; onRemove?: (item: LibraryItem) => void }) {
@@ -49,7 +48,7 @@ export function LibraryCard({ item, onRemove }: { item: LibraryItem; onRemove?: 
   const ratio = progress?.coverage.overall ?? null;
   const badge =
     item.state === "completed" && !item.hasCompletedRound && item.hasLegacyCompletion
-      ? { label: "Completed · started before detailed tracking", className: "bg-amber-50 text-amber-700" }
+      ? { label: "Completed · started before detailed tracking", tone: "reward" as const }
       : STATE_BADGE[item.state];
   // "Review report" opens the card's round — the shared default (the active
   // round, else the latest; fn_video_library) — whenever there is something
@@ -59,6 +58,7 @@ export function LibraryCard({ item, onRemove }: { item: LibraryItem; onRemove?: 
   const hasCompletedReport = item.round?.status === "completed" || item.completedRoundCount > 0 || item.hasLegacyCompletion;
   const reviewRoundId = item.round && hasCompletedReport ? item.round.roundId : null;
   const accuracy = progress?.sentenceAccuracy;
+  const lastWhen = formatLastActive(item.state === "not_started" ? item.addedAt : item.lastActivityAt);
 
   return (
     <article
@@ -67,7 +67,7 @@ export function LibraryCard({ item, onRemove }: { item: LibraryItem; onRemove?: 
     >
       <Link
         href={libraryPracticeHref(item)}
-        className="relative aspect-video w-full shrink-0 overflow-hidden rounded-xl bg-slate-800"
+        className="relative aspect-video w-full shrink-0 overflow-hidden rounded-xl bg-hero"
         aria-label={`Open ${item.title ?? item.videoId}`}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -89,7 +89,7 @@ export function LibraryCard({ item, onRemove }: { item: LibraryItem; onRemove?: 
             <button
               type="button"
               onClick={() => onRemove(item)}
-              className="tap shrink-0 rounded-lg p-1.5 text-muted transition-colors hover:bg-surface hover:text-red-600"
+              className="tap shrink-0 rounded-lg p-1.5 text-muted transition-colors hover:bg-surface hover:text-danger-ink"
               aria-label={`Remove ${item.title ?? item.videoId} from your library`}
               title="Remove from library"
             >
@@ -97,12 +97,10 @@ export function LibraryCard({ item, onRemove }: { item: LibraryItem; onRemove?: 
             </button>
           )}
         </div>
-        <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-semibold">
-          <span className={clsx("rounded-full px-2 py-0.5", badge.className)}>{badge.label}</span>
-          {item.state === "in_progress" && item.hasCompletedRound && (
-            <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-emerald-600">Completed before</span>
-          )}
-          {item.lastMode && <span className="rounded-full bg-purple-50 px-2 py-0.5 text-purple-600">{MODE_LABEL[item.lastMode]}</span>}
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Badge tone={badge.tone}>{badge.label}</Badge>
+          {item.state === "in_progress" && item.hasCompletedRound && <Badge tone="success">Completed before</Badge>}
+          {item.lastMode && <ModeBadge mode={item.lastMode} />}
         </div>
 
         {coverage && (
@@ -121,13 +119,15 @@ export function LibraryCard({ item, onRemove }: { item: LibraryItem; onRemove?: 
           </p>
         )}
         {listening && (
-          <p className="flex items-center gap-1 text-xs text-sky-700" data-testid="library-listening">
+          <p className="flex items-center gap-1 text-xs text-listen" data-testid="library-listening">
             <Headphones size={12} /> {listening}
           </p>
         )}
-        <p className="text-[11px] text-muted">
-          {item.state === "not_started" ? "Added" : "Last activity"} {new Date(item.state === "not_started" ? item.addedAt : item.lastActivityAt).toLocaleDateString()}
-        </p>
+        {lastWhen && (
+          <p className="text-xs text-muted">
+            {item.state === "not_started" ? "Added" : "Last activity"} {lastWhen}
+          </p>
+        )}
 
         <div className="mt-auto flex flex-wrap gap-2 pt-1">
           <Link

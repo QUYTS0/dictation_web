@@ -8,7 +8,7 @@ import { formatAggregateScore } from "@/lib/practice/scoreFormat";
 import { formatDurationSeconds } from "@/lib/utils/time";
 import { formatDayKey, formatDayMinutesLong, formatDayMinutesShort, lastSevenDays } from "@/lib/dashboard/week";
 import type { DashboardSummary, DashboardWeek } from "@/lib/types/learning";
-import { CardHeading } from "./CardHeading";
+import { CardHeading } from "@/components/CardHeading";
 import { WeekBarsSkeleton } from "./DashboardSkeleton";
 import { PERFORMANCE_CARD, PERFORMANCE_CARDS, PERFORMANCE_ROW } from "./performanceRow";
 

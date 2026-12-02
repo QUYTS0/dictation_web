@@ -42,7 +42,7 @@ export function VocabularyPronunciationButton({ item }: { item: VocabularyItem }
         )}
       </button>
       {status === "error" && (
-        <span role="status" className="flex items-center gap-1.5 text-[11px] text-red-500">
+        <span role="status" className="flex items-center gap-1.5 text-xs text-danger-ink">
           {errorMessage ?? "Couldn't play pronunciation."}
           {canRecoverWithGenerated && (
             <button

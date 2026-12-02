@@ -4,9 +4,12 @@ import { Suspense, useMemo } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { clsx } from "clsx";
-import { History as ClockIcon, PlayCircle } from "lucide-react";
+import { AlertCircle, History as ClockIcon, Play, PlayCircle } from "lucide-react";
 import { PageTransition } from "@/components/PageTransition";
 import AppFooter from "@/components/AppFooter";
+import { Badge } from "@/components/Badge";
+import { CardHeading } from "@/components/CardHeading";
+import { PageHeading } from "@/components/PageHeading";
 import { useAuth } from "@/context/auth";
 import { PAGE_PADDING_CLASS, PAGE_WIDTH_CLASS } from "@/lib/layout/pageWidth";
 import { useScrollRestoration } from "@/hooks/useScrollRestoration";
@@ -16,7 +19,7 @@ import { useHistoryMistakesQuery } from "@/lib/queries/historyMistakes";
 import { useHistoryVideosQuery } from "@/lib/queries/historySessions";
 import { HistoryVideoCard } from "@/components/history/HistoryVideoCard";
 import { ERROR_TYPE_OPTIONS, errorTypeLabel } from "@/lib/constants/errorTypes";
-import { formatDurationSeconds } from "@/lib/utils/time";
+import { formatDurationSeconds, formatShortDate } from "@/lib/utils/time";
 
 /** usePersistedViewState reads useSearchParams(), which opts this
  *  otherwise-static route into needing a Suspense boundary at build time —
@@ -74,8 +77,7 @@ function HistoryPageContent() {
             <p className="text-sm text-muted">Loading…</p>
           ) : !user ? (
             <section className="rounded-2xl border border-line bg-white p-8 shadow-xs">
-              <h1 className="text-2xl font-semibold tracking-tight text-ink">Practice History</h1>
-              <p className="mt-2 text-sm text-muted">Sign in to track your dictation sessions and progress.</p>
+              <PageHeading title="Practice History" sub="Sign in to track your dictation sessions and progress." />
               <button
                 onClick={openAuthModal}
                 className="tap mt-4 rounded-xl bg-primary-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-700"
@@ -86,24 +88,21 @@ function HistoryPageContent() {
           ) : (
             <>
               <section className="flex flex-col items-start justify-between gap-6 border-b border-line pb-6 md:flex-row md:items-end">
-                <div>
-                  <h1 className="mb-1 text-2xl font-semibold tracking-tight text-ink">Practice History</h1>
-                  <p className="text-sm text-muted">Every video you have studied, across Dictation, Listening and Shadowing.</p>
-                </div>
+                <PageHeading title="Practice History" sub="Every video you have studied, across Dictation, Listening and Shadowing." />
                 <div className="flex w-full gap-4 md:w-auto">
                   <div className="flex flex-1 items-center gap-3 rounded-2xl border border-line bg-white p-3 px-5 shadow-sm md:flex-initial">
                     <ClockIcon className="text-primary-500" size={20} />
                     <div>
-                      <p className="text-[10px] font-bold uppercase tracking-wide text-muted">Est. active time</p>
+                      <p className="whitespace-nowrap text-xs font-semibold text-muted">Est. active time</p>
                       <p className="text-lg font-black leading-none text-ink">
                         {dashboardData && dashboardData.activeTime.activeSec > 0 ? formatDurationSeconds(dashboardData.activeTime.activeSec) : "—"}
                       </p>
                     </div>
                   </div>
                   <div className="flex flex-1 items-center gap-3 rounded-2xl border border-line bg-white p-3 px-5 shadow-sm md:flex-initial">
-                    <PlayCircle className="text-emerald-500" size={20} />
+                    <PlayCircle className="text-success-ink" size={20} />
                     <div>
-                      <p className="text-[10px] font-bold uppercase tracking-wide text-muted">Completed videos</p>
+                      <p className="whitespace-nowrap text-xs font-semibold text-muted">Completed videos</p>
                       <p className="text-lg font-black leading-none text-ink">{dashboardData ? dashboardData.completedVideos : "—"}</p>
                     </div>
                   </div>
@@ -111,16 +110,16 @@ function HistoryPageContent() {
               </section>
 
               <section className="flex flex-col gap-4" aria-labelledby="videos-heading">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2 id="videos-heading" className="text-xl font-semibold tracking-tight text-ink">
-                    Videos you studied
-                  </h2>
-                  {videosTotal > 0 && <span className="text-xs text-muted">{videosTotal} video{videosTotal === 1 ? "" : "s"}</span>}
-                </div>
+                <CardHeading
+                  id="videos-heading"
+                  icon={Play}
+                  title="Videos you studied"
+                  action={videosTotal > 0 ? <span className="text-sm tabular-nums text-muted">{videosTotal} video{videosTotal === 1 ? "" : "s"}</span> : undefined}
+                />
                 {videosQuery.isError && !videosQuery.data ? (
-                  <p className="text-sm text-red-600">
+                  <p className="text-sm text-danger-ink">
                     Failed to load your history.{" "}
-                    <button type="button" onClick={() => videosQuery.refetch()} className="tap font-semibold underline hover:text-red-700">
+                    <button type="button" onClick={() => videosQuery.refetch()} className="tap font-semibold underline hover:text-ink">
                       Retry
                     </button>
                   </p>
@@ -148,13 +147,14 @@ function HistoryPageContent() {
                 )}
               </section>
 
-              <section className="flex flex-col gap-4 border-t border-line pt-6 pb-12">
-                <div>
-                  <h2 className="mb-1 text-xl font-semibold tracking-tight text-ink">Mistakes</h2>
-                  <p className="text-sm text-muted">
-                    Revisit past mistakes across every session, filtered by video, date, or error type.
-                  </p>
-                </div>
+              <section className="flex flex-col gap-4 border-t border-line pt-6 pb-12" aria-labelledby="mistakes-heading">
+                <CardHeading
+                  id="mistakes-heading"
+                  icon={AlertCircle}
+                  tone="danger"
+                  title="Mistakes"
+                  sub="Revisit past mistakes across every session, filtered by video, date, or error type."
+                />
 
                 <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-white p-3 shadow-sm">
                   <select
@@ -204,17 +204,17 @@ function HistoryPageContent() {
                     />
                   </label>
                   {mistakesTotal > 0 && (
-                    <span className="ml-auto text-xs text-muted">{mistakesTotal} mistake{mistakesTotal !== 1 ? "s" : ""}</span>
+                    <span className="ml-auto text-sm tabular-nums text-muted">{mistakesTotal} mistake{mistakesTotal !== 1 ? "s" : ""}</span>
                   )}
                 </div>
 
                 {mistakesQuery.isError ? (
-                  <p className="text-sm text-red-600">
+                  <p className="text-sm text-danger-ink">
                     Failed to load mistakes.{" "}
                     <button
                       type="button"
                       onClick={() => mistakesQuery.refetch()}
-                      className="tap font-semibold underline hover:text-red-700"
+                      className="tap font-semibold underline hover:text-ink"
                     >
                       Retry
                     </button>
@@ -233,22 +233,18 @@ function HistoryPageContent() {
                         <div className="flex items-center justify-between gap-2">
                           <Link
                             href={`/dictation/${item.videoId}`}
-                            className="tap text-xs font-semibold text-primary-600 hover:underline"
+                            className="tap text-sm font-semibold text-primary-600 hover:underline"
                           >
                             {item.videoTitle ?? item.videoId}
                           </Link>
                           <div className="flex items-center gap-2">
-                            <span className="rounded-full bg-surface px-2 py-0.5 text-[10px] font-medium text-muted">
-                              {errorTypeLabel(item.errorType)}
-                            </span>
-                            <span className="text-[11px] text-muted">
-                              {new Date(item.createdAt).toLocaleDateString()}
-                            </span>
+                            <Badge>{errorTypeLabel(item.errorType)}</Badge>
+                            <span className="whitespace-nowrap text-xs text-muted">{formatShortDate(item.createdAt)}</span>
                           </div>
                         </div>
                         <p className="mt-1 text-xs text-muted">Sentence {item.segmentIndex + 1}</p>
                         <p className="text-sm text-ink">{item.expectedText}</p>
-                        <p className="text-xs text-red-500">
+                        <p className="text-sm text-danger-ink">
                           You typed: {item.userText || <span className="italic text-muted">nothing</span>}
                         </p>
                       </div>

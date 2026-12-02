@@ -9,7 +9,7 @@ import type { ErrorType } from "@/lib/types";
 import { errorTypeDescription, errorTypeLabel } from "@/lib/constants/errorTypes";
 import { mistakeExampleQueryOptions, useDashboardMistakeExampleQuery } from "@/lib/queries/dashboard";
 import { formatLastActive } from "@/lib/utils/time";
-import { CardHeading } from "./CardHeading";
+import { CardHeading } from "@/components/CardHeading";
 import { DiagnosticsBodySkeleton, MistakeExampleSkeleton } from "./DashboardSkeleton";
 
 interface ErrorPattern {

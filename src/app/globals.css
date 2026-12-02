@@ -35,6 +35,14 @@
   --color-success: #2fae9b;
   --color-reward: #efb044;
   --color-danger: #dc6b70;
+  /* The same hues as text on light surfaces (success, reward and danger
+     themselves are 2.75, 1.92 and 3.29:1 on white). Each is at least 4.7:1
+     on white, surface and its own 10–15% tint. Listening's colour, as text
+     and icon. (.claude/tabs-polish-plan.md 1e) */
+  --color-success-ink: #18766a;
+  --color-reward-ink: #9a5a00;
+  --color-danger-ink: #b3424a;
+  --color-listen: #07699f;
 
   /* Medal fills (achievements, the league's top three). Decorative; text and
      icons on them are `text-hero` (at least 7:1). */

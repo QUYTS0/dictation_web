@@ -12,7 +12,7 @@ import { rowsThatFit } from "@/lib/leagues/fit";
 import { formatLeagueReset, leagueName, zoneText } from "@/lib/leagues/tiers";
 import { useLeaderboardQuery } from "@/lib/queries/leaderboard";
 import type { LeagueWeekBoard } from "@/lib/types/leaderboard";
-import { CardHeading } from "./CardHeading";
+import { CardHeading } from "@/components/CardHeading";
 
 /** Dashboard rows per tab (at least); the full group is on /leaderboard. */
 const TOP = 3;

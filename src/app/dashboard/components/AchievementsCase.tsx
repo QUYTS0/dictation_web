@@ -6,7 +6,7 @@ import { TIER_NAMES, TRACKS, trackStatus } from "@/lib/achievements/catalog";
 import type { AchievementTrack, AchievementTrackId } from "@/lib/types/achievements";
 import { AchievementDetailDialog } from "./AchievementDetailDialog";
 import { AchievementMedal } from "./AchievementMedal";
-import { CardHeading } from "./CardHeading";
+import { CardHeading } from "@/components/CardHeading";
 
 /**
  * The trophy case (plan §1, §3.4): one tile per track with its highest

@@ -22,6 +22,19 @@ export function formatDurationSeconds(totalSeconds: number): string {
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
+ * A date as "Mon, Dec 1" — the Dashboard's day format (`formatDayKey`) — with
+ * the year only when it isn't this year ("Mon, Dec 1, 2025"). Never "12/1/2026",
+ * which a Vietnamese reader takes for 12 January. Invalid input is null.
+ */
+export function formatShortDate(iso: string, now: Date = new Date()): string | null {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return null;
+  const opts: Intl.DateTimeFormatOptions = { weekday: "short", month: "short", day: "numeric" };
+  if (date.getFullYear() !== now.getFullYear()) opts.year = "numeric";
+  return date.toLocaleDateString(undefined, opts);
+}
+
+/**
  * When something last happened, in the viewer's local calendar days:
  * "today", "yesterday", "3 days ago", or a short date from 30 days on.
  * Calendar-day arithmetic (rounded), so 23/25-hour DST days don't skew it.

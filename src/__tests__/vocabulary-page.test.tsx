@@ -160,6 +160,15 @@ describe("VocabularyPage", () => {
     expect(screen.getAllByTestId(/^vocab-stat-/)).toHaveLength(4);
   });
 
+  it("one word due reads 'is', in the shared page-title style", async () => {
+    mockFetchFor([makeItem()], { total: 5, new: 0, learning: 4, due: 1, reviewable: 5 });
+    renderPage();
+
+    await waitFor(() => expect(screen.getByTestId("vocab-hero-title")).toHaveTextContent("1 word is due"));
+    expect(screen.getByTestId("vocab-hero-title")).toHaveClass("text-2xl", "font-extrabold", "sm:text-3xl");
+    expect(screen.queryByText(/word are due/)).not.toBeInTheDocument();
+  });
+
   it("never prints a session-size count or an ordering claim on the primary CTA", async () => {
     mockFetchFor([makeItem()], { total: 254, new: 232, learning: 0, due: 22, reviewable: 254 });
     renderPage();

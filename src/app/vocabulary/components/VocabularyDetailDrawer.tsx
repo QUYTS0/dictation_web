@@ -6,6 +6,7 @@ import { Pencil, Trash2, X } from "lucide-react";
 import { VocabularyEditForm } from "@/components/VocabularyEditForm";
 import { canonicalFormDiffersFromSurface, getVocabularyLearningStatus } from "@/lib/utils/vocabulary";
 import type { VocabularyItem } from "@/lib/types";
+import { formatShortDate } from "@/lib/utils/time";
 import { VocabularyPronunciationButton } from "./VocabularyPronunciationButton";
 import { VocabularyStatusBadge } from "./VocabularyStatusBadge";
 
@@ -34,10 +35,7 @@ function useIsDesktopViewport(): boolean {
 }
 
 function formatDate(iso: string | null): string | null {
-  if (!iso) return null;
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return null;
-  return date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+  return iso ? formatShortDate(iso) : null;
 }
 
 export interface VocabularyDetailDrawerProps {
@@ -229,7 +227,7 @@ export function VocabularyDetailDrawer({
                 <VocabularyPronunciationButton item={item} />
                 {item.phonetic && <span className="text-xs text-muted">{item.phonetic}</span>}
                 {item.part_of_speech && (
-                  <span className="rounded-full bg-primary-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary-700">
+                  <span className="rounded-full bg-primary-50 px-2 py-0.5 text-xs font-semibold text-primary-700">
                     {item.part_of_speech}
                   </span>
                 )}
@@ -276,14 +274,14 @@ export function VocabularyDetailDrawer({
 
               {item.definition ? (
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted">Definition</p>
+                  <p className="text-xs font-semibold text-muted">Definition</p>
                   <p className="text-sm leading-relaxed text-muted">{item.definition}</p>
                 </div>
               ) : null}
 
               {item.learning_pattern ? (
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted">Pattern</p>
+                  <p className="text-xs font-semibold text-muted">Pattern</p>
                   <p className="text-sm leading-relaxed text-muted">{item.learning_pattern}</p>
                 </div>
               ) : null}
@@ -308,7 +306,7 @@ export function VocabularyDetailDrawer({
                   below this one, never merged into it or into `status`. */}
               <div className="flex items-center justify-between border-t border-line pt-4">
                 <div>
-                  <p className="mb-1 text-[10px] font-bold uppercase tracking-widest text-muted">Status</p>
+                  <p className="mb-1 text-xs font-semibold text-muted">Status</p>
                   <VocabularyStatusBadge item={item} />
                 </div>
                 <div className="text-right text-xs text-muted">
@@ -343,7 +341,7 @@ export function VocabularyDetailDrawer({
               type="button"
               onClick={onRequestDelete}
               disabled={isDeleting}
-              className="tap flex items-center gap-1.5 rounded-xl border border-line bg-white px-3 py-2 text-sm font-semibold text-muted transition-colors hover:bg-red-50 disabled:opacity-40"
+              className="tap flex items-center gap-1.5 rounded-xl border border-line bg-white px-3 py-2 text-sm font-semibold text-muted transition-colors hover:bg-danger/10 disabled:opacity-40"
             >
               <Trash2 size={14} />
               {isDeleting ? "Removing…" : "Delete"}

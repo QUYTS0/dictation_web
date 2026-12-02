@@ -9,10 +9,11 @@ const TONE = {
 } as const;
 
 /**
- * The one heading of a Dashboard card (.claude/dashboard-polish-plan.md, C2):
- * an icon tile, the title, an optional line under it and an optional action
- * beside it (below it when there's no room). Pass `sub=""` to keep the line's
- * place while it loads.
+ * The one heading of a card or a page section, on every tab
+ * (.claude/dashboard-polish-plan.md C2, tabs-polish-plan.md 1b): an icon
+ * tile, the title, an optional line under it and an optional action beside
+ * it (below it when there's no room). Pass `sub=""` to keep the line's place
+ * while it loads. A page's own title is `PageHeading`.
  */
 export function CardHeading({
   id,

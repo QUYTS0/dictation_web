@@ -9,7 +9,7 @@ import { libraryPracticeHref, listeningText, practiceCoverageText } from "@/comp
 import { sentencesHeadline, sentencesToReview } from "@/lib/dashboard/today";
 import type { LibraryItem } from "@/lib/types/learning";
 import { formatLastActive } from "@/lib/utils/time";
-import { CardHeading } from "./CardHeading";
+import { CardHeading } from "@/components/CardHeading";
 import { NeedsReviewSentences } from "./NeedsReviewSentences";
 
 const MODE_LABEL = { dictation: "Dictation", listening: "Listening", shadowing: "Shadowing" } as const;

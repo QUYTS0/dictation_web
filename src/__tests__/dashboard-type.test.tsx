@@ -8,7 +8,7 @@ import { join } from "path";
 import { render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Trophy } from "lucide-react";
-import { CardHeading } from "@/app/dashboard/components/CardHeading";
+import { CardHeading } from "@/components/CardHeading";
 import { LevelProgress } from "@/app/dashboard/components/LevelProgress";
 import { WeeklyTrack } from "@/app/dashboard/components/WeeklyTrack";
 import { LeagueWeekRows } from "@/components/league/LeagueRows";

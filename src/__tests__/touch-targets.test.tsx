@@ -54,7 +54,7 @@ describe("small controls get a touch target", () => {
     ["app/vocabulary/components/VocabularyPronunciationButton.tsx", /"tap rounded-md border p-1 shadow-sm/],
     ["app/vocabulary/components/VocabularyDetailDrawer.tsx", /className="tap shrink-0 rounded-xl border border-line bg-white p-2/],
     ["components/history/HistoryVideoCard.tsx", /<summary className="tap /],
-    ["app/history/page.tsx", /className="tap text-xs font-semibold text-primary-600 hover:underline"/],
+    ["app/history/page.tsx", /className="tap text-sm font-semibold text-primary-600 hover:underline"/],
   ])("%s %s", (file, pattern) => {
     expect(src(file)).toMatch(pattern);
   });

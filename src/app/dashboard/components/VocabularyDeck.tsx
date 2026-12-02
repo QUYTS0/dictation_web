@@ -12,7 +12,7 @@ import { vocabularyHeadline, type Source } from "@/lib/dashboard/today";
 import { invalidateAfterVocabularyReview, submitVocabularyReview, useVocabularyReviewQueueQuery } from "@/lib/queries/vocabulary";
 import type { ReviewGrade, VocabularyStatsResponse } from "@/lib/types";
 import type { DashboardSummary } from "@/lib/types/learning";
-import { CardHeading } from "./CardHeading";
+import { CardHeading } from "@/components/CardHeading";
 import { DeckBodySkeleton, DeckModeSkeleton } from "./DashboardSkeleton";
 
 const MAX_CHIPS = 8;

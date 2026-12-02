@@ -4,15 +4,14 @@ import { useState } from "react";
 import Link from "next/link";
 import { clsx } from "clsx";
 import { Calendar, ChevronDown, Clock, FileText, Headphones, PlayCircle } from "lucide-react";
+import { Badge, ModeBadge } from "@/components/Badge";
 import { RoundReportPanel } from "@/components/report/RoundReportPanel";
 import { RoundActions } from "@/components/report/RoundActions";
 import { useRoundReportQuery } from "@/lib/queries/roundReport";
 import { useHistoryVideoRoundsQuery, useHistoryVideoSessionsQuery } from "@/lib/queries/historySessions";
 import type { HistoryRound, HistoryVideo, HistoryVideoSession } from "@/lib/types/learning";
-import { formatDurationSeconds } from "@/lib/utils/time";
+import { formatDurationSeconds, formatLastActive, formatShortDate } from "@/lib/utils/time";
 import { pluralize } from "@/lib/utils/sessionLabels";
-
-const MODE_LABEL: Record<string, string> = { dictation: "Dictation", listening: "Listening", shadowing: "Shadowing" };
 
 type RoundLike = Pick<HistoryRound, "status" | "provenance">;
 
@@ -37,12 +36,10 @@ function SessionRow({ s }: { s: HistoryVideoSession }) {
       <div className="flex flex-wrap items-center gap-2">
         <span className="flex items-center gap-1 font-semibold text-ink">
           <Calendar size={12} className="text-muted" />
-          {new Date(s.startedAt).toLocaleString()}
+          {formatShortDate(s.startedAt)} · {new Date(s.startedAt).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}
         </span>
         {s.modesUsed.map((m) => (
-          <span key={m} className="rounded-full bg-purple-50 px-2 py-0.5 text-[10px] font-semibold text-purple-600">
-            {MODE_LABEL[m] ?? m}
-          </span>
+          <ModeBadge key={m} mode={m} />
         ))}
         <span title="Engaged time, estimated from your activity">Est. active {s.activeSec > 0 ? formatDurationSeconds(s.activeSec) : "—"}</span>
         <span className="text-muted" title="First to last activity — not practice time">
@@ -57,7 +54,7 @@ function SessionRow({ s }: { s: HistoryVideoSession }) {
         </p>
       )}
       {s.listeningObservedSec > 0 && (
-        <p className="flex items-center gap-1 text-sky-700">
+        <p className="flex items-center gap-1 text-listen">
           <Headphones size={12} />
           Listened to {formatDurationSeconds(s.listeningObservedSec)} of video (replays included) ·{" "}
           {formatDurationSeconds(s.listeningNewlyCoveredSec)} newly covered
@@ -95,7 +92,7 @@ function SessionsSection({
       {open && (
         <div className="mt-2 flex flex-col gap-2">
           {query.isError ? (
-            <p className="text-xs text-red-600">
+            <p className="text-xs text-danger-ink">
               Failed to load study sessions.{" "}
               <button type="button" onClick={() => query.refetch()} className="tap font-semibold underline">
                 Retry
@@ -133,7 +130,7 @@ function SelectedRoundReport({ userId, roundId }: { userId: string; roundId: str
   const report = useRoundReportQuery(userId, roundId);
   if (report.isError) {
     return (
-      <p className="text-xs text-red-600">
+      <p className="text-xs text-danger-ink">
         Couldn&apos;t load this round&apos;s report.{" "}
         <button type="button" onClick={() => report.refetch()} className="tap font-semibold underline">
           Retry
@@ -184,7 +181,7 @@ function VideoDetails({
 
   if (roundsQuery.isError) {
     return (
-      <p className="text-xs text-red-600">
+      <p className="text-xs text-danger-ink">
         Failed to load this video&apos;s rounds.{" "}
         <button type="button" onClick={() => roundsQuery.refetch()} className="tap font-semibold underline">
           Retry
@@ -198,7 +195,7 @@ function VideoDetails({
     <div className="flex flex-col gap-3 border-t border-line pt-3">
       {data.rounds.length > 1 && (
         <div className="flex flex-col gap-1.5">
-          <p className="text-[10px] font-bold uppercase tracking-wide text-muted">Rounds</p>
+          <p className="text-xs font-semibold text-muted">Rounds</p>
           <div className="flex flex-wrap gap-2 pointer-coarse:gap-y-3" role="group" aria-label="Choose a round">
             {data.rounds.map((r) => (
               <button
@@ -215,7 +212,7 @@ function VideoDetails({
               </button>
             ))}
           </div>
-          {data.hasMore && <p className="text-[11px] text-muted">Showing the 50 most recent rounds.</p>}
+          {data.hasMore && <p className="text-xs text-muted">Showing the 50 most recent rounds.</p>}
         </div>
       )}
 
@@ -284,7 +281,7 @@ export function HistoryVideoCard({ userId, video }: { userId: string; video: His
       <div className="flex flex-col gap-4 sm:flex-row">
         <Link
           href={practiceHref}
-          className="relative w-full shrink-0 overflow-hidden rounded-2xl bg-slate-800 shadow-md sm:w-44"
+          className="relative w-full shrink-0 overflow-hidden rounded-2xl bg-hero shadow-md sm:w-44"
           aria-label={`Open ${title}`}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -300,24 +297,19 @@ export function HistoryVideoCard({ userId, video }: { userId: string; video: His
         </Link>
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <h3 className="font-bold leading-tight text-ink">{title}</h3>
-          <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-semibold">
+          <div className="flex flex-wrap items-center gap-1.5">
             {r ? (
-              <span
-                className={clsx(
-                  "rounded-full px-2 py-0.5",
-                  r.status === "completed" ? "bg-emerald-50 text-emerald-600" : r.status === "active" ? "bg-amber-50 text-amber-700" : "bg-surface text-muted"
-                )}
-              >
+              <Badge tone={r.status === "completed" ? "success" : r.status === "active" ? "primary" : "neutral"}>
                 Round {r.roundNumber}: {roundStatusLabel(r)}
-              </span>
+              </Badge>
             ) : (
-              <span className="rounded-full bg-sky-50 px-2 py-0.5 text-sky-700">Listening only — no practice round</span>
+              <Badge tone="listen">Listening only — no practice round</Badge>
             )}
-            {!video.inLibrary && <span className="rounded-full bg-surface px-2 py-0.5 text-muted">Not in your Library</span>}
+            {!video.inLibrary && <Badge>Not in your Library</Badge>}
           </div>
           <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
             <span className="flex items-center gap-1">
-              <Calendar size={13} className="text-muted" /> Last practiced {new Date(video.lastActivityAt).toLocaleDateString()}
+              <Calendar size={13} className="text-muted" /> Last practiced {formatLastActive(video.lastActivityAt)}
             </span>
             <span>
               {pluralize(video.sessionCount, "study session")} · {pluralize(video.roundCount, "round")}
@@ -332,7 +324,7 @@ export function HistoryVideoCard({ userId, video }: { userId: string; video: His
             </p>
           )}
           {video.listening.hasHistory && (
-            <p className="flex items-center gap-1 text-xs text-sky-700">
+            <p className="flex items-center gap-1 text-xs text-listen">
               <Headphones size={12} />
               {video.listening.coverageRatio !== null
                 ? `Listening (current script): ${Math.round(video.listening.coverageRatio * 100)}%${video.listening.listenedThrough ? " — listened through" : ""}`

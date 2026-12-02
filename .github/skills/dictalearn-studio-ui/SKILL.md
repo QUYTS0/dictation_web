@@ -34,7 +34,9 @@ reference implementation: copy from them.
 | `hero` / `hero-2` | #151B35 / #25285C | The navy hero, modal backdrop tint, dark chips |
 | `success` | #2FAE9B | Done, met, promotion zone |
 | `reward` | #EFB044 | Streak flame, today, the hero CTA |
-| `danger` | #DC6B70 | Icons, borders and tints: errors, destructive actions, demotion zone. **Not text** (3.3:1 on white): error text is `text-red-700` |
+| `danger` | #DC6B70 | Icons, borders and tints: errors, destructive actions, demotion zone. **Not text** (3.3:1 on white) |
+| `success-ink` / `reward-ink` / `danger-ink` | #18766A / #9A5A00 / #B3424A | **Text** in those hues on light surfaces: `success`, `reward` and `danger` themselves are 2.75, 1.92 and 3.29:1 on white. Each is at least 4.7:1 on white, `surface` and its own badge tint. Error text is `text-danger-ink` |
+| `listen` | #07699F | Listening, as text, icon and badge (`bg-listen/10 text-listen`) |
 | `bronze` / `silver` / `gold` / `diamond` | #D49A6A / #C3CAD6 / #F2C14E / #8FD3F0 | Medal fills only (achievement tiers, the league's top three); `text-hero` on them |
 | `primary-50…900` | #EEF0FF … #5B5CE2 (600) … #2C2E78 | Brand indigo; `primary-600` is the default action color |
 
@@ -47,9 +49,14 @@ Rules: use the token classes (`text-ink`, `border-line`, `bg-surface` …). Don'
 - `font-sans` = Plus Jakarta Sans and `font-mono` = JetBrains Mono, both self-hosted via
   `next/font` in `src/app/layout.tsx` with the `vietnamese` subset (learner text is often
   Vietnamese).
-- Page title: `text-2xl font-extrabold tracking-tight text-ink` (hero: `sm:text-3xl text-white`).
-- **Card heading: always `CardHeading`** (`src/app/dashboard/components/CardHeading.tsx`): a 32px icon
-  tile, a 16px bold title, an optional line under it and an optional action. No uppercase card titles.
+- **Page title: always `PageHeading`** (`src/components/PageHeading.tsx`) on a tab: 24px, 30px from
+  `sm`, extra bold, with an optional icon, count ("My Learning (4)"), line under it and actions. The
+  Dashboard's hero draws its own (`text-white`). `as="p"` for a visible title that isn't the `<h1>`.
+- **Card and section heading: always `CardHeading`** (`src/components/CardHeading.tsx`): a 32px icon
+  tile, a 16px bold title, an optional line under it and an optional action. No uppercase titles.
+- **Dates:** `formatShortDate` ("Mon, Dec 1"; the year only when it isn't this year) or
+  `formatLastActive` ("today", "3 days ago") from `src/lib/utils/time.ts`. Never a bare
+  `toLocaleDateString()`: "12/1/2026" reads as 12 January to a Vietnamese reader.
 - Body: `text-sm text-ink`; supporting sentences: `text-sm text-muted`.
 - Micro-labels and controls ("UP NEXT", badges, small buttons, captions): `text-xs`. **Nothing below
   12px**, ever. Mono numbers beside 14px text: `text-[13px]` (the mono font looks larger).
@@ -126,7 +133,7 @@ import { HERO_SURFACE_STYLE } from "@/app/dashboard/components/heroSurface";
 | Input | `rounded-lg border border-line px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-primary-500 focus:ring-2 focus:ring-primary-500/30` |
 | Progress bar | track `h-1.5 w-full overflow-hidden rounded-full bg-line`, fill `animate-progress-fill h-full rounded-full bg-primary-600` (`bg-success` when met) with an inline `width`; mark the bar `aria-hidden` and give the number as text |
 | Segmented tabs | track `relative flex gap-1 rounded-lg bg-surface p-1 text-xs font-semibold` with `<SlidingThumb>` first; equal-width tabs `relative` `role="tab"`, selected `text-ink` (the thumb is the white background) |
-| Status chip | `rounded-full px-2 py-0.5 text-[11px] font-semibold` + a tinted pair (`bg-success/10 text-success`, `bg-primary-50 text-primary-700`, `bg-surface text-muted`) |
+| Status chip | `Badge` (`src/components/Badge.tsx`): 12px semibold pill with a tinted pair per `tone` (neutral, primary, success, reward, listen, danger; text in the `-ink` shades). A practice mode: `ModeBadge` (neutral, with the mode's icon) |
 | Ranked row | `flex items-center gap-2.5 rounded-xl border border-l-4 px-2.5 py-2` on **every** row (left edge transparent unless it marks a zone), so ranks line up; the viewer's row `border-primary-500/40 bg-primary-50`; ranks 1–3 as gold/silver/bronze discs; others' initials tinted from the name (`LeagueRows.tsx`) |
 | Ring | A 0–100 value beside its number (`MetricRing` in `LearningPerformance.tsx`): SVG with `pathLength="100"`, `animate-gauge-fill`, `aria-hidden`. **No ring when there is no value** (an empty ring reads as 0) |
 | Medal | `AchievementMedal`: tier-colored disc with the track icon; locked = dashed outline with a lock |
