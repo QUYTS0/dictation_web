@@ -200,3 +200,38 @@ describe("My Learning", () => {
     expect(screen.queryByTestId("library-card-vDone")).toBeNull();
   });
 });
+
+// ---------------------------------------------------------------- phone layout (.claude/tabs-polish-plan.md, phase 3)
+describe("My Learning on a phone: compact rows (the card from sm)", () => {
+  it("a row: the thumbnail (320px image, 480px from sm) beside the title; the rest under both; the card's layout from sm", async () => {
+    renderPage();
+    const card = await screen.findByTestId("library-card-vProg");
+    expect(card).toHaveClass("grid", "grid-cols-[7rem_minmax(0,1fr)]", "sm:flex", "sm:flex-col", "sm:items-stretch");
+    const thumb = within(card).getByRole("link", { name: "Open Title vProg" });
+    expect(thumb.querySelector("img")).toHaveAttribute("src", "https://img.youtube.com/vi/vProg/mqdefault.jpg");
+    expect(thumb.querySelector("source")).toHaveAttribute("media", "(min-width: 40rem)");
+    expect(thumb.querySelector("source")).toHaveAttribute("srcset", "https://img.youtube.com/vi/vProg/hqdefault.jpg");
+    // The title and badges go beside the thumbnail; the coverage spans both columns under them.
+    const title = within(card).getByRole("heading", { name: "Title vProg" });
+    expect(title).toHaveClass("line-clamp-2", "text-sm", "sm:text-base");
+    expect(within(card).getByTestId("library-coverage").parentElement).toHaveClass("col-span-2");
+  });
+
+  it("Remove is the last action, after Continue and Review report, away from the title", async () => {
+    renderPage();
+    const card = await screen.findByTestId("library-card-vDone");
+    const actions = within(card).getByRole("link", { name: "Open" }).parentElement!;
+    expect([...actions.children].map((el) => el.getAttribute("aria-label") ?? el.textContent)).toEqual(["Open", "Review report", "Remove Title vDone from your library"]);
+    expect(within(card).getByRole("button", { name: /^Remove/ })).toHaveClass("tap", "ml-auto");
+    expect(within(card).getByRole("link", { name: "Review report" })).toHaveClass("tap");
+  });
+
+  it("the filters: one line that scrolls sideways below sm (the last one fading out), wrapping from sm", async () => {
+    renderPage();
+    await screen.findByTestId("library-grid");
+    const row = screen.getByRole("tablist", { name: "Filter my learning" });
+    expect(row).toHaveClass("overflow-x-auto", "snap-x", "sm:flex-wrap", "sm:overflow-visible");
+    expect(row.className).toMatch(/max-sm:\[mask-image:linear-gradient/);
+    for (const tab of within(row).getAllByRole("tab")) expect(tab).toHaveClass("shrink-0", "whitespace-nowrap", "tap");
+  });
+});

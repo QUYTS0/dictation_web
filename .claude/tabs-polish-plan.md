@@ -1,6 +1,6 @@
 # Other tabs polish plan: My Learning, Vocabulary, History, Bookmarks, Leaderboard
 
-Status: **approved 2026-12-02 (§11); phases 1–2 built 2026-12-02 (results below each).** Brings the five other tabs up to the Dashboard's polish (`dashboard-polish-plan.md`, phases A–F) and keeps its rules: data honesty, one home per task, no text below 12px, monospace for numbers only, placeholders with the real shape, the design guide's motion rules. Decided on 2026-12-02: **My Learning owns the videos, and History becomes "what I practised"**; **My Learning shows compact rows on phones.**
+Status: **approved 2026-12-02 (§11); phases 1–3 built 2026-12-02 (results below each).** Brings the five other tabs up to the Dashboard's polish (`dashboard-polish-plan.md`, phases A–F) and keeps its rules: data honesty, one home per task, no text below 12px, monospace for numbers only, placeholders with the real shape, the design guide's motion rules. Decided on 2026-12-02: **My Learning owns the videos, and History becomes "what I practised"**; **My Learning shows compact rows on phones.**
 
 The three fixes from 2026-12-02 (no view transitions, tabs open at the top, no bar refill) are committed as `4431866`; the baseline below includes them.
 
@@ -78,6 +78,8 @@ Also measured at 320, 768, 1024 and 1920px: at most 0.006, except My Learning at
 - **3c. Filters in one row.** On phones the five filters stay one line and scroll sideways (snap, fading edge); from `sm` they fit as now.
 
 Check: phone page with 4 videos 2,133 → ≤ 1,300px; tap targets still ≥ 40px; no sideways page scroll at 320px.
+
+**Results (2026-12-02).** Phone page with four videos: 2,133 → **1,190px** at 390px (1,206 at 360, 1,296 at 320); the first card 470 → 185px. Below 640px each video is a row: a 112×63px thumbnail (YouTube's 320px image) beside the title (14px, two lines at most) and its badges; under both, the coverage and its bar, listening and the last activity (one line when they fit), and the actions. From 640px the card is as before (the 480px image). Remove moved to the end of the actions at every width, so the title row lost the button's extra 3px (1440px page 1,244 → 1,238). Filters: one line below 640px, scrolling sideways with the last one fading (at 639px all five fit); from 640px they wrap as before. Touch: every filter, Continue, Review report and Remove answers a tap just outside its drawn edge at 320–768px ("Review report" had no touch area before). No sideways page scroll from 320 to 1440px. Layout shift while loading 0 at 320, 390, 639, 640, 768, 1024 and 1440px (placeholder re-matched). Tests: `library-page.test.tsx` (phone layout).
 
 ## 6. Phase 4: History becomes "what I practised"
 

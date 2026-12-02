@@ -143,6 +143,8 @@ import { HERO_SURFACE_STYLE } from "@/app/dashboard/components/heroSurface";
 | Ring | A 0–100 value beside its number (`MetricRing` in `LearningPerformance.tsx`): SVG with `pathLength="100"`, `animate-gauge-fill`, `aria-hidden`. **No ring when there is no value** (an empty ring reads as 0) |
 | Medal | `AchievementMedal`: tier-colored disc with the track icon; locked = dashed outline with a lock |
 | Small chart | Values written on it (minutes above bars, weekday below), one `role="img"` with the full data as its name. No hover tooltips: they don't work on touch |
+| Video row (phone) | Below `sm` a list of videos is rows, not cards (`LibraryCard`): a 112px thumbnail (`mqdefault.jpg`; `hqdefault.jpg` from `sm` via `<picture>`) beside a two-line 14px title and its badges, everything else full width under both; destructive actions last in the action row, `ml-auto` |
+| Filter chips (phone) | One line that scrolls sideways below `sm`, bleeding to the screen's edges with the last chip fading (`mask-image`), `py-1` inside the scroller so the chips' touch areas aren't clipped; wrapping from `sm` (`FILTER_ROW` in `app/library/page.tsx`) |
 | Press feedback | `press` on every button, chip and tile, **instead of** `transition-colors` (it includes it): a 2% dip while held. Text links keep `transition-colors` |
 | Toast | `useToast()` (`src/components/ToastProvider.tsx`); `tone: "error"` for failures |
 

@@ -8,7 +8,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { PageTransition } from "@/components/PageTransition";
 import AppFooter from "@/components/AppFooter";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
-import { LibraryCard, LibraryGridSkeleton } from "@/components/library/LibraryCard";
+import { LIBRARY_GRID, LibraryCard, LibraryGridSkeleton } from "@/components/library/LibraryCard";
 import { PageHeading } from "@/components/PageHeading";
 import { useAuth } from "@/context/auth";
 import { usePersistedViewState } from "@/hooks/usePersistedViewState";
@@ -43,10 +43,18 @@ function LibraryShell({ children, after }: { children: ReactNode; after?: ReactN
   );
 }
 
-/** The filters (no `onChange` in the first HTML: they work once the page is live). */
+/**
+ * The filters (no `onChange` in the first HTML: they work once the page is
+ * live). Below `sm` they stay one line that scrolls sideways (to the screen's
+ * edges, the last one fading out), from `sm` they wrap as needed. The 4px
+ * above and below keep the chips' touch areas inside the scrolling row.
+ */
+const FILTER_ROW =
+  "-mx-4 -my-1 flex snap-x scroll-px-4 gap-2 overflow-x-auto py-1 pl-4 pr-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden max-sm:[mask-image:linear-gradient(to_right,#000_calc(100%-1.5rem),transparent)] sm:m-0 sm:flex-wrap sm:overflow-visible sm:p-0";
+
 function LibraryFilterTabs({ filter, onChange }: { filter: LibraryFilter; onChange?: (filter: LibraryFilter) => void }) {
   return (
-    <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter my learning">
+    <div className={FILTER_ROW} role="tablist" aria-label="Filter my learning">
       {FILTER_TABS.map(({ filter: f, label }) => (
         <button
           key={f}
@@ -55,7 +63,7 @@ function LibraryFilterTabs({ filter, onChange }: { filter: LibraryFilter; onChan
           aria-selected={filter === f}
           onClick={() => onChange?.(f)}
           className={clsx(
-            "tap rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors",
+            "tap rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors shrink-0 snap-start whitespace-nowrap",
             filter === f ? "bg-primary-600 text-white" : "bg-white text-muted ring-1 ring-line hover:bg-surface"
           )}
         >
@@ -165,7 +173,7 @@ function LibraryPageContent() {
                 )}
               </div>
             ) : (
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4" data-testid="library-grid">
+              <div className={LIBRARY_GRID} data-testid="library-grid">
                 {items.map((item) => (
                   <LibraryCard key={item.videoId} item={item} onRemove={(it) => setPendingRemoval(it)} />
                 ))}
