@@ -24,6 +24,7 @@ import { VocabularyDeck } from "./components/VocabularyDeck";
 import { WeeklyRecapBanner, WeeklyRecapPending } from "./components/WeeklyRecapBanner";
 import { useDashboardCelebrations } from "./components/useDashboardCelebrations";
 import { useScrollRestoration } from "@/hooks/useScrollRestoration";
+import { useReveal } from "@/hooks/useReveal";
 import { useDashboardSummaryQuery, useDashboardErrorPatternsQuery, useDashboardWeekQuery } from "@/lib/queries/dashboard";
 import { useContinueLearningQuery } from "@/lib/queries/videoLibrary";
 import { useXpQuery } from "@/lib/queries/xp";
@@ -45,13 +46,6 @@ function jumpToCard(id: string) {
   if (!el) return;
   el.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
   el.focus({ preventScroll: true });
-}
-
-/** "reveal-content" for a slot whose placeholder was on screen when the page
- *  opened (its content fades in over it); nothing for one already cached. */
-function useReveal(pending: boolean): string | undefined {
-  const [wasPending] = useState(pending);
-  return wasPending ? "reveal-content" : undefined;
 }
 
 /**

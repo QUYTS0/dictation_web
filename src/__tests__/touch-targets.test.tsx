@@ -19,7 +19,7 @@ describe("the vocabulary card's checkbox", () => {
   const ITEM = { id: "w1", term: "resilient", canonical_form: null, sentence_context: "A resilient body.", translation: null, next_review_at: null, repetitions: 0 } as unknown as VocabularyItem;
   const renderCard = (onToggleSelect = jest.fn(), onSelect = jest.fn()) => {
     render(
-      <VocabularyCard item={ITEM} index={0} isSelected={false} isChecked={false} atSelectionCap={false} isDeleting={false} isUpdating={false} onSelect={onSelect} onToggleSelect={onToggleSelect} />
+      <VocabularyCard item={ITEM} isSelected={false} isChecked={false} atSelectionCap={false} isDeleting={false} isUpdating={false} onSelect={onSelect} onToggleSelect={onToggleSelect} />
     );
     return { onToggleSelect, onSelect };
   };

@@ -1,4 +1,4 @@
-import { Skeleton } from "@/components/Skeleton";
+import { CardHeadingSkeleton, Skeleton, SkeletonLine } from "@/components/Skeleton";
 import { HERO_SURFACE_STYLE } from "./heroSurface";
 import { PERFORMANCE_CARD, PERFORMANCE_CARDS, PERFORMANCE_ROW } from "./performanceRow";
 
@@ -12,27 +12,9 @@ import { PERFORMANCE_CARD, PERFORMANCE_CARDS, PERFORMANCE_ROW } from "./performa
 
 const CARD = "rounded-2xl border border-line bg-white shadow-xs";
 
-/** A line of text: the block is shorter than the line it stands in. */
-function Line({ height, width, dark }: { height: string; width: string; dark?: boolean }) {
-  return (
-    <span className={`flex max-w-full items-center ${height}`}>
-      <Skeleton dark={dark} className={`h-[60%] ${width}`} />
-    </span>
-  );
-}
-
-/** A card's heading (CardHeading): icon tile, title, and the line under it. */
-function HeadingSkeleton({ width, sub = "w-40", subHeight = "h-5" }: { width: string; sub?: string | null; subHeight?: string }) {
-  return (
-    <div className="flex min-w-0 items-center gap-2.5">
-      <Skeleton className="size-8 shrink-0 rounded-lg" />
-      <div className="min-w-0">
-        <Line height="h-5" width={width} />
-        {sub && <Line height={subHeight} width={`max-w-full ${sub}`} />}
-      </div>
-    </div>
-  );
-}
+/** A line of text, and a card's heading: shared with the other tabs (src/components/Skeleton.tsx). */
+const Line = SkeletonLine;
+const HeadingSkeleton = CardHeadingSkeleton;
 
 /** The level bar while XP loads (in the hero itself, too). */
 export function LevelSkeleton() {

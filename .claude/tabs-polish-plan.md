@@ -1,6 +1,6 @@
 # Other tabs polish plan: My Learning, Vocabulary, History, Bookmarks, Leaderboard
 
-Status: **approved 2026-12-02 (§11); phase 1 built 2026-12-02 (results below it).** Brings the five other tabs up to the Dashboard's polish (`dashboard-polish-plan.md`, phases A–F) and keeps its rules: data honesty, one home per task, no text below 12px, monospace for numbers only, placeholders with the real shape, the design guide's motion rules. Decided on 2026-12-02: **My Learning owns the videos, and History becomes "what I practised"**; **My Learning shows compact rows on phones.**
+Status: **approved 2026-12-02 (§11); phases 1–2 built 2026-12-02 (results below each).** Brings the five other tabs up to the Dashboard's polish (`dashboard-polish-plan.md`, phases A–F) and keeps its rules: data honesty, one home per task, no text below 12px, monospace for numbers only, placeholders with the real shape, the design guide's motion rules. Decided on 2026-12-02: **My Learning owns the videos, and History becomes "what I practised"**; **My Learning shows compact rows on phones.**
 
 The three fixes from 2026-12-02 (no view transitions, tabs open at the top, no bar refill) are committed as `4431866`; the baseline below includes them.
 
@@ -57,10 +57,19 @@ Check: text below 12px = 0 on all five tabs; no text below 4.5:1; the Dashboard 
   - History: day groups with session rows, and mistake rows (phase 4's layout).
   - Bookmarks: 4 cards.
   - Leaderboard: the heading with its reset line, 10 ladder rows, the Leagues and All time cards.
-- **2b. Reserve what arrives late.** Leaderboard: the "Resets …" sentence always has its line (the time fills in). History: Mistakes no longer sits below a list of unknown length (phase 4). The footer stays below the fold while a list loads (placeholders at least the screen's height).
-- **2c. Fade in over the placeholder** (`animate-content-in`, opacity only), only when a placeholder was on screen, so a cached return doesn't flicker (as on the Dashboard). This replaces Bookmarks' staggered slide-in and hover lift (`motion.div`, banned by the design guide).
+- **2b. Reserve what arrives late.** Leaderboard: the "Resets …" sentence always has its line (the time fills in). *Changed while building:* it moved into the league card's heading line ("12 in your group · Resets Mon 07:00", as on the Dashboard's league card), so the page's intro never changes. History: Mistakes no longer sits below a list of unknown length (phase 4). The footer stays below the fold while a list loads (placeholders at least the screen's height).
+- **2c. Fade in over the placeholder** (`animate-content-in`, opacity only), only when a placeholder was on screen, so a cached return doesn't flicker (as on the Dashboard). This replaces Bookmarks' and Vocabulary's staggered slide-in and hover lift (`motion.div` / `motion.article`, banned by the design guide).
 
 Check: layout shift ≤ 0.02 at 390 and 1440px on every tab, motion on and reduced; "Loading…" text never shows.
+
+**Results (2026-12-02).** Layout shift while loading (same simulated delays as §1):
+
+| | My Learning | Vocabulary | History | Bookmarks | Leaderboard |
+|---|---|---|---|---|---|
+| 390px | 0.114 → **0** | 0.090 → **0.005** | 0.408 → **0** | 0.114 → **0** | 0.945 → **0** |
+| 1440px | 0.017 → **0** | 0.062 → **0.001** | 0.200 → **0.001** | 0.005 → **0.001** | 0.170 → **0** |
+
+Also measured at 320, 768, 1024 and 1920px: at most 0.006, except My Learning at 1920px (0.012): six placeholder cards make two rows of four, the sample's four videos one, so the footer comes up once. In the browser at 390 and 1440px, every tab: no "Loading…" text in any frame; its placeholder shows, then is gone; the content is marked to fade in; a return by tab shows the content at once (no placeholder, no fade); a guest gets the sign-in card. How it's built: each tab has one shell (header, main, footer) for the first HTML (the `Suspense` fallback, which used to be "Loading…" without a footer), the sign-in wait (which used to be "Loading…", or nothing on Vocabulary and Bookmarks) and the data wait; the lists swap `*Skeleton` for content inside a `useReveal` slot. Shared: `SkeletonLine` and `CardHeadingSkeleton` (`src/components/Skeleton.tsx`, now also used by the Dashboard's placeholders) and `useReveal` (`src/hooks/useReveal.ts`, moved from the Dashboard page). The loaded pages lay out exactly as before (21 of 21 at 1440, 1024 and 390px), apart from the Leaderboard's intro losing its reset line (20px shorter at 390px). Placeholders for History's current video cards; phase 4 replaces them with its own. Tests: `tabs-loading.test.tsx`.
 
 ## 5. Phase 3: My Learning
 

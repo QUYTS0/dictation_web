@@ -1,5 +1,5 @@
 import { clsx } from "clsx";
-import { motion } from "motion/react";
+import { Skeleton, SkeletonLine } from "@/components/Skeleton";
 import { canonicalFormDiffersFromSurface } from "@/lib/utils/vocabulary";
 import type { VocabularyItem } from "@/lib/types";
 import { VocabularyPronunciationButton } from "./VocabularyPronunciationButton";
@@ -7,7 +7,6 @@ import { VocabularyStatusBadge } from "./VocabularyStatusBadge";
 
 export interface VocabularyCardProps {
   item: VocabularyItem;
-  index: number;
   isSelected: boolean;
   isChecked: boolean;
   /** Disables *checking* this card on (client-enforced) at the shared bulk
@@ -33,7 +32,6 @@ export interface VocabularyCardProps {
  */
 export function VocabularyCard({
   item,
-  index,
   isSelected,
   isChecked,
   atSelectionCap,
@@ -45,14 +43,11 @@ export function VocabularyCard({
   const displayTerm = item.canonical_form ?? item.term;
 
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.05 }}
+    <article
       data-testid="vocab-card"
       data-item-id={item.id}
       className={clsx(
-        "group relative flex w-full max-w-[360px] flex-col gap-2 rounded-2xl border border-line bg-white p-4 shadow-xs transition-all hover:-translate-y-1",
+        "group relative flex w-full max-w-[360px] flex-col gap-2 rounded-2xl border border-line bg-white p-4 shadow-xs transition-colors",
         isSelected && "ring-2 ring-primary-500",
         isChecked && "bg-primary-50/60",
         (isDeleting || isUpdating) && "pointer-events-none opacity-50"
@@ -117,6 +112,31 @@ export function VocabularyCard({
           &quot;{item.sentence_context}&quot;
         </p>
       </div>
-    </motion.article>
+    </article>
+  );
+}
+
+/**
+ * A card while the bank loads (.claude/tabs-polish-plan.md, 2a): the card's
+ * own classes; the word, its status, the play button, the translation and a
+ * two-line sentence.
+ */
+export function VocabularyCardSkeleton() {
+  return (
+    <div className="flex w-full max-w-[360px] flex-col gap-2 rounded-2xl border border-line bg-white p-4 shadow-xs">
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2">
+          <Skeleton className="size-4 shrink-0 rounded" />
+          <SkeletonLine height="h-7" width="w-28" />
+        </div>
+        <Skeleton className="h-5 w-12 rounded-full" />
+      </div>
+      <Skeleton className="size-6 rounded-md" />
+      <SkeletonLine height="h-5" width="w-20" />
+      <div className="rounded-xl border border-line bg-surface p-2.5">
+        <SkeletonLine height="h-[22.75px]" width="w-full" />
+        <SkeletonLine height="h-[22.75px]" width="w-3/4" />
+      </div>
+    </div>
   );
 }

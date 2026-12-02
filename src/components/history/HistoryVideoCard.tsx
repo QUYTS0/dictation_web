@@ -5,6 +5,7 @@ import Link from "next/link";
 import { clsx } from "clsx";
 import { Calendar, ChevronDown, Clock, FileText, Headphones, PlayCircle } from "lucide-react";
 import { Badge, ModeBadge } from "@/components/Badge";
+import { Skeleton, SkeletonLine } from "@/components/Skeleton";
 import { RoundReportPanel } from "@/components/report/RoundReportPanel";
 import { RoundActions } from "@/components/report/RoundActions";
 import { useRoundReportQuery } from "@/lib/queries/roundReport";
@@ -360,5 +361,35 @@ export function HistoryVideoCard({ userId, video }: { userId: string; video: His
       </div>
       {expanded && <VideoDetails userId={userId} video={video} picked={picked} onPick={setPicked} />}
     </article>
+  );
+}
+
+/**
+ * A video card while History loads (.claude/tabs-polish-plan.md, 2a): the
+ * card's own classes; title, round badge, the details line (two lines on a
+ * phone), coverage and the three buttons at their real widths, so they wrap
+ * where the real ones do.
+ */
+export function HistoryVideoCardSkeleton() {
+  return (
+    <div className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-4 shadow-xs sm:p-5">
+      <div className="flex flex-col gap-4 sm:flex-row">
+        <Skeleton className="aspect-video w-full shrink-0 rounded-2xl sm:aspect-auto sm:w-44" />
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <SkeletonLine height="h-5" width="w-2/3" />
+          <Skeleton className="h-5 w-32 rounded-full" />
+          <div className="flex flex-col gap-1">
+            <SkeletonLine height="h-4" width="w-11/12 sm:w-4/5" />
+            <SkeletonLine height="h-4" width="w-1/2" className="sm:hidden" />
+          </div>
+          <SkeletonLine height="h-4" width="w-56 max-w-full" />
+          <div className="mt-1 flex flex-wrap gap-2 pointer-coarse:gap-y-3">
+            <Skeleton className="h-[30px] w-[7.25rem] rounded-xl" />
+            <Skeleton className="h-[28px] w-[5.75rem] rounded-xl" />
+            <Skeleton className="h-[30px] w-[9.5rem] rounded-xl" />
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }

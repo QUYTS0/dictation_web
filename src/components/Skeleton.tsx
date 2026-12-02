@@ -23,3 +23,29 @@ export function Skeleton({ className = "", dark = false, style }: { className?: 
     />
   );
 }
+
+/**
+ * A line of text: `height` is the line's own height (its font's line height,
+ * e.g. `h-5` for `text-sm`), the block inside is shorter, so the placeholder
+ * takes exactly the line's place.
+ */
+export function SkeletonLine({ height, width, dark, className }: { height: string; width: string; dark?: boolean; className?: string }) {
+  return (
+    <span className={clsx("flex max-w-full items-center", height, className)}>
+      <Skeleton dark={dark} className={`h-[60%] ${width}`} />
+    </span>
+  );
+}
+
+/** `CardHeading` while it loads: the icon tile, the title and (unless `sub` is null) the line under it. */
+export function CardHeadingSkeleton({ width, sub = "w-40", subHeight = "h-5", className }: { width: string; sub?: string | null; subHeight?: string; className?: string }) {
+  return (
+    <div className={clsx("flex min-w-0 items-center gap-2.5", className)}>
+      <Skeleton className="size-8 shrink-0 rounded-lg" />
+      <div className="min-w-0">
+        <SkeletonLine height="h-5" width={width} />
+        {sub && <SkeletonLine height={subHeight} width={`max-w-full ${sub}`} />}
+      </div>
+    </div>
+  );
+}

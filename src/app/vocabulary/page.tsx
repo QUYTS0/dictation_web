@@ -17,9 +17,10 @@ import {
 import { PageTransition } from "@/components/PageTransition";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { PageHeading } from "@/components/PageHeading";
-import { Skeleton } from "@/components/Skeleton";
+import { SkeletonLine } from "@/components/Skeleton";
+import { useReveal } from "@/hooks/useReveal";
 import { vocabularyHeadline } from "@/lib/dashboard/today";
-import { VocabularyCard } from "./components/VocabularyCard";
+import { VocabularyCard, VocabularyCardSkeleton } from "./components/VocabularyCard";
 import { VocabularyDetailDrawer } from "./components/VocabularyDetailDrawer";
 import { useAuth } from "@/context/auth";
 import { PAGE_PADDING_CLASS, PAGE_WIDTH_CLASS } from "@/lib/layout/pageWidth";
@@ -83,6 +84,9 @@ const STAT_METRICS: Array<{
     icon: (isActive) => <AlertCircle className={isActive ? "text-white" : "text-reward-ink"} size={20} />,
   },
 ];
+
+/** The cards' grid (and its placeholder's). */
+const CARD_GRID = "grid items-start gap-6 pb-12 grid-cols-[repeat(auto-fill,minmax(280px,1fr))]";
 
 type PendingDeleteConfirmation = { kind: "single"; id: string } | { kind: "bulk"; ids: string[] };
 
@@ -527,7 +531,10 @@ function VocabularyContent() {
   // alone must never gate rendering here: it's also true for background
   // refetches (window refocus, invalidation) that should leave whatever is
   // already on screen untouched.
-  const isTrueFirstLoad = itemsQuery.data === undefined && itemsQuery.isFetching;
+  // Signing in counts as loading too: the request hasn't started yet, so
+  // "No saved vocabulary yet" would be a guess.
+  const isTrueFirstLoad = itemsQuery.data === undefined && (itemsQuery.isFetching || loading);
+  const reveal = useReveal(itemsQuery.data === undefined);
   const isStatsFirstLoad = statsQuery.data === undefined && statsQuery.isFetching;
   const heroState = deriveHeroState(stats, isStatsFirstLoad);
 
@@ -544,7 +551,7 @@ function VocabularyContent() {
             PAGE_PADDING_CLASS.wide
           )}
         >
-        {loading ? null : !user ? (
+        {!loading && !user ? (
           <section className="rounded-2xl border border-line bg-white p-8 shadow-xs">
             <PageHeading title="Vocabulary Bank" sub="Sign in to review and edit saved vocabulary items." />
             <button
@@ -571,8 +578,8 @@ function VocabularyContent() {
                 testId="vocab-hero-title"
                 title={
                   heroState.kind === "loading" ? (
-                    <span data-testid="vocab-hero-loading" className="block py-0.5">
-                      <Skeleton className="h-7 w-56 sm:h-8" />
+                    <span data-testid="vocab-hero-loading" className="block">
+                      <SkeletonLine height="h-8 sm:h-9" width="w-56" />
                     </span>
                   ) : heroState.kind === "empty" ? (
                     "Save your first word"
@@ -586,7 +593,7 @@ function VocabularyContent() {
                 }
                 sub={
                   heroState.kind === "loading" ? (
-                    <Skeleton className="mt-0.5 h-4 w-72 max-w-full" />
+                    <SkeletonLine height="h-5" width="w-72 max-w-full" />
                   ) : heroState.kind === "empty" ? (
                     "Words you save during a listening session will appear here."
                   ) : heroState.kind === "caughtUp" ? (
@@ -815,9 +822,13 @@ function VocabularyContent() {
               className="app-scrollbar lg:h-full lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain"
               style={{ scrollbarGutter: "stable" }}
             >
-              <div className="p-1.5">
+              <div className={clsx("p-1.5", reveal)}>
               {isTrueFirstLoad ? (
-                <p className="text-sm text-muted">Loading vocabulary…</p>
+                <section aria-busy="true" aria-label="Loading vocabulary" className={CARD_GRID}>
+                  {Array.from({ length: 6 }, (_, i) => (
+                    <VocabularyCardSkeleton key={i} />
+                  ))}
+                </section>
               ) : itemsQuery.isError && items.length === 0 ? (
                 <section className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-white p-6 text-sm text-danger-ink shadow-xs">
                   <span>Failed to load vocabulary.</span>
@@ -845,8 +856,8 @@ function VocabularyContent() {
                   </button>
                 </section>
               ) : (
-                <section className="grid items-start gap-6 pb-12 grid-cols-[repeat(auto-fill,minmax(280px,1fr))]">
-                  {filteredItems.map((item, idx) => {
+                <section className={CARD_GRID}>
+                  {filteredItems.map((item) => {
                     const isDeleting = deleteMutation.isPending && deleteMutation.variables === item.id;
                     const isUpdating = updateMutation.isPending && updateMutation.variables?.id === item.id;
 
@@ -854,7 +865,6 @@ function VocabularyContent() {
                       <VocabularyCard
                         key={item.id}
                         item={item}
-                        index={idx}
                         isSelected={selectedItemId === item.id}
                         isChecked={selectedIds.has(item.id)}
                         atSelectionCap={atSelectionCap}

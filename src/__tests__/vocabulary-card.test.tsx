@@ -44,7 +44,6 @@ function renderCard(overrides: Partial<Parameters<typeof VocabularyCard>[0]> = {
   return render(
     <VocabularyCard
       item={makeItem()}
-      index={0}
       isSelected={false}
       isChecked={false}
       atSelectionCap={false}
@@ -109,7 +108,6 @@ describe("VocabularyCard", () => {
     rerender(
       <VocabularyCard
         item={makeItem()}
-        index={0}
         isSelected
         isChecked={false}
         atSelectionCap={false}
@@ -180,7 +178,6 @@ describe("VocabularyCard", () => {
       rerender(
         <VocabularyCard
           item={makeItem()}
-          index={0}
           isSelected={false}
           isChecked
           atSelectionCap

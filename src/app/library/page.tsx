@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import clsx from "clsx";
@@ -8,10 +8,11 @@ import { useQueryClient } from "@tanstack/react-query";
 import { PageTransition } from "@/components/PageTransition";
 import AppFooter from "@/components/AppFooter";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
-import { LibraryCard } from "@/components/library/LibraryCard";
+import { LibraryCard, LibraryGridSkeleton } from "@/components/library/LibraryCard";
 import { PageHeading } from "@/components/PageHeading";
 import { useAuth } from "@/context/auth";
 import { usePersistedViewState } from "@/hooks/usePersistedViewState";
+import { useReveal } from "@/hooks/useReveal";
 import { useScrollRestoration } from "@/hooks/useScrollRestoration";
 import { PAGE_PADDING_CLASS, PAGE_WIDTH_CLASS } from "@/lib/layout/pageWidth";
 import { invalidateLearningViews } from "@/lib/queries/learningInvalidation";
@@ -26,6 +27,44 @@ const FILTER_TABS: ReadonlyArray<{ filter: LibraryFilter; label: string }> = [
   { filter: "completed", label: "Completed" },
   { filter: "listening", label: "Listening" },
 ];
+
+const SUB = "Your saved videos and learning progress.";
+
+/** The page around its content: also the first HTML's and the sign-in wait's, so nothing moves when the content comes. */
+function LibraryShell({ children, after }: { children: ReactNode; after?: ReactNode }) {
+  return (
+    <div className="relative flex w-full flex-1 flex-col overflow-x-clip bg-page font-sans text-ink antialiased">
+      <div className="relative z-10 flex flex-1 flex-col">
+        <main className={clsx("mx-auto flex w-full flex-1 flex-col gap-6 py-8", PAGE_WIDTH_CLASS.wide, PAGE_PADDING_CLASS.wide)}>{children}</main>
+        <AppFooter />
+      </div>
+      {after}
+    </div>
+  );
+}
+
+/** The filters (no `onChange` in the first HTML: they work once the page is live). */
+function LibraryFilterTabs({ filter, onChange }: { filter: LibraryFilter; onChange?: (filter: LibraryFilter) => void }) {
+  return (
+    <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter my learning">
+      {FILTER_TABS.map(({ filter: f, label }) => (
+        <button
+          key={f}
+          type="button"
+          role="tab"
+          aria-selected={filter === f}
+          onClick={() => onChange?.(f)}
+          className={clsx(
+            "tap rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors",
+            filter === f ? "bg-primary-600 text-white" : "bg-white text-muted ring-1 ring-line hover:bg-surface"
+          )}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 /**
  * My Learning — "what videos have I saved or worked on?". The user's Library
@@ -52,6 +91,8 @@ function LibraryPageContent() {
   const total = libraryQuery.data?.pages[0]?.total ?? 0;
 
   useScrollRestoration(pathname, userId, viewHydrated && !libraryQuery.isPlaceholderData && !libraryQuery.isLoading);
+  // No videos yet (signing in, or the first request): the grid's placeholder, then the cards fade in over it.
+  const reveal = useReveal(!libraryQuery.data);
 
   const confirmRemoval = async () => {
     if (!pendingRemoval || !userId) return;
@@ -69,108 +110,98 @@ function LibraryPageContent() {
   };
 
   return (
-    <div className="relative flex w-full flex-1 flex-col overflow-x-clip bg-page font-sans text-ink antialiased">
+    <LibraryShell
+      after={
+        pendingRemoval && (
+          <ConfirmDialog
+            title="Remove from My Learning?"
+            body={`“${pendingRemoval.title ?? pendingRemoval.videoId}” will disappear from My Learning. Your rounds, answers, recordings, reports and listening progress are kept — adding the video again brings them back.`}
+            confirmLabel="Remove"
+            busyLabel="Removing…"
+            isConfirming={removing}
+            onConfirm={confirmRemoval}
+            onCancel={() => setPendingRemoval(null)}
+          />
+        )
+      }
+    >
+      {!loading && !user ? (
+        <section className="rounded-2xl border border-line bg-white p-8 shadow-xs">
+          <PageHeading title="My Learning" sub="Sign in to see the videos you have saved and worked on." />
+          <button
+            onClick={openAuthModal}
+            className="tap mt-4 rounded-xl bg-primary-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-700"
+          >
+            Sign in
+          </button>
+        </section>
+      ) : (
+        <>
+          <PageHeading title="My Learning" count={total > 0 && filter === "all" ? total : null} sub={SUB} />
+          <LibraryFilterTabs filter={filter} onChange={(f) => updateView({ filter: f })} />
 
-      <div className="relative z-10 flex flex-1 flex-col">
-        <main className={clsx("mx-auto flex w-full flex-1 flex-col gap-6 py-8", PAGE_WIDTH_CLASS.wide, PAGE_PADDING_CLASS.wide)}>
-          {loading ? (
-            <p className="text-sm text-muted">Loading…</p>
-          ) : !user ? (
-            <section className="rounded-2xl border border-line bg-white p-8 shadow-xs">
-              <PageHeading title="My Learning" sub="Sign in to see the videos you have saved and worked on." />
-              <button
-                onClick={openAuthModal}
-                className="tap mt-4 rounded-xl bg-primary-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-700"
-              >
-                Sign in
-              </button>
-            </section>
-          ) : (
-            <>
-              <PageHeading title="My Learning" count={total > 0 && filter === "all" ? total : null} sub="Your saved videos and learning progress." />
-
-              <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter my learning">
-                {FILTER_TABS.map(({ filter: f, label }) => (
-                  <button
-                    key={f}
-                    type="button"
-                    role="tab"
-                    aria-selected={filter === f}
-                    onClick={() => updateView({ filter: f })}
-                    className={clsx(
-                      "tap rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors",
-                      filter === f ? "bg-primary-600 text-white" : "bg-white text-muted ring-1 ring-line hover:bg-surface"
-                    )}
-                  >
-                    {label}
-                  </button>
+          {removeError && <p className="text-sm text-danger-ink">{removeError}</p>}
+          <div className={reveal}>
+            {libraryQuery.isError && !libraryQuery.data ? (
+              <p className="text-sm text-danger-ink">
+                Couldn&apos;t load your videos.{" "}
+                <button type="button" onClick={() => libraryQuery.refetch()} className="tap font-semibold underline">
+                  Retry
+                </button>
+              </p>
+            ) : !libraryQuery.data ? (
+              <LibraryGridSkeleton />
+            ) : items.length === 0 ? (
+              <div className="rounded-2xl border border-line bg-white p-6 text-sm text-muted">
+                {filter === "all" ? (
+                  <>
+                    You haven&apos;t saved any videos yet.{" "}
+                    <Link href="/dashboard" className="font-semibold text-primary-600 hover:text-primary-700">
+                      Add one from the Dashboard
+                    </Link>
+                  </>
+                ) : (
+                  "No videos match this filter."
+                )}
+              </div>
+            ) : (
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4" data-testid="library-grid">
+                {items.map((item) => (
+                  <LibraryCard key={item.videoId} item={item} onRemove={(it) => setPendingRemoval(it)} />
                 ))}
               </div>
-
-              {removeError && <p className="text-sm text-danger-ink">{removeError}</p>}
-              {libraryQuery.isError && !libraryQuery.data ? (
-                <p className="text-sm text-danger-ink">
-                  Couldn&apos;t load your videos.{" "}
-                  <button type="button" onClick={() => libraryQuery.refetch()} className="tap font-semibold underline">
-                    Retry
-                  </button>
-                </p>
-              ) : !libraryQuery.data ? (
-                <p className="text-sm text-muted">Loading your videos…</p>
-              ) : items.length === 0 ? (
-                <div className="rounded-2xl border border-line bg-white p-6 text-sm text-muted">
-                  {filter === "all" ? (
-                    <>
-                      You haven&apos;t saved any videos yet.{" "}
-                      <Link href="/dashboard" className="font-semibold text-primary-600 hover:text-primary-700">
-                        Add one from the Dashboard
-                      </Link>
-                    </>
-                  ) : (
-                    "No videos match this filter."
-                  )}
-                </div>
-              ) : (
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4" data-testid="library-grid">
-                  {items.map((item) => (
-                    <LibraryCard key={item.videoId} item={item} onRemove={(it) => setPendingRemoval(it)} />
-                  ))}
-                </div>
-              )}
-              {libraryQuery.hasNextPage && (
-                <button
-                  onClick={() => libraryQuery.fetchNextPage()}
-                  disabled={libraryQuery.isFetchingNextPage}
-                  className="self-center rounded-xl bg-white px-4 py-2 text-sm font-semibold text-muted ring-1 ring-line transition-colors hover:bg-surface disabled:opacity-50"
-                >
-                  {libraryQuery.isFetchingNextPage ? "Loading…" : "Load more"}
-                </button>
-              )}
-            </>
+            )}
+          </div>
+          {libraryQuery.hasNextPage && (
+            <button
+              onClick={() => libraryQuery.fetchNextPage()}
+              disabled={libraryQuery.isFetchingNextPage}
+              className="self-center rounded-xl bg-white px-4 py-2 text-sm font-semibold text-muted ring-1 ring-line transition-colors hover:bg-surface disabled:opacity-50"
+            >
+              {libraryQuery.isFetchingNextPage ? "Loading…" : "Load more"}
+            </button>
           )}
-        </main>
-        <AppFooter />
-      </div>
-
-      {pendingRemoval && (
-        <ConfirmDialog
-          title="Remove from My Learning?"
-          body={`“${pendingRemoval.title ?? pendingRemoval.videoId}” will disappear from My Learning. Your rounds, answers, recordings, reports and listening progress are kept — adding the video again brings them back.`}
-          confirmLabel="Remove"
-          busyLabel="Removing…"
-          isConfirming={removing}
-          onConfirm={confirmRemoval}
-          onCancel={() => setPendingRemoval(null)}
-        />
+        </>
       )}
-    </div>
+    </LibraryShell>
+  );
+}
+
+/** The first HTML (before the view state is read): the page's layout with the grid's placeholder. */
+function LibraryFallback() {
+  return (
+    <LibraryShell>
+      <PageHeading title="My Learning" sub={SUB} />
+      <LibraryFilterTabs filter="all" />
+      <LibraryGridSkeleton />
+    </LibraryShell>
   );
 }
 
 export default function LibraryPage() {
   return (
     <PageTransition>
-      <Suspense fallback={<p className="p-8 text-sm text-muted">Loading…</p>}>
+      <Suspense fallback={<LibraryFallback />}>
         <LibraryPageContent />
       </Suspense>
     </PageTransition>

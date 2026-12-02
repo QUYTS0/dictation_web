@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Headphones, PlayCircle, Trash2 } from "lucide-react";
 import { Badge, ModeBadge, type BadgeTone } from "@/components/Badge";
+import { Skeleton, SkeletonLine } from "@/components/Skeleton";
 import type { LibraryItem } from "@/lib/types/learning";
 import { formatLastActive } from "@/lib/utils/time";
 
@@ -147,5 +148,52 @@ export function LibraryCard({ item, onRemove }: { item: LibraryItem; onRemove?: 
         </div>
       </div>
     </article>
+  );
+}
+
+/**
+ * A card while the Library loads (.claude/tabs-polish-plan.md, 2a): the same
+ * layout classes as `LibraryCard`, blocks the size of a video in progress
+ * (badges, coverage and its bar, listening, last activity, Continue). The
+ * title takes two lines on a phone, one from `sm`.
+ */
+export function LibraryCardSkeleton() {
+  return (
+    <div className="flex flex-col gap-4 rounded-2xl border border-line bg-white p-4 shadow-sm">
+      <Skeleton className="aspect-video w-full rounded-xl" />
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0 flex-1">
+            <SkeletonLine height="h-6" width="w-11/12" />
+            <SkeletonLine height="h-6" width="w-1/2" className="sm:hidden" />
+          </div>
+          <Skeleton className="size-[27px] shrink-0 rounded-lg" />
+        </div>
+        <div className="flex gap-1.5">
+          <Skeleton className="h-5 w-[5.5rem] rounded-full" />
+          <Skeleton className="h-5 w-20 rounded-full" />
+        </div>
+        <div>
+          <SkeletonLine height="h-4" width="w-40" />
+          <Skeleton className="mt-1 h-1.5 w-full rounded-full" />
+        </div>
+        <SkeletonLine height="h-4" width="w-24" />
+        <SkeletonLine height="h-4" width="w-36" />
+        <div className="mt-auto pt-1">
+          <Skeleton className="h-7 w-20 rounded-xl" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** The Library's grid while it loads: six cards, more than a phone's screen and two rows on a wide one. */
+export function LibraryGridSkeleton() {
+  return (
+    <div aria-busy="true" aria-label="Loading your videos" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+      {Array.from({ length: 6 }, (_, i) => (
+        <LibraryCardSkeleton key={i} />
+      ))}
+    </div>
   );
 }

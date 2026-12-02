@@ -72,11 +72,16 @@ Rules: use the token classes (`text-ink`, `border-line`, `bg-surface` …). Don'
 <div className="rounded-xl bg-surface p-3">…</div>
 
 // Loading placeholder: the card's own layout classes with Skeleton blocks the size of the
-// content, so nothing moves when it arrives (see DashboardSkeleton.tsx). Never "Loading…" text.
-import { Skeleton } from "@/components/Skeleton";
+// content, so nothing moves when it arrives (see DashboardSkeleton.tsx, LibraryCardSkeleton).
+// Never "Loading…" text, and never an empty state or a sign-in card while sign-in is still checked.
+// A text line: SkeletonLine with the line's own height (h-4 text-xs, h-5 text-sm, h-6 text-base).
+import { CardHeadingSkeleton, Skeleton, SkeletonLine } from "@/components/Skeleton";
 <div aria-busy="true" aria-label="Loading …" className="rounded-2xl border border-line bg-white p-5 shadow-xs">
-  <Skeleton className="h-4 w-32" />
+  <CardHeadingSkeleton width="w-32" sub={null} />
+  <SkeletonLine height="h-5" width="w-48" />
 </div>
+// A tab's page: its shell (header, main, footer) is the same for the first HTML (the Suspense
+// fallback), the sign-in wait and the data wait; only the lists swap placeholder for content.
 
 // The navy hero — use the shared style, don't re-invent the gradient
 import { HERO_SURFACE_STYLE } from "@/app/dashboard/components/heroSurface";
@@ -171,7 +176,9 @@ Motion confirms that something just changed or appeared. It is never decoration.
   toasts, which never hold focus, fade out (`animate-toast-out`; inert and unannounced meanwhile).
 - A flashcard slides in **only after a grade**; the first one, and one picked by hand, just appear.
 - **Content over a placeholder:** put `reveal-content` on the slot, only if its placeholder was on
-  screen when the page opened (`useReveal` in `dashboard/page.tsx`); cached content just appears.
+  screen when the page opened (`useReveal`, `src/hooks/useReveal.ts`); cached content just appears.
+  No staggered entrances or hover lifts on cards (Bookmarks and Vocabulary had them until phase 2
+  of `tabs-polish-plan.md`).
   The card's content fades and its surface stays solid: fading the navy hero itself would flash
   the light page through it.
 - **Keep the place** of anything that arrives later (header pills, the recap, unknown Today rows).
