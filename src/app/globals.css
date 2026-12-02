@@ -35,6 +35,13 @@
   --color-success: #2fae9b;
   --color-reward: #efb044;
   --color-danger: #dc6b70;
+
+  /* Medal fills (achievements, the league's top three). Decorative; text and
+     icons on them are `text-hero` (at least 7:1). */
+  --color-bronze: #d49a6a;
+  --color-silver: #c3cad6;
+  --color-gold: #f2c14e;
+  --color-diamond: #8fd3f0;
 }
 
 /* Fonts come from next/font (src/app/layout.tsx), self-hosted at build time,
@@ -101,6 +108,12 @@ body {
 @keyframes contentIn {
   from {
     opacity: 0;
+  }
+}
+/* A 0–100 ring drawn with pathLength="100" (any radius). */
+@keyframes gaugeFill {
+  from {
+    stroke-dashoffset: 100;
   }
 }
 /* A popover opening from its control (set the side with `origin-*`). */
@@ -170,6 +183,10 @@ body {
   .animate-bar-grow {
     animation: barGrow 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
     transition: height 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .animate-gauge-fill {
+    animation: gaugeFill 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition: stroke-dashoffset 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   .animate-ring-fill {
     animation: ringFill 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);

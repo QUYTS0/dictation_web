@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import clsx from "clsx";
 
 /**
@@ -8,10 +9,11 @@ import clsx from "clsx";
  * Its own rounding or background replaces the default one (two classes for
  * one property don't override each other by order).
  */
-export function Skeleton({ className = "", dark = false }: { className?: string; dark?: boolean }) {
+export function Skeleton({ className = "", dark = false, style }: { className?: string; dark?: boolean; style?: CSSProperties }) {
   return (
     <span
       aria-hidden="true"
+      style={style}
       className={clsx(
         "block motion-safe:animate-pulse",
         !/\brounded/.test(className) && "rounded-md",

@@ -280,8 +280,16 @@ describe("Continue card: per-mode bars + resume point (plan §1, §4.5.6)", () =
     expect(screen.getByRole("link", { name: /Continue learning/ })).toHaveAttribute("href", "/dictation/vid1?mode=listening");
   });
 
-  it("meta line: last mode · round · when last practiced", () => {
+  it("meta line: last mode · when last practiced; the round is named once, in the progress panel", () => {
     render(<ContinueLearningCard item={item({ lastActivityAt: new Date().toISOString() })} />);
+    expect(screen.getByTestId("continue-meta")).toHaveTextContent(/^Dictation · Last practiced today$/);
+    expect(screen.getByTestId("continue-card-vid1").textContent!.match(/Round 2/g)).toHaveLength(1); // "Round 2 progress"
+  });
+
+  it("meta line: the round is named there when the panel can't name it (no required sentence count)", () => {
+    const bare = item({ lastActivityAt: new Date().toISOString() });
+    bare.round = { ...bare.round!, progress: { ...bare.round!.progress!, requiredSentenceCount: 0 } };
+    render(<ContinueLearningCard item={bare} />);
     expect(screen.getByTestId("continue-meta")).toHaveTextContent("Dictation · Round 2 · Last practiced today");
   });
 });

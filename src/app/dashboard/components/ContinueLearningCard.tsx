@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment } from "react";
+import { Fragment, useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
 import type { LucideIcon } from "lucide-react";
@@ -52,6 +52,36 @@ function ProgressRow({
   );
 }
 
+const thumbnail = (videoId: string, size: "maxresdefault" | "hqdefault") => `https://img.youtube.com/vi/${videoId}/${size}.jpg`;
+
+/**
+ * The video's thumbnail, sharp at this size (1280px, 16:9) when YouTube has
+ * one: for a video without it YouTube answers with a 120px placeholder rather
+ * than an error, so a narrow image (or an error) falls back to the 480px
+ * one. It fades in once loaded, over the dark frame.
+ */
+function Thumbnail({ videoId }: { videoId: string }) {
+  const [size, setSize] = useState<"maxresdefault" | "hqdefault">("maxresdefault");
+  const [loaded, setLoaded] = useState(false);
+  const fallBack = () => (size === "maxresdefault" ? setSize("hqdefault") : undefined);
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      key={size}
+      src={thumbnail(videoId, size)}
+      alt=""
+      data-testid="continue-thumbnail"
+      data-loaded={loaded}
+      onLoad={(e) => (e.currentTarget.naturalWidth <= 120 && size === "maxresdefault" ? fallBack() : setLoaded(true))}
+      onError={fallBack}
+      className={clsx(
+        "h-full w-full object-cover motion-safe:transition-[opacity,scale] motion-safe:duration-500 motion-safe:group-hover:scale-105",
+        loaded ? "opacity-100" : "opacity-0"
+      )}
+    />
+  );
+}
+
 /**
  * The Dashboard's primary resume card: the ONE resume item (the top Continue
  * Learning item). Each progress bar is that mode's own canonical coverage
@@ -81,10 +111,12 @@ export function ContinueLearningCard({ item, userId }: { item: LibraryItem; user
     round?.status === "active" && (round.currentSegmentIndex > 0 || (progress?.coveredSentences.overall ?? 0) > 0)
       ? round.currentSegmentIndex + 1
       : null;
-  const meta = [mode, round ? `Round ${round.roundNumber}` : null, lastActive ? `Last practiced ${lastActive}` : null].filter(
+  const bars = round && progress && required ? { roundNumber: round.roundNumber, progress, required } : null;
+  // The round is named once: in the progress panel when it shows, else here.
+  const roundInPanel = !!(bars && coverage);
+  const meta = [mode, round && !roundInPanel ? `Round ${round.roundNumber}` : null, lastActive ? `Last practiced ${lastActive}` : null].filter(
     (part): part is string => !!part
   );
-  const bars = round && progress && required ? { roundNumber: round.roundNumber, progress, required } : null;
 
   return (
     <section
@@ -116,26 +148,18 @@ export function ContinueLearningCard({ item, userId }: { item: LibraryItem; user
             href={href}
             tabIndex={-1}
             aria-hidden="true"
-            className="group relative block aspect-video overflow-hidden rounded-xl border border-line bg-slate-900 shadow-sm md:col-span-5"
+            className="group relative block aspect-video overflow-hidden rounded-xl border border-line bg-hero shadow-sm md:col-span-5"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={`https://img.youtube.com/vi/${item.videoId}/hqdefault.jpg`}
-              alt=""
-              loading="lazy"
-              className="h-full w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105"
-            />
-            <span className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/30 to-transparent" />
+            <Thumbnail videoId={item.videoId} />
+            {/* Shade only behind the badge, so the picture stays clear. */}
+            {mode && <span className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/60 to-transparent" />}
             <span className="absolute inset-0 flex items-center justify-center">
               <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-primary-600 shadow-lg transition-transform motion-safe:group-hover:scale-110">
                 <Play size={20} className="ml-0.5 fill-current" />
               </span>
             </span>
-            {(round || mode) && (
-              <span className="absolute inset-x-2.5 bottom-2.5 flex items-center justify-between text-xs font-semibold text-white">
-                {round ? <span className="rounded-md bg-black/70 px-2 py-0.5 tabular-nums backdrop-blur-sm">Round {round.roundNumber}</span> : <span />}
-                {mode && <span className="rounded-md bg-primary-600 px-2 py-0.5">{mode}</span>}
-              </span>
+            {mode && (
+              <span className="absolute bottom-2.5 right-2.5 rounded-md bg-primary-600 px-2 py-0.5 text-xs font-semibold text-white">{mode}</span>
             )}
           </Link>
 

@@ -64,7 +64,12 @@ export default function AuthModal({ onClose }: Props) {
     const supabase = createClient();
     await supabase.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: `${window.location.origin}/auth/callback` },
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback`,
+        // Always show Google's account chooser instead of silently reusing
+        // the last-used account.
+        queryParams: { prompt: "select_account" },
+      },
     });
   };
 

@@ -11,7 +11,33 @@ import type { LeagueAllTimeRow, LeagueWeekRow } from "@/lib/types/leaderboard";
 
 const ZONE_LABEL = { promotion: "promotion zone", demotion: "demotion zone", safe: "" } as const;
 
-function Avatar({ initials, isYou }: { initials: string; isYou: boolean }) {
+/** Every row has the same 4px left edge, colored only to mark a zone, so the ranks line up. */
+const ROW = "flex items-center gap-2.5 rounded-xl border border-l-4 px-2.5 py-2";
+
+/** Soft tints for other learners' initials, picked from the name (dark text on all). */
+const TINTS = ["bg-primary-100", "bg-success/20", "bg-gold/45", "bg-danger/15", "bg-diamond/45", "bg-bronze/35"];
+const tintOf = (name: string) => TINTS[[...name].reduce((sum, ch) => sum + ch.codePointAt(0)!, 0) % TINTS.length];
+
+const PODIUM: Record<number, string> = { 1: "bg-gold", 2: "bg-silver", 3: "bg-bronze" };
+
+/** The rank: a medal for the top three, else the number. */
+function Rank({ rank }: { rank: number }) {
+  return (
+    <span className="flex w-6 shrink-0 justify-center">
+      <span
+        data-podium={PODIUM[rank] ? rank : undefined}
+        className={clsx(
+          "font-mono font-bold tabular-nums",
+          PODIUM[rank] ? `flex size-6 items-center justify-center rounded-full text-xs text-hero shadow-xs ${PODIUM[rank]}` : "text-sm text-muted"
+        )}
+      >
+        {rank}
+      </span>
+    </span>
+  );
+}
+
+function Avatar({ initials, name, isYou }: { initials: string; name: string; isYou: boolean }) {
   return (
     <span
       aria-hidden="true"
@@ -20,7 +46,7 @@ function Avatar({ initials, isYou }: { initials: string; isYou: boolean }) {
         // cards on a small laptop), the name needs the room; rank and name still
         // identify the row.
         "flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold max-[359px]:hidden @max-[17rem]:hidden",
-        isYou ? "bg-primary-600 text-white" : "bg-surface text-ink ring-1 ring-line"
+        isYou ? "bg-primary-600 text-white" : `text-ink ring-1 ring-black/5 ${tintOf(name)}`
       )}
     >
       {initials}
@@ -44,7 +70,7 @@ function KudosButton({ row, userId }: { row: LeagueWeekRow; userId: string | und
   const heartRef = useRef<SVGSVGElement>(null);
   if (row.isYou) {
     return (
-      <span className="flex items-center gap-1 text-[13px] text-muted" aria-label={`${row.kudos} kudos`}>
+      <span className="flex items-center gap-1 px-1.5 py-1 text-[13px] text-muted" aria-label={`${row.kudos} kudos`}>
         <Heart size={13} aria-hidden="true" className={clsx(row.kudos > 0 && "fill-danger/70 text-danger")} />
         <span aria-hidden="true">{row.kudos}</span>
       </span>
@@ -97,17 +123,16 @@ export function LeagueWeekRows({ rows, userId, showZones = false }: { rows: Leag
           data-zone={r.zone}
           data-you={r.isYou}
           className={clsx(
-            "flex items-center gap-2.5 rounded-xl border px-2.5 py-2",
+            ROW,
             r.isYou ? "border-primary-500/40 bg-primary-50" : "border-transparent",
             showZones && r.zone === "promotion" && !r.isYou && "bg-success/5",
             showZones && r.zone === "demotion" && !r.isYou && "bg-danger/5",
-            showZones && r.zone !== "safe" && "border-l-4",
             showZones && r.zone === "promotion" && "border-l-success",
             showZones && r.zone === "demotion" && "border-l-danger"
           )}
         >
-          <span className="w-6 shrink-0 text-center font-mono text-sm font-bold text-muted">{r.rank}</span>
-          <Avatar initials={r.initials} isYou={r.isYou} />
+          <Rank rank={r.rank} />
+          <Avatar initials={r.initials} name={r.name} isYou={r.isYou} />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-semibold text-ink">
               {r.name}
@@ -133,9 +158,9 @@ export function LeagueAllTimeRows({ rows, you }: { rows: LeagueAllTimeRow[]; you
   return (
     <ol aria-label="All-time ranking" className="@container space-y-1">
       {rows.map((r) => (
-        <li key={r.rank} data-testid={`alltime-row-${r.rank}`} data-you={r.isYou} className={clsx("flex items-center gap-2.5 rounded-xl border px-2.5 py-2", r.isYou ? "border-primary-500/40 bg-primary-50" : "border-transparent")}>
-          <span className="w-6 shrink-0 text-center font-mono text-sm font-bold text-muted">{r.rank}</span>
-          <Avatar initials={r.initials} isYou={r.isYou} />
+        <li key={r.rank} data-testid={`alltime-row-${r.rank}`} data-you={r.isYou} className={clsx(ROW, r.isYou ? "border-primary-500/40 bg-primary-50" : "border-transparent")}>
+          <Rank rank={r.rank} />
+          <Avatar initials={r.initials} name={r.name} isYou={r.isYou} />
           <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">
             {r.name}
             {r.isYou && <span className="ml-1 text-xs font-medium text-primary-600">(you)</span>}
@@ -144,8 +169,8 @@ export function LeagueAllTimeRows({ rows, you }: { rows: LeagueAllTimeRow[]; you
         </li>
       ))}
       {you && !youListed && (
-        <li data-testid="alltime-you" data-you="true" className="flex items-center gap-2.5 rounded-xl border border-primary-500/40 bg-primary-50 px-2.5 py-2">
-          <span className="w-6 shrink-0 text-center font-mono text-sm font-bold text-muted">{you.rank}</span>
+        <li data-testid="alltime-you" data-you="true" className={clsx(ROW, "border-primary-500/40 bg-primary-50")}>
+          <Rank rank={you.rank} />
           <span className="min-w-0 flex-1 text-sm font-semibold text-ink">You</span>
           <Xp value={you.totalXp} />
         </li>

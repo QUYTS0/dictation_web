@@ -3,8 +3,9 @@
 import clsx from "clsx";
 import { Check, Lock, X } from "lucide-react";
 import { ModalDialog } from "@/components/ModalDialog";
-import { TIER_NAMES, TRACKS } from "@/lib/achievements/catalog";
+import { TIER_NAMES, TRACKS, trackStatus } from "@/lib/achievements/catalog";
 import type { AchievementTrack } from "@/lib/types/achievements";
+import { AchievementMedal } from "./AchievementMedal";
 
 const formatDate = (iso: string) => new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 
@@ -16,16 +17,14 @@ const formatDate = (iso: string) => new Date(iso).toLocaleDateString(undefined, 
  */
 export function AchievementDetailDialog({ track, onClose }: { track: AchievementTrack; onClose: () => void }) {
   const info = TRACKS[track.track];
-  const Icon = info.icon;
+  const tier = trackStatus(track).current?.tier ?? null;
   const titleId = `achievement-${track.track}-title`;
 
   return (
     <ModalDialog labelledBy={titleId} onClose={onClose} panelClassName="max-w-md">
       <div className="mb-4 flex items-start justify-between gap-4">
         <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-hero-2 bg-hero text-reward" aria-hidden="true">
-            <Icon size={18} />
-          </span>
+          <AchievementMedal track={track.track} tier={tier} size="sm" />
           <div>
             <h2 id={titleId} className="text-lg font-bold text-ink">
               {info.name}

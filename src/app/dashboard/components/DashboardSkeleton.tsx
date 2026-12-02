@@ -14,7 +14,7 @@ const CARD = "rounded-2xl border border-line bg-white shadow-xs";
 /** A line of text: the block is shorter than the line it stands in. */
 function Line({ height, width, dark }: { height: string; width: string; dark?: boolean }) {
   return (
-    <span className={`flex items-center ${height}`}>
+    <span className={`flex max-w-full items-center ${height}`}>
       <Skeleton dark={dark} className={`h-[60%] ${width}`} />
     </span>
   );
@@ -49,7 +49,7 @@ export function LevelSkeleton() {
 /** The weekly track while the week loads (in the hero itself, too). */
 export function WeeklyTrackSkeleton() {
   return (
-    <div aria-hidden="true" data-testid="weekly-track-pending" className="max-w-3xl pt-2">
+    <div aria-hidden="true" data-testid="weekly-track-pending" className="pt-2">
       <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-0.5">
         <Line dark height="h-4" width="w-48" />
         {/* On a small phone the count takes its own line. */}
@@ -115,7 +115,7 @@ export function HeroSkeleton() {
         </div>
         <div className="min-w-0 space-y-3 lg:col-span-7 lg:col-start-1 lg:row-start-2">
           <WeeklyTrackSkeleton />
-          <div className="max-w-3xl pt-1">
+          <div className="pt-1">
             <LevelSkeleton />
           </div>
         </div>
@@ -236,11 +236,19 @@ export function DeckSkeleton() {
   );
 }
 
-/** The 7-day bars while the week loads (inside the real card, too). */
+/** The 7-day chart while the week loads (inside the real card, too). */
 export function WeekBarsSkeleton() {
   return (
     <>
-      <Skeleton className="h-8 w-full" />
+      <span className="grid h-24 grid-cols-7 gap-1">
+        {[40, 70, 25, 90, 55, 30, 65].map((h, i) => (
+          <span key={i} className="flex flex-col items-center py-4">
+            <span className="flex w-full flex-1 items-end justify-center py-1">
+              <Skeleton className="w-full max-w-8 rounded-t-sm rounded-b-none" style={{ height: `${h}%` }} />
+            </span>
+          </span>
+        ))}
+      </span>
       <span className="mt-1.5 block">
         <Line height="h-4" width="w-16" />
       </span>
@@ -251,25 +259,33 @@ export function WeekBarsSkeleton() {
 export function PerformanceSkeleton() {
   return (
     <div aria-busy="true" aria-label="Loading your progress" className="space-y-3.5">
-      <HeadingSkeleton width="w-44" />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <HeadingSkeleton width="w-44" />
+        {/* The video counts. */}
+        <Line height="h-5" width="w-[22rem] max-w-full" />
+      </div>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {[true, false, false].map((chart, i) => (
-          <div key={i} className={`flex flex-col gap-3 p-5 ${CARD}`}>
+          <div key={i} className={`@container flex flex-col gap-3 p-5 ${CARD}`}>
             <Line height="h-5" width="w-32" />
-            <Line height="h-9" width="w-28" />
-            <Line height="h-5" width="w-36" />
             {chart ? (
               <>
-                {/* The video counts: two lines in the narrower cards. */}
-                <div className="border-t border-line pt-3">
-                  <Line height="h-10 md:max-lg:h-[60px] min-[1400px]:h-5" width="w-full" />
-                </div>
+                <Line height="h-9 @max-[14rem]:h-8" width="w-28" />
+                <Line height="h-5" width="w-36" />
                 <div className="mt-auto pt-1">
                   <WeekBarsSkeleton />
                 </div>
               </>
             ) : (
-              <Skeleton className="mt-auto h-1.5 w-full rounded-full" />
+              <div className="flex flex-1 items-center justify-between gap-3">
+                <span className="min-w-0">
+                  <Line height="h-9 @max-[14rem]:h-8" width="w-20" />
+                  <span className="mt-1 block">
+                    <Line height="h-5" width="w-32 max-w-full" />
+                  </span>
+                </span>
+                <Skeleton className="size-[88px] shrink-0 rounded-full @max-[14rem]:size-16" />
+              </div>
             )}
           </div>
         ))}
@@ -331,11 +347,11 @@ export function DiagnosticsSkeleton() {
 
 export function AchievementsSkeleton() {
   return (
-    <div aria-busy="true" aria-label="Loading achievements" className={`h-full space-y-4 p-5 ${CARD}`}>
+    <div aria-busy="true" aria-label="Loading achievements" className={`flex h-full flex-col gap-4 p-5 ${CARD}`}>
       <HeadingSkeleton width="w-28" />
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
+      <div className="grid flex-1 auto-rows-fr grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
         {Array.from({ length: 6 }, (_, i) => (
-          <Skeleton key={i} className="min-h-[109px] rounded-xl" />
+          <Skeleton key={i} className="min-h-[124px] rounded-xl" />
         ))}
       </div>
     </div>

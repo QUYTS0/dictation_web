@@ -5,7 +5,8 @@ import { goalProgress } from "@/lib/dashboard/week";
 
 /**
  * Today's target (plan §1, D3), the first item of the hero's Today list:
- * today's active minutes against the daily goal, teal with "Goal met today ✓"
+ * today's active minutes against the daily goal: amber like its minutes,
+ * then teal with "Goal met today ✓"
  * once reached ("All done for today ✓" when nothing else is left either).
  * The goal is a preference (Profile & preferences); it earns nothing and
  * changes no metric. Word reviews keep the streak but carry no time, so they
@@ -27,7 +28,7 @@ export function TodayTarget({ week, allDone = false }: { week: DashboardWeek; al
         </span>
       </div>
       <div aria-hidden="true" className="h-2.5 w-full overflow-hidden rounded-full border border-white/10 bg-black/25 p-0.5">
-        <div className={`animate-progress-fill h-full rounded-full ${met ? "bg-success" : "bg-primary-600"}`} style={{ width: `${pct}%` }} />
+        <div className={`animate-progress-fill h-full rounded-full ${met ? "bg-success" : "bg-reward"}`} style={{ width: `${pct}%` }} />
       </div>
       {met && (
         <p data-testid={allDone ? "today-all-done" : undefined} className="text-sm font-semibold text-success">

@@ -1,6 +1,6 @@
 # Dashboard polish plan: smoother and more modern
 
-Status: **approved 2026-12-01 (§11). Phases A, B and C built 2026-12-01 (§3–§5, results below each); D–F not started.** Builds on `dashboard-redesign-plan.md` (D1–D16) and keeps its rules: data honesty (§6.8), one home per task (D13), one amber action (D15). Item numbers are those of the review of 2026-12-01; 26 and 27 were found while planning.
+Status: **approved 2026-12-01 (§11). Phases A–D built 2026-12-01 (§3–§6, results below each); E and F not started.** Builds on `dashboard-redesign-plan.md` (D1–D16) and keeps its rules: data honesty (§6.8), one home per task (D13), one amber action (D15). Item numbers are those of the review of 2026-12-01; 26 and 27 were found while planning.
 
 ## 1. Baseline (measured on `48eb9bf`)
 
@@ -116,6 +116,15 @@ As built:
 - **D4. Needs attention (16).** "Review … mistakes" becomes a secondary button.
 - **D5. Achievements (15, 18).** Tiles fill the card; 48px tier-coloured medals; locked ones dashed with a lock; no green dot. Order, names and progress unchanged.
 - **D6. League rows (19).** Every row has the same left border width (transparent outside a zone) and kudos padding, which fixes the 3px offset. Medals for 1–3; initials tinted from the name. Still no photos.
+
+**Results (2026-12-01).** Learning performance: accuracy and pronunciation beside rings (79% and 82.4% measured on screen), active practice over a 96px chart with each day's minutes and weekday; the video counts beside the section heading. The hero's track and level fill the column at 1920px; the practice bar is amber until the goal is met. Continue: "Round 2" once; the 1280px thumbnail, falling back to the 480px one after YouTube's 120px placeholder or an error (all four cases checked in the browser), fading in, shaded only behind the mode badge. Needs attention's button is secondary. Achievements: tier-colored medals, dashed and locked ones, tiles filling the card. League: medals for the top three, tinted initials, every row on the same 4px left edge. Placeholders re-matched (exact from 768px up); layout shift while loading still 0.000. No text below 12px or below 4.5:1 in any state checked; the 12px count rose 76 → 91 (the chart's labels, the podium numbers). Phase B's checks all still pass. Page height: 1440px 2,203 → 2,222; phone 4,799 → 4,879 (phase F shortens it).
+
+As built:
+- The rings use `pathLength="100"`, so one keyframe (`animate-gauge-fill`) serves any size; smaller in a narrow card (container query). No ring without a value.
+- Medal colors are four new tokens (`bronze`, `silver`, `gold`, `diamond`), also used for the podium and the initials' tints. The achievement dialog shows the same medal.
+- The round is still named in the Continue line when the progress panel can't show it (no required sentence count).
+- The wider left edge on every league row truncates one long generated name at 320 and 360px (with an ellipsis, as designed).
+- `/leaderboard` gets the same rows.
 
 ## 7. Phase E: shared header and page transitions (10)
 

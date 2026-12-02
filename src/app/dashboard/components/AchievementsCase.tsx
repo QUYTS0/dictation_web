@@ -1,25 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import clsx from "clsx";
 import { Award } from "lucide-react";
 import { TIER_NAMES, TRACKS, trackStatus } from "@/lib/achievements/catalog";
-import type { AchievementTierLevel, AchievementTrack, AchievementTrackId } from "@/lib/types/achievements";
+import type { AchievementTrack, AchievementTrackId } from "@/lib/types/achievements";
 import { AchievementDetailDialog } from "./AchievementDetailDialog";
+import { AchievementMedal } from "./AchievementMedal";
 import { CardHeading } from "./CardHeading";
-
-const TIER_ICON_CLASS: Record<AchievementTierLevel, string> = {
-  1: "text-amber-600",
-  2: "text-slate-300",
-  3: "text-reward",
-  4: "text-sky-300",
-};
 
 /**
  * The trophy case (plan §1, §3.4): one tile per track with its highest
- * unlocked tier and progress toward the next; a tile opens the track's
- * details. Unlocks are recorded and decided by the database — this only
- * shows them. Badges award no XP.
+ * unlocked tier as a medal in that tier's color (a dashed one with a lock
+ * while none is unlocked) and progress toward the next; a tile opens the
+ * track's details. The tiles share the card's height. Unlocks are recorded
+ * and decided by the database — this only shows them. Badges award no XP.
  */
 export function AchievementsCase({ tracks }: { tracks: AchievementTrack[] }) {
   const [openTrack, setOpenTrack] = useState<AchievementTrackId | null>(null);
@@ -28,7 +22,7 @@ export function AchievementsCase({ tracks }: { tracks: AchievementTrack[] }) {
   const selected = tracks.find((t) => t.track === openTrack);
 
   return (
-    <section data-testid="achievements" aria-labelledby="achievements-heading" className="h-full space-y-4 rounded-2xl border border-line bg-white p-5 shadow-xs">
+    <section data-testid="achievements" aria-labelledby="achievements-heading" className="flex h-full flex-col gap-4 rounded-2xl border border-line bg-white p-5 shadow-xs">
       <CardHeading
         id="achievements-heading"
         icon={Award}
@@ -40,10 +34,9 @@ export function AchievementsCase({ tracks }: { tracks: AchievementTrack[] }) {
         }
       />
 
-      <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
+      <ul className="grid flex-1 auto-rows-fr grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
         {tracks.map((t) => {
           const info = TRACKS[t.track];
-          const Icon = info.icon;
           const { current, next, pct } = trackStatus(t);
           const tierLabel = current ? TIER_NAMES[current.tier] : "Locked";
           const toward = next ? (info.describeProgress ? info.describeProgress(t.value, next.threshold) : `${info.format(t.value)} of ${info.format(next.threshold)}`) : null;
@@ -57,27 +50,14 @@ export function AchievementsCase({ tracks }: { tracks: AchievementTrack[] }) {
                 onClick={() => setOpenTrack(t.track)}
                 aria-haspopup="dialog"
                 aria-label={`${info.name}: ${tierLabel}, ${progress}`}
-                className={clsx(
-                  "flex min-h-[104px] w-full flex-col items-center justify-between gap-2 rounded-xl border p-2.5 text-center press hover:border-primary-500/40",
-                  current ? "border-line bg-white" : "border-line bg-surface"
-                )}
+                className="flex h-full min-h-[124px] w-full flex-col items-center justify-center gap-2.5 rounded-xl border border-line bg-white p-2.5 text-center press hover:border-primary-500/40"
               >
-                <span className="relative my-auto" aria-hidden="true">
-                  <span
-                    className={clsx(
-                      "flex h-9 w-9 items-center justify-center rounded-xl border",
-                      current ? "border-hero-2 bg-hero" : "border-line bg-surface text-muted"
-                    )}
-                  >
-                    <Icon size={16} className={clsx(current && TIER_ICON_CLASS[current.tier], current && t.track === "flame_keeper" && "fill-current")} />
-                  </span>
-                  {current && <span className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-success ring-2 ring-white" />}
-                </span>
+                <AchievementMedal track={t.track} tier={current?.tier ?? null} />
                 <span className="w-full" aria-hidden="true">
                   <span className="block text-balance text-xs font-bold leading-tight text-ink">{info.name}</span>
-                  <span className={clsx("mt-0.5 block text-xs", current ? "text-ink" : "text-muted")}>{tierLabel}</span>
+                  <span className={current ? "mt-0.5 block text-xs text-ink" : "mt-0.5 block text-xs text-muted"}>{tierLabel}</span>
                   {next && (
-                    <span className="mt-1.5 block h-1 w-full overflow-hidden rounded-full bg-line">
+                    <span className="mx-auto mt-1.5 block h-1 w-full max-w-24 overflow-hidden rounded-full bg-line">
                       <span className="animate-progress-fill block h-full rounded-full bg-primary-600" style={{ width: `${pct}%` }} />
                     </span>
                   )}

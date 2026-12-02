@@ -136,7 +136,7 @@ export function DashboardHero({
               <WeeklyTrackSkeleton />
             ) : null}
             {/* Lifetime progress, not today's: it sits with the week, not in the Today panel. */}
-            {(xp || xpPending) && <div className="max-w-3xl pt-1">{xp ? <LevelProgress xp={xp} /> : <LevelSkeleton />}</div>}
+            {(xp || xpPending) && <div className="pt-1">{xp ? <LevelProgress xp={xp} /> : <LevelSkeleton />}</div>}
           </div>
         )}
       </div>

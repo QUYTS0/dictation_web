@@ -35,6 +35,7 @@ reference implementation: copy from them.
 | `success` | #2FAE9B | Done, met, promotion zone |
 | `reward` | #EFB044 | Streak flame, today, the hero CTA |
 | `danger` | #DC6B70 | Icons, borders and tints: errors, destructive actions, demotion zone. **Not text** (3.3:1 on white): error text is `text-red-700` |
+| `bronze` / `silver` / `gold` / `diamond` | #D49A6A / #C3CAD6 / #F2C14E / #8FD3F0 | Medal fills only (achievement tiers, the league's top three); `text-hero` on them |
 | `primary-50…900` | #EEF0FF … #5B5CE2 (600) … #2C2E78 | Brand indigo; `primary-600` is the default action color |
 
 Rules: use the token classes (`text-ink`, `border-line`, `bg-surface` …). Don't use raw hex,
@@ -116,7 +117,10 @@ import { HERO_SURFACE_STYLE } from "@/app/dashboard/components/heroSurface";
 | Progress bar | track `h-1.5 w-full overflow-hidden rounded-full bg-line`, fill `animate-progress-fill h-full rounded-full bg-primary-600` (`bg-success` when met) with an inline `width`; mark the bar `aria-hidden` and give the number as text |
 | Segmented tabs | track `relative flex gap-1 rounded-lg bg-surface p-1 text-xs font-semibold` with `<SlidingThumb>` first; equal-width tabs `relative` `role="tab"`, selected `text-ink` (the thumb is the white background) |
 | Status chip | `rounded-full px-2 py-0.5 text-[11px] font-semibold` + a tinted pair (`bg-success/10 text-success`, `bg-primary-50 text-primary-700`, `bg-surface text-muted`) |
-| Ranked row | `flex items-center gap-2.5 rounded-xl border px-2.5 py-2`; the viewer's row `border-primary-500/40 bg-primary-50` |
+| Ranked row | `flex items-center gap-2.5 rounded-xl border border-l-4 px-2.5 py-2` on **every** row (left edge transparent unless it marks a zone), so ranks line up; the viewer's row `border-primary-500/40 bg-primary-50`; ranks 1–3 as gold/silver/bronze discs; others' initials tinted from the name (`LeagueRows.tsx`) |
+| Ring | A 0–100 value beside its number (`MetricRing` in `LearningPerformance.tsx`): SVG with `pathLength="100"`, `animate-gauge-fill`, `aria-hidden`. **No ring when there is no value** (an empty ring reads as 0) |
+| Medal | `AchievementMedal`: tier-colored disc with the track icon; locked = dashed outline with a lock |
+| Small chart | Values written on it (minutes above bars, weekday below), one `role="img"` with the full data as its name. No hover tooltips: they don't work on touch |
 | Press feedback | `press` on every button, chip and tile, **instead of** `transition-colors` (it includes it): a 2% dip while held. Text links keep `transition-colors` |
 | Toast | `useToast()` (`src/components/ToastProvider.tsx`); `tone: "error"` for failures |
 

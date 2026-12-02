@@ -79,7 +79,7 @@ export function WeeklyTrack({ week, xp }: { week: DashboardWeek; xp?: XpSummary 
   const litPct = todayIndex > 0 ? (100 * todayIndex) / 6 : 0;
 
   return (
-    <div data-testid="weekly-track" className="max-w-3xl pt-2">
+    <div data-testid="weekly-track" className="pt-2">
       {/* On a phone the count takes its own line, without the dot. */}
       <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-0.5">
         <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-300">Weekly consistency track</h2>

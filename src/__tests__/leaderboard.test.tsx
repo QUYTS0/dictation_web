@@ -409,7 +409,7 @@ describe("LeagueCard fill: beside Continue and the deck, as many whole rows as f
     expect(screen.queryByText("···")).toBeNull(); // you (7th) are in the list
     // The zones are marked as on /leaderboard.
     expect(screen.getByTestId("league-row-1")).toHaveClass("border-l-success");
-    expect(screen.getByTestId("league-row-5")).not.toHaveClass("border-l-4");
+    expect(screen.getByTestId("league-row-5")).not.toHaveClass("border-l-success", "border-l-danger");
   });
 
   it("ranked below the rows that fit: your row after a ···, taking room from the top rows", () => {
@@ -434,7 +434,7 @@ describe("LeagueCard fill: beside Continue and the deck, as many whole rows as f
     render(withProviders(<LeagueCard userId="user-1" board={weekBoard()} fill />));
     layOut(900);
     expect(rowIds()).toEqual(["league-row-1", "league-row-2", "league-row-3", "league-row-7"]);
-    expect(screen.getByTestId("league-row-1")).not.toHaveClass("border-l-4");
+    expect(screen.getByTestId("league-row-1")).not.toHaveClass("border-l-success");
   });
 
   it("without fill nothing is measured: the plain top 3", () => {

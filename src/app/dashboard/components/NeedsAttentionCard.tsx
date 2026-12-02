@@ -128,7 +128,7 @@ export function NeedsAttentionCard({ userId, patterns, loading }: { userId: stri
           active && (
             <Link
               href={`/history?errorType=${encodeURIComponent(active.errorType)}`}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-primary-600 px-4 py-2 text-sm font-semibold text-white shadow-xs press hover:bg-primary-700"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-primary-50 px-4 py-[7px] text-sm font-semibold text-primary-700 press hover:border-primary-500/40 hover:bg-primary-100"
             >
               Review {errorTypeLabel(active.errorType).toLowerCase()} mistakes <ArrowRight size={15} aria-hidden="true" />
             </Link>
