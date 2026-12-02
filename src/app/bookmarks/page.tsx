@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { clsx } from "clsx";
 import { MapPin, Search, Trash2 } from "lucide-react";
 import { motion } from "motion/react";
-import AppHeader from "@/components/AppHeader";
+import { PageTransition } from "@/components/PageTransition";
 import AppFooter from "@/components/AppFooter";
 import { useAuth } from "@/context/auth";
 import { usePersistedViewState } from "@/hooks/usePersistedViewState";
@@ -108,11 +108,9 @@ function BookmarksPageContent() {
   const isFiltering = searchInput.trim() !== "";
 
   return (
-    <div className="relative flex min-h-screen w-full flex-1 flex-col overflow-x-clip bg-page font-sans text-ink antialiased">
+    <div className="relative flex w-full flex-1 flex-col overflow-x-clip bg-page font-sans text-ink antialiased">
 
       <div className="relative z-10 flex flex-1 flex-col">
-        <AppHeader active="bookmarks" />
-
         <main
           className={clsx(
             "mx-auto flex w-full flex-1 flex-col gap-8 py-8",
@@ -309,9 +307,8 @@ function BookmarksPageContent() {
 
 function BookmarksPageFallback() {
   return (
-    <div className="relative flex min-h-screen w-full flex-1 flex-col overflow-x-clip bg-page font-sans text-ink antialiased">
+    <div className="relative flex w-full flex-1 flex-col overflow-x-clip bg-page font-sans text-ink antialiased">
       <div className="relative z-10 flex flex-1 flex-col">
-        <AppHeader active="bookmarks" />
         <main
           className={clsx(
             "mx-auto flex w-full flex-1 flex-col gap-8 py-8",
@@ -328,8 +325,10 @@ function BookmarksPageFallback() {
 
 export default function BookmarksPage() {
   return (
-    <Suspense fallback={<BookmarksPageFallback />}>
-      <BookmarksPageContent />
-    </Suspense>
+    <PageTransition>
+      <Suspense fallback={<BookmarksPageFallback />}>
+        <BookmarksPageContent />
+      </Suspense>
+    </PageTransition>
   );
 }

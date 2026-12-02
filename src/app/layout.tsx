@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import Providers from "@/components/Providers";
+import { AppChrome } from "@/components/AppChrome";
 
 // Self-hosted at build time. The Vietnamese subset covers translations and
 // learner-entered text (see .claude/dashboard-redesign-plan.md §4.1).
@@ -40,7 +41,11 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${sans.variable} ${mono.variable} h-full antialiased`} suppressHydrationWarning>
       <body className="min-h-full flex flex-col bg-page text-ink font-sans">
-        <Providers>{children}</Providers>
+        <Providers>
+          {/* The one header of the signed-in pages; it stays while the page below changes. */}
+          <AppChrome />
+          {children}
+        </Providers>
       </body>
     </html>
   );

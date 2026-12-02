@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import Link from "next/link";
 import clsx from "clsx";
 import { Headphones, Plus } from "lucide-react";
@@ -24,7 +24,7 @@ const NAV_LINKS = [
   { key: "leaderboard", href: "/leaderboard", label: "Leaderboard" },
 ] as const;
 
-type NavKey = (typeof NAV_LINKS)[number]["key"];
+export type NavKey = (typeof NAV_LINKS)[number]["key"];
 
 interface AppHeaderProps {
   /** Highlights the matching nav link as the current page. */
@@ -32,8 +32,9 @@ interface AppHeaderProps {
 }
 
 /**
- * Shared app-shell header used by every signed-in page (dashboard, my
- * learning, vocabulary, bookmarks, history, leaderboard, results): brand, primary nav,
+ * The app-shell header of every signed-in page (dashboard, my learning,
+ * vocabulary, bookmarks, history, leaderboard, results), rendered ONCE by the
+ * root layout (AppChrome) and kept mounted across page changes: brand, primary nav,
  * and — for a signed-in learner — "New video", the streak pill, the XP pill
  * (from xl; hidden while XP is unavailable) and the account menu. The dictation/listening workspace uses its own compact
  * title-bar header instead (back button + progress label, zen-mode aware).
@@ -52,6 +53,10 @@ interface AppHeaderProps {
  *
  * While the session, the streak or XP loads, their place is kept, so the
  * tabs don't shift as each arrives.
+ *
+ * The current tab's background is one element that slides to the new tab
+ * when the page changes. In a page change's view transition the header is
+ * its own layer (`app-header`), so it stays put while the page cross-fades.
  */
 export default function AppHeader({ active }: AppHeaderProps) {
   const { user, loading } = useAuth();
@@ -72,8 +77,44 @@ export default function AppHeader({ active }: AppHeaderProps) {
     nav.scrollLeft += tabBox.left - navBox.left - (navBox.width - tabBox.width) / 2;
   }, [active]);
 
+  // The current tab's background: measured and moved directly (no re-render
+  // for a measure or a resize). It slides only when the tab changes; a resize
+  // or a font finishing loading just moves it. Until it's placed (the server
+  // HTML, before scripts run) the current tab paints its own background.
+  const thumbRef = useRef<HTMLSpanElement>(null);
+  const placedFor = useRef<NavKey | undefined>(undefined);
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    const thumb = thumbRef.current;
+    if (!nav || !thumb) return;
+    let placed = "";
+    const place = (slide: boolean) => {
+      const tab = nav.querySelector<HTMLElement>('[aria-current="page"]');
+      if (!tab) {
+        delete nav.dataset.thumb;
+        placed = "";
+        return;
+      }
+      const box = `${tab.offsetLeft},${tab.offsetTop},${tab.offsetWidth},${tab.offsetHeight}`;
+      if (box === placed) return;
+      placed = box;
+      thumb.style.transition = slide ? "" : "none";
+      thumb.style.transform = `translate(${tab.offsetLeft}px, ${tab.offsetTop}px)`;
+      thumb.style.width = `${tab.offsetWidth}px`;
+      thumb.style.height = `${tab.offsetHeight}px`;
+      nav.dataset.thumb = "ready";
+    };
+    place(placedFor.current !== undefined && placedFor.current !== active);
+    placedFor.current = active;
+    if (typeof ResizeObserver === "undefined") return;
+    const resized = new ResizeObserver(() => place(false));
+    resized.observe(nav);
+    nav.querySelectorAll("a").forEach((a) => resized.observe(a));
+    return () => resized.disconnect();
+  }, [active]);
+
   return (
-    <header className="sticky top-0 z-30 w-full border-b border-line bg-white/95 backdrop-blur-md">
+    <header className="sticky top-0 z-30 w-full border-b border-line bg-white/95 backdrop-blur-md" style={{ viewTransitionName: "app-header" }}>
       {/* One nav for every width: inline from lg; below lg it wraps onto its
           own row under the brand, so phones and tablets keep every tab. */}
       <div
@@ -104,12 +145,18 @@ export default function AppHeader({ active }: AppHeaderProps) {
             // Below lg: a full-bleed row (the negative margins cancel
             // PAGE_PADDING_CLASS.wide) that scrolls sideways if it must.
             // Scrollbar hidden at every width.
-            "order-last -mx-4 flex w-[calc(100%+2rem)] items-center gap-1 overflow-x-auto px-4 pb-2.5 [scrollbar-width:none] sm:-mx-6 sm:w-[calc(100%+3rem)] sm:px-6 [&::-webkit-scrollbar]:hidden",
+            "group/nav relative order-last -mx-4 flex w-[calc(100%+2rem)] items-center gap-1 overflow-x-auto px-4 pb-2.5 [scrollbar-width:none] sm:-mx-6 sm:w-[calc(100%+3rem)] sm:px-6 [&::-webkit-scrollbar]:hidden",
             // lg+: inline between brand and actions; min-w-0 lets it give way
             // (and scroll) before the account menu is pushed off-screen.
             "lg:order-none lg:mx-0 lg:w-auto lg:min-w-0 lg:gap-0.5 lg:px-0 lg:py-1 2xl:gap-1"
           )}
         >
+          <span
+            ref={thumbRef}
+            aria-hidden="true"
+            data-testid="nav-thumb"
+            className="pointer-events-none absolute left-0 top-0 hidden rounded-lg bg-primary-50 group-data-[thumb=ready]/nav:block motion-safe:transition-[transform,width,height] motion-safe:duration-200 motion-safe:ease-[cubic-bezier(0.2,0.8,0.2,1)]"
+          />
           {NAV_LINKS.map((link) => {
             const isActive = active === link.key;
             return (
@@ -118,8 +165,10 @@ export default function AppHeader({ active }: AppHeaderProps) {
                 href={link.href}
                 aria-current={isActive ? "page" : undefined}
                 className={clsx(
-                  "shrink-0 whitespace-nowrap rounded-lg px-3 py-2 text-sm transition-colors lg:px-2.5 lg:py-1.5 lg:text-xs xl:px-2 xl:text-sm 2xl:px-3.5",
-                  isActive ? "bg-primary-50 font-semibold text-primary-600" : "font-medium text-muted hover:bg-surface hover:text-ink"
+                  "relative shrink-0 whitespace-nowrap rounded-lg px-3 py-2 text-sm transition-colors lg:px-2.5 lg:py-1.5 lg:text-xs xl:px-2 xl:text-sm 2xl:px-3.5",
+                  isActive
+                    ? "bg-primary-50 font-semibold text-primary-600 group-data-[thumb=ready]/nav:bg-transparent"
+                    : "font-medium text-muted hover:bg-surface hover:text-ink"
                 )}
               >
                 {link.label}

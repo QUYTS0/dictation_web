@@ -14,7 +14,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import AppHeader from "@/components/AppHeader";
+import { PageTransition } from "@/components/PageTransition";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { VocabularyCard } from "./components/VocabularyCard";
 import { VocabularyDetailDrawer } from "./components/VocabularyDetailDrawer";
@@ -221,7 +221,13 @@ function FilterPillGroup<T extends string>({
 }
 
 /**
- * This page renders its own AppHeader (there is no shared authenticated-app
+ * From lg the page fits the screen under the shared header and only its
+ * list scrolls: its root carries `data-fit-viewport`, which gives <body>
+ * exactly the screen's height (globals.css), and the root fills what the
+ * header leaves (`flex-1` in a body of definite height). History of the
+ * approach before the header moved to the layout (phase E):
+ *
+ * This page rendered its own AppHeader (there was no shared authenticated-app
  * layout — see src/app/layout.tsx, which only sets `body{min-h-full}` with
  * no fixed height / no overflow-hidden, since most other pages scroll the
  * whole document normally). That makes this page's own root element the
@@ -248,6 +254,14 @@ function FilterPillGroup<T extends string>({
  * depends on the inner scroll container).
  */
 export default function VocabularyPage() {
+  return (
+    <PageTransition>
+      <VocabularyContent />
+    </PageTransition>
+  );
+}
+
+function VocabularyContent() {
   const { user, loading, openAuthModal } = useAuth();
   const userId = user?.id;
 
@@ -517,15 +531,9 @@ export default function VocabularyPage() {
   const modalSuspended = pendingDeleteConfirmation !== null;
 
   return (
-    <div className="relative flex min-h-dvh w-full flex-col bg-page font-sans text-ink antialiased lg:h-dvh lg:overflow-hidden">
+    <div data-fit-viewport className="relative flex w-full flex-1 flex-col bg-page font-sans text-ink antialiased lg:min-h-0 lg:overflow-hidden">
 
       <div className="relative z-10 flex min-h-0 flex-1 flex-col">
-        {/* `contents` below lg so the sticky header sticks to the scrolling
-            page, not to this wrapper's own (header-sized) box. */}
-        <div className="contents lg:block lg:shrink-0">
-          <AppHeader active="vocabulary" />
-        </div>
-
         <main
           className={clsx(
             "mx-auto flex w-full min-h-0 flex-1 flex-col gap-6 py-6",

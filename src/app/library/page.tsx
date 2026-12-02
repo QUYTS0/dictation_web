@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import clsx from "clsx";
 import { useQueryClient } from "@tanstack/react-query";
-import AppHeader from "@/components/AppHeader";
+import { PageTransition } from "@/components/PageTransition";
 import AppFooter from "@/components/AppFooter";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { LibraryCard } from "@/components/library/LibraryCard";
@@ -68,11 +68,9 @@ function LibraryPageContent() {
   };
 
   return (
-    <div className="relative flex min-h-screen w-full flex-1 flex-col overflow-x-clip bg-page font-sans text-ink antialiased">
+    <div className="relative flex w-full flex-1 flex-col overflow-x-clip bg-page font-sans text-ink antialiased">
 
       <div className="relative z-10 flex flex-1 flex-col">
-        <AppHeader active="library" />
-
         <main className={clsx("mx-auto flex w-full flex-1 flex-col gap-6 py-8", PAGE_WIDTH_CLASS.wide, PAGE_PADDING_CLASS.wide)}>
           {loading ? (
             <p className="text-sm text-muted">Loading…</p>
@@ -176,8 +174,10 @@ function LibraryPageContent() {
 
 export default function LibraryPage() {
   return (
-    <Suspense fallback={<p className="p-8 text-sm text-muted">Loading…</p>}>
-      <LibraryPageContent />
-    </Suspense>
+    <PageTransition>
+      <Suspense fallback={<p className="p-8 text-sm text-muted">Loading…</p>}>
+        <LibraryPageContent />
+      </Suspense>
+    </PageTransition>
   );
 }

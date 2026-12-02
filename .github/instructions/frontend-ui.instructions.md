@@ -85,6 +85,9 @@ The product plan behind the current Dashboard is `.claude/dashboard-redesign-pla
 
 ## Component guidance
 
+- The header is rendered once, by the root layout (`AppChrome`): **never render `AppHeader` in a
+  page**. A new signed-in route goes in `TAB_ROUTES` in `src/components/AppChrome.tsx`, and its
+  page wraps its content in `<PageTransition>` (design skill §4).
 - Reuse before creating:
   - `ModalDialog` for every modal (focus trap, Escape, focus return)
   - `useToast()` for toasts

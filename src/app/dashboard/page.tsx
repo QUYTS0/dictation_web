@@ -5,9 +5,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import clsx from "clsx";
 import { ArrowRight } from "lucide-react";
-import AppHeader from "@/components/AppHeader";
 import AppFooter from "@/components/AppFooter";
 import { useNewVideoDialog } from "@/components/NewVideoDialog";
+import { PageTransition } from "@/components/PageTransition";
 import { useAuth } from "@/context/auth";
 import { PAGE_PADDING_CLASS, PAGE_WIDTH_CLASS } from "@/lib/layout/pageWidth";
 import { goalToday, todayPlan, toSource } from "@/lib/dashboard/today";
@@ -165,9 +165,8 @@ function DashboardContent() {
   ) : null;
 
   return (
-    <div className="relative flex min-h-screen w-full flex-1 flex-col bg-page font-sans text-ink antialiased">
+    <div className="relative flex w-full flex-1 flex-col bg-page font-sans text-ink antialiased">
       <div className="flex flex-1 flex-col">
-        <AppHeader active="dashboard" />
         {newVideo.dialog}
 
         <main className={clsx("mx-auto flex w-full flex-1 flex-col gap-8 py-8 sm:gap-10", PAGE_WIDTH_CLASS.wide, PAGE_PADDING_CLASS.wide)}>
@@ -283,14 +282,16 @@ function DashboardContent() {
 
 export default function DashboardPage() {
   return (
-    <Suspense
-      fallback={
-        <div className={clsx("mx-auto flex w-full flex-1 flex-col gap-8 py-8 sm:gap-10", PAGE_WIDTH_CLASS.wide, PAGE_PADDING_CLASS.wide)}>
-          <DashboardSkeleton />
-        </div>
-      }
-    >
-      <DashboardContent />
-    </Suspense>
+    <PageTransition>
+      <Suspense
+        fallback={
+          <div className={clsx("mx-auto flex w-full flex-1 flex-col gap-8 py-8 sm:gap-10", PAGE_WIDTH_CLASS.wide, PAGE_PADDING_CLASS.wide)}>
+            <DashboardSkeleton />
+          </div>
+        }
+      >
+        <DashboardContent />
+      </Suspense>
+    </PageTransition>
   );
 }

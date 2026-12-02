@@ -237,6 +237,65 @@ body {
   }
 }
 
+/*
+ * Page changes (view transitions: PageTransition in each page, the shared
+ * AppHeader). The page cross-fades in 180 ms while the header stays put as
+ * its own layer (its tab background slides by itself, live). Clicks go
+ * straight through to the new page. Nothing moves under reduced motion.
+ */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(app-header) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(app-header) {
+  display: none;
+}
+::view-transition-new(app-header) {
+  animation: none;
+}
+::view-transition-old(.page-out) {
+  animation: 180ms ease-out both pageOut;
+}
+::view-transition-new(.page-in) {
+  animation: 180ms ease-out both pageIn;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+}
+@keyframes pageOut {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes pageIn {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/*
+ * A page that fits the screen from lg, its own panes scrolling (the
+ * Vocabulary bank, `data-fit-viewport`): the body takes exactly the screen's
+ * height, so the page fills whatever the shared header leaves.
+ */
+@media (width >= 64rem) {
+  body:has([data-fit-viewport]) {
+    height: 100dvh;
+    overflow: hidden;
+  }
+}
+
 /* Thin, neutral scrollbar for the light app theme — a light-palette
    adaptation of the dictation player's own `.script-scrollbar`
    (src/app/dictation/[videoId]/player-theme.css). Stays subtle at rest and

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useQuery, useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import { useRouter, useSearchParams } from "next/navigation";
 import { BookOpen } from "lucide-react";
-import AppHeader from "@/components/AppHeader";
+import { PageTransition } from "@/components/PageTransition";
 import AppFooter from "@/components/AppFooter";
 import VocabularySaveButton from "@/components/VocabularySaveButton";
 import AIFeedbackCard from "@/components/AIFeedbackCard";
@@ -35,7 +35,11 @@ export default function SessionResultsPage({ params }: PageProps) {
   const { user } = useAuth();
   // Keyed by account AND round: explanations fetched this visit can never
   // carry over to another signed-in account (Learning Reports P4).
-  return <RoundResults key={`${user?.id ?? "signed-out"}:${sessionId}`} sessionId={sessionId} />;
+  return (
+    <PageTransition>
+      <RoundResults key={`${user?.id ?? "signed-out"}:${sessionId}`} sessionId={sessionId} />
+    </PageTransition>
+  );
 }
 
 /** The round being opened, from the round list already in the cache (shown while its report loads). */
@@ -143,13 +147,11 @@ function RoundResults({ sessionId }: { sessionId: string }) {
   };
 
   return (
-    <div className="report-light-theme relative flex min-h-screen w-full flex-col overflow-x-clip bg-[#f4f7ff] font-sans text-slate-900 antialiased">
+    <div className="report-light-theme relative flex w-full flex-1 flex-col overflow-x-clip bg-[#f4f7ff] font-sans text-slate-900 antialiased">
       <div className="pointer-events-none absolute -left-[10%] -top-[10%] z-0 h-[40%] w-[40%] rounded-full bg-purple-200 opacity-60 blur-[120px]" />
       <div className="pointer-events-none absolute bottom-[10%] right-[0%] z-0 h-[40%] w-[40%] rounded-full bg-blue-200 opacity-60 blur-[120px]" />
 
       <div className="relative z-10 flex flex-1 flex-col">
-        <AppHeader active="history" />
-
         <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-8 px-4 py-8">
           {authLoading ? (
             <p className="text-sm text-slate-500">Loading…</p>

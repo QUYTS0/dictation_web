@@ -1,6 +1,6 @@
 # Dashboard polish plan: smoother and more modern
 
-Status: **approved 2026-12-01 (§11). Phases A–D built 2026-12-01 (§3–§6, results below each); E and F not started.** Builds on `dashboard-redesign-plan.md` (D1–D16) and keeps its rules: data honesty (§6.8), one home per task (D13), one amber action (D15). Item numbers are those of the review of 2026-12-01; 26 and 27 were found while planning.
+Status: **approved 2026-12-01 (§11). Phases A–E built 2026-12-01/02 (§3–§7, results below each); F not started.** Builds on `dashboard-redesign-plan.md` (D1–D16) and keeps its rules: data honesty (§6.8), one home per task (D13), one amber action (D15). Item numbers are those of the review of 2026-12-01; 26 and 27 were found while planning.
 
 ## 1. Baseline (measured on `48eb9bf`)
 
@@ -134,6 +134,16 @@ As built:
 - `PageTransition`: cross-fade of the page content, 180 ms; the header stays still; off under reduced motion. Use React's `ViewTransition` **through a wrapper with a plain fallback**: Next's bundled React has it, but the installed React 19.2.4 (used by Jest) does not, so a direct import would break every page test.
 - *Dropped:* the thumbnail morph. The practice page shows a YouTube player, so there is no matching image.
 - Check: back/forward keeps the scroll position; the practice pages are unaffected; unsent practice data is still flushed on leaving a page.
+
+**Results (2026-12-02).** One header, rendered by the root layout (`AppChrome`) and kept as the same element across page changes; in the server's HTML from the first paint. The 9 page-level headers are gone. All 7 pages at 1440, 1024 and 390px lay out exactly as before (header, main, footer, page height, Vocabulary's 632px list: 21 of 21 identical). A tab click cross-fades the page in 180 ms (old `pageOut`, new `pageIn`; the header doesn't animate) and the tab background slides in about 200 ms; it sits within half a pixel of the current tab at every width from 320 to 1920px, including the sideways-scrolling phone tabs. A new page starts at the top under the header; Back returns to the previous scroll position. The practice page has no shared header, and it comes back on the way out. Under reduced motion nothing animates. Layout shift while loading still 0.000; phase B's checks still pass.
+
+As built:
+- **Back and Forward don't fade**: Next doesn't run browser history navigation as an animated transition. They swap at once and keep the scroll position.
+- **Vocabulary**: not `calc(100dvh − header)`: its root carries `data-fit-viewport`, and `body:has([data-fit-viewport])` takes the screen's height from lg, so the page fills whatever the header leaves without knowing its height.
+- **The tab background is not a view transition**: as a separate layer it would either hide behind the header's snapshot or cover its own label. The header persists, so a measured element moved with a CSS transition does it, in every browser; the header's layer in a view transition is live, so the slide shows during the cross-fade.
+- **`PageTransition` sits in each page**, not the layout (a layout persists, so its content never enters or leaves). It reads `ViewTransition` from React's module: Next's bundled React has it; the React installed for Jest doesn't, and there the page renders as is.
+- Unsent practice data: `NavigationFlushObserver` is unchanged (it watches the pathname in Providers) and its tests pass.
+- Tests: `app-chrome.test.tsx` (which pages get the header, one header in the layout, no page sizing that adds the screen's height, the sliding background). The My Learning test now checks the layout's tab instead of a header drawn by the page; the old sticky-header check moved there.
 
 ## 8. Phase F: phone
 

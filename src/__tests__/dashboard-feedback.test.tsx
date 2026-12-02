@@ -2,7 +2,7 @@
  * Feedback and contrast (.claude/dashboard-polish-plan.md, phase B): toasts
  * that fade out without holding anything up, the sliding "selected"
  * background, the next flashcard sliding in only after a grade, grey text
- * that stays readable, and a header nothing stops from sticking. (Geometry,
+ * that stays readable. (Geometry,
  * cursors and the animations themselves are checked in a browser.)
  */
 import { readFileSync } from "fs";
@@ -187,11 +187,4 @@ describe("readable text", () => {
   });
 });
 
-describe("the sticky header", () => {
-  // `overflow-hidden` on the page's wrapper makes IT the scroll container, so the header scrolls away.
-  it.each(["dashboard/page.tsx", "library/page.tsx", "bookmarks/page.tsx", "history/page.tsx", "leaderboard/page.tsx", "results/[sessionId]/page.tsx"])("%s: the page wrapper doesn't stop it", (page) => {
-    const wrappers = src(`app/${page}`).match(/className="[^"]*min-h-screen[^"]*"/g) ?? [];
-    expect(wrappers.length).toBeGreaterThan(0);
-    for (const wrapper of wrappers) expect(wrapper).not.toMatch(/overflow-(hidden|auto|scroll|x-hidden|y-)/);
-  });
-});
+// The sticky header: it is now rendered once, by the layout, outside every page (app-chrome.test.tsx).

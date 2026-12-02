@@ -98,8 +98,16 @@ import { HERO_SURFACE_STYLE } from "@/app/dashboard/components/heroSurface";
   the two cards' height without setting it. A list in it shows as many whole rows as fit
   (measure; never a cut-off row). Keep every slot in the same place in the page whatever the
   layout, so nothing is rebuilt when data arrives; DOM order is the phone order.
-- **Page wrapper**: never `overflow-hidden` around a page: it becomes the scroll container and the
-  sticky header scrolls away. `overflow-x-clip` if something must be clipped sideways.
+- **The header is the layout's, never a page's.** `AppChrome` (root layout) renders the one
+  `AppHeader` for the signed-in routes and keeps it mounted while the page below changes. A new
+  tab route goes in `TAB_ROUTES` (`src/components/AppChrome.tsx`); a page with its own header
+  (practice, `/vocabulary/review`) simply isn't listed.
+- **Page wrapper**: `relative flex w-full flex-1 flex-col bg-page`, with the page's default export
+  wrapped in `<PageTransition>`. Never `min-h-screen` / `h-dvh` (that makes a full screen BELOW
+  the header: a scroll on every short page), never `overflow-hidden` (`overflow-x-clip` if
+  something must be clipped sideways). A page that fits the screen with its own scrolling panes
+  (the Vocabulary bank) puts `data-fit-viewport` on its root and `lg:min-h-0`: the body then takes
+  exactly the screen's height (globals.css). Don't hard-code the header's height.
 - **Header** (`AppHeader`): below `lg` the nav tabs get their own full-width row under the brand
   (scrolling sideways on a phone); from `lg` they sit inline. Anything added to the header's
   right-hand group must still fit at 1024px and 1280px; check with the browser, not by eye.
@@ -139,6 +147,10 @@ Motion confirms that something just changed or appeared. It is never decoration.
   placeholder: opacity only, 180 ms), `animate-pop-in` (popovers and menus, with `origin-*`),
   `animate-fade-in` + `animate-dialog-in` (a modal's backdrop and panel), `animate-toast-in`,
   `animate-card-next` (the flashcard after a grade). Add new ones the same way.
+- **Page changes** cross-fade in 180 ms (`PageTransition`: React's `<ViewTransition>`,
+  `page-out` / `page-in` in globals.css); the header is its own layer and stays put, and the
+  current tab's background slides (measured, moved directly). Back and Forward swap at once and
+  keep the scroll position.
 - **Leaving is instant**, so focus goes back without a wait and fast keys are never held up. Only
   toasts, which never hold focus, fade out (`animate-toast-out`; inert and unannounced meanwhile).
 - A flashcard slides in **only after a grade**; the first one, and one picked by hand, just appear.

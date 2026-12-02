@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import clsx from "clsx";
 import { Check, Shield, Trophy } from "lucide-react";
-import AppHeader from "@/components/AppHeader";
+import { PageTransition } from "@/components/PageTransition";
 import AppFooter from "@/components/AppFooter";
 import { ProfileDialog } from "@/components/ProfileDialog";
 import { LeagueAllTimeRows, LeagueWeekRows } from "@/components/league/LeagueRows";
@@ -49,6 +49,14 @@ function TierLadder({ current }: { current: LeagueTier }) {
  * week's group (fn_league_board, migration 050).
  */
 export default function LeaderboardPage() {
+  return (
+    <PageTransition>
+      <LeaderboardContent />
+    </PageTransition>
+  );
+}
+
+function LeaderboardContent() {
   const { user, loading, openAuthModal } = useAuth();
   const userId = user?.id;
   const week = useLeaderboardQuery(userId, "week");
@@ -63,8 +71,7 @@ export default function LeaderboardPage() {
   const zone = board ? zoneText(board) : null;
 
   return (
-    <div className="relative flex min-h-screen w-full flex-1 flex-col bg-page font-sans text-ink antialiased">
-      <AppHeader active="leaderboard" />
+    <div className="relative flex w-full flex-1 flex-col bg-page font-sans text-ink antialiased">
       <main className={clsx("mx-auto flex w-full flex-1 flex-col gap-6 py-8", PAGE_WIDTH_CLASS.wide, PAGE_PADDING_CLASS.wide)}>
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-extrabold tracking-tight text-ink">

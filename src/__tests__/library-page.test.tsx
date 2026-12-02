@@ -39,6 +39,7 @@ jest.mock("@/components/AppHeader", () => function AppHeader({ active }: { activ
 });
 
 import MyLearningPage from "@/app/library/page";
+import { activeTabFor } from "@/components/AppChrome";
 
 const LISTENING: LibraryItem["listening"] = { transcriptId: "tr", coverageRatio: null, listenedThrough: false, lastPositionSec: null, hasHistory: false, historyOnOtherRevision: false };
 const progress = (covered: number, required: number) => ({
@@ -114,9 +115,10 @@ const newClient = () => new QueryClient({ defaultOptions: { queries: { retry: fa
 const renderPage = (client = newClient()) => render(<QueryClientProvider client={client}><MyLearningPage /></QueryClientProvider>);
 
 describe("My Learning", () => {
-  it("is the Library page: header marks it active, loads the Library, shows every state incl. added-but-not-started", async () => {
+  it("is the Library page: the shared header marks it active, loads the Library, shows every state incl. added-but-not-started", async () => {
     renderPage();
-    expect(screen.getByTestId("app-header")).toHaveAttribute("data-active", "library");
+    expect(activeTabFor("/library")).toBe("library"); // the layout's header (app-chrome.test.tsx)
+    expect(screen.queryByTestId("app-header")).toBeNull(); // the page draws none of its own
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("My Learning");
     const grid = await screen.findByTestId("library-grid");
     expect(within(grid).getAllByRole("article")).toHaveLength(4);
