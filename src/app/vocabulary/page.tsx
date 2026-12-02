@@ -169,14 +169,14 @@ function VocabularyBulkBar({
         <button
           type="button"
           onClick={onClear}
-          className="text-sm font-semibold text-muted hover:text-ink"
+          className="tap text-sm font-semibold text-muted hover:text-ink"
         >
           Clear selection
         </button>
         <button
           type="button"
           onClick={onDelete}
-          className="flex items-center gap-1.5 rounded-xl bg-red-600 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-red-700"
+          className="tap flex items-center gap-1.5 rounded-xl bg-red-600 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-red-700"
         >
           <Trash2 size={14} />
           Delete
@@ -547,7 +547,7 @@ function VocabularyContent() {
             <p className="mt-2 text-sm text-muted">Sign in to review and edit saved vocabulary items.</p>
             <button
               onClick={openAuthModal}
-              className="mt-4 rounded-xl bg-primary-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-700"
+              className="tap mt-4 rounded-xl bg-primary-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-700"
             >
               Sign in
             </button>
@@ -594,7 +594,7 @@ function VocabularyContent() {
                   {heroState.kind === "empty" && (
                     <Link
                       href="/"
-                      className="inline-block rounded-xl bg-primary-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-700"
+                      className="tap inline-block rounded-xl bg-primary-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-700"
                     >
                       Start a dictation session
                     </Link>
@@ -602,7 +602,7 @@ function VocabularyContent() {
                   {(heroState.kind === "newOnly" || heroState.kind === "due") && (
                     <Link
                       href="/vocabulary/review"
-                      className="inline-block rounded-xl bg-primary-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-700"
+                      className="tap inline-block rounded-xl bg-primary-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-700"
                     >
                       Start review
                     </Link>
@@ -610,7 +610,7 @@ function VocabularyContent() {
                   <a
                     href="/api/vocabulary/export"
                     download
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-4 py-2 text-sm font-semibold text-muted shadow-sm transition-colors hover:text-primary-600"
+                    className="tap inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-4 py-2 text-sm font-semibold text-muted shadow-sm transition-colors hover:text-primary-600"
                   >
                     <Download size={16} />
                     Export
@@ -755,7 +755,7 @@ function VocabularyContent() {
                   <button
                     type="button"
                     onClick={() => itemsQuery.refetch()}
-                    className="font-semibold underline hover:text-amber-700"
+                    className="tap font-semibold underline hover:text-amber-700"
                   >
                     Retry
                   </button>
@@ -815,7 +815,7 @@ function VocabularyContent() {
                   <button
                     type="button"
                     onClick={() => itemsQuery.refetch()}
-                    className="shrink-0 font-semibold underline hover:text-red-700"
+                    className="tap shrink-0 font-semibold underline hover:text-red-700"
                   >
                     Retry
                   </button>

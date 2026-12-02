@@ -29,7 +29,7 @@ export function VocabularyPronunciationButton({ item }: { item: VocabularyItem }
         onClick={toggle}
         aria-label={label}
         className={clsx(
-          "rounded-md border p-1 shadow-sm transition-colors",
+          "tap rounded-md border p-1 shadow-sm transition-colors",
           status === "playing"
             ? "border-primary-200 bg-primary-50 text-primary-600"
             : "border-line bg-white text-muted hover:text-primary-500"
@@ -48,7 +48,7 @@ export function VocabularyPronunciationButton({ item }: { item: VocabularyItem }
             <button
               type="button"
               onClick={requestGeneratedAlternative}
-              className="font-semibold text-primary-600 underline hover:text-primary-700"
+              className="tap font-semibold text-primary-600 underline hover:text-primary-700"
             >
               Use generated pronunciation
             </button>

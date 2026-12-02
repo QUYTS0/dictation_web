@@ -89,7 +89,7 @@ function SessionsSection({
       className="rounded-2xl border border-line bg-surface p-3"
       onToggle={(e) => setOpen((e.currentTarget as HTMLDetailsElement).open)}
     >
-      <summary className="cursor-pointer select-none text-sm font-semibold text-ink">
+      <summary className="tap cursor-pointer select-none text-sm font-semibold text-ink">
         {title} ({count})
       </summary>
       {open && (
@@ -97,7 +97,7 @@ function SessionsSection({
           {query.isError ? (
             <p className="text-xs text-red-600">
               Failed to load study sessions.{" "}
-              <button type="button" onClick={() => query.refetch()} className="font-semibold underline">
+              <button type="button" onClick={() => query.refetch()} className="tap font-semibold underline">
                 Retry
               </button>
             </p>
@@ -117,7 +117,7 @@ function SessionsSection({
               type="button"
               onClick={() => query.fetchNextPage()}
               disabled={query.isFetchingNextPage}
-              className="self-start rounded-lg border border-line bg-white px-3 py-1 text-xs font-semibold text-muted hover:bg-surface disabled:opacity-50"
+              className="tap self-start rounded-lg border border-line bg-white px-3 py-1 text-xs font-semibold text-muted hover:bg-surface disabled:opacity-50"
             >
               {query.isFetchingNextPage ? "Loading…" : "More sessions"}
             </button>
@@ -135,7 +135,7 @@ function SelectedRoundReport({ userId, roundId }: { userId: string; roundId: str
     return (
       <p className="text-xs text-red-600">
         Couldn&apos;t load this round&apos;s report.{" "}
-        <button type="button" onClick={() => report.refetch()} className="font-semibold underline">
+        <button type="button" onClick={() => report.refetch()} className="tap font-semibold underline">
           Retry
         </button>
       </p>
@@ -155,7 +155,7 @@ function SelectedRoundReport({ userId, roundId }: { userId: string; roundId: str
           <>
             {/* The same next-step table as the completion view (links here: no writes from History). */}
             <RoundActions report={report.data.round} newerActiveRound={report.data.newerActiveRound ?? null} hideViewReport />
-            <Link href={`/results/${roundId}`} className="inline-flex items-center gap-1.5 rounded-xl border border-line px-3 py-2 text-xs font-semibold text-primary-600 hover:bg-surface">
+            <Link href={`/results/${roundId}`} className="tap inline-flex items-center gap-1.5 rounded-xl border border-line px-3 py-2 text-xs font-semibold text-primary-600 hover:bg-surface">
               <FileText size={14} /> Review report
             </Link>
           </>
@@ -186,7 +186,7 @@ function VideoDetails({
     return (
       <p className="text-xs text-red-600">
         Failed to load this video&apos;s rounds.{" "}
-        <button type="button" onClick={() => roundsQuery.refetch()} className="font-semibold underline">
+        <button type="button" onClick={() => roundsQuery.refetch()} className="tap font-semibold underline">
           Retry
         </button>
       </p>
@@ -199,7 +199,7 @@ function VideoDetails({
       {data.rounds.length > 1 && (
         <div className="flex flex-col gap-1.5">
           <p className="text-[10px] font-bold uppercase tracking-wide text-muted">Rounds</p>
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Choose a round">
+          <div className="flex flex-wrap gap-2 pointer-coarse:gap-y-3" role="group" aria-label="Choose a round">
             {data.rounds.map((r) => (
               <button
                 key={r.roundId}
@@ -207,7 +207,7 @@ function VideoDetails({
                 aria-pressed={r.roundId === selectedId}
                 onClick={() => onPick(r.roundId)}
                 className={clsx(
-                  "rounded-xl border px-3 py-1.5 text-left text-xs",
+                  "tap rounded-xl border px-3 py-1.5 text-left text-xs",
                   r.roundId === selectedId ? "border-primary-400 bg-primary-50 text-primary-700" : "border-line bg-white text-muted hover:bg-surface"
                 )}
               >
@@ -339,18 +339,18 @@ export function HistoryVideoCard({ userId, video }: { userId: string; video: His
                 : "Listening history on an earlier script version"}
             </p>
           )}
-          <div className="mt-1 flex flex-wrap gap-2">
+          <div className="mt-1 flex flex-wrap gap-2 pointer-coarse:gap-y-3">
             {r && (
               <Link
                 href={`/results/${picked ?? r.roundId}`}
-                className="inline-flex items-center gap-1 rounded-xl border border-line bg-white px-3 py-1.5 text-xs font-semibold text-primary-600 hover:bg-surface"
+                className="tap inline-flex items-center gap-1 rounded-xl border border-line bg-white px-3 py-1.5 text-xs font-semibold text-primary-600 hover:bg-surface"
               >
                 <FileText size={13} /> Review report
               </Link>
             )}
             <Link
               href={practiceHref}
-              className="inline-flex items-center gap-1 rounded-xl bg-primary-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-primary-700"
+              className="tap inline-flex items-center gap-1 rounded-xl bg-primary-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-primary-700"
             >
               <PlayCircle size={13} /> {continuing ? "Continue" : "Open"}
             </Link>
@@ -358,7 +358,7 @@ export function HistoryVideoCard({ userId, video }: { userId: string; video: His
               type="button"
               aria-expanded={expanded}
               onClick={() => setExpanded((x) => !x)}
-              className="inline-flex items-center gap-1 rounded-xl border border-line bg-white px-3 py-1.5 text-xs font-semibold text-muted hover:bg-surface"
+              className="tap inline-flex items-center gap-1 rounded-xl border border-line bg-white px-3 py-1.5 text-xs font-semibold text-muted hover:bg-surface"
             >
               <ChevronDown size={13} className={clsx("transition-transform", expanded && "rotate-180")} />
               {expanded ? "Hide details" : "Rounds and sessions"}

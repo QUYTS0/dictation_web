@@ -159,7 +159,13 @@ As built:
 - **Safe area:** the bar pads `env(safe-area-inset-bottom)`, which is only non-zero with `viewport-fit=cover`. That isn't set: it would also put the header and page edges under a phone's notch in landscape on every page. Until then iOS keeps its home indicator over the bar's bottom edge, as for any fixed bar.
 - The tabs are sized by their labels (`flex-auto`), so "My Learning" fits at 320px.
 - The `tap` class is in the components layer, so a positioning utility on the same element still wins; word chips now truncate inside the button.
-- Not changed (outside this plan): other pages' own small controls — My Learning's filter tabs and remove buttons (13), Vocabulary's checkboxes and play buttons (26, and their existing whole-card link beneath them), History's date fields and Retry (4), Bookmarks' Retry (1).
+- Other pages' own small controls: done as a follow-up (below).
+
+**Follow-up: touch targets on the other pages (2026-12-02).** Audited with real data for each page (the earlier audit saw Bookmarks and History only in their error state) and in their tapped states: My Learning (and a filter chosen), Vocabulary (a word selected; the details open), History (cards opened, sessions shown; signed out), Bookmarks. Controls under 40px at 390px: My Learning 13 → 0, Vocabulary 26 → 0 (28 → 0 with a word selected, 5 → 0 with the details open), History 21 → 0 (with its cards opened: 42 controls, none small), Bookmarks 18 → 0; the same at 320px. No overlapping targets; Vocabulary's play and select buttons sit on the card's whole-card "Open details" button and win the tap where they are (existing pattern, now checked as such). By mouse nothing changed: the 15 comparable layouts are identical to phase F, and clicking just above a checkbox still opens the word's details; by touch the same tap ticks it. Also: the Sign in and Retry buttons on every signed-in page.
+  - `tap` on buttons and links; a date field or dropdown is 40px tall on touch (`pointer-coarse:h-10`: a field can't carry an invisible target); the vocabulary checkbox sits in a label with touch-only padding cancelled by negative margins, more of it above than below so the play button keeps its own room.
+  - Drawn differently on touch only: History's wrapped button rows get 4px more between rows, Bookmarks' "Jump to this spot" 8px more above it.
+  - Not checked: the report page (`/results`), whose test data would be a full round report.
+  - Tests: `touch-targets.test.tsx`.
 - Tests: `phone.test.tsx` (the bar, More, the page ending above it, `tap`, the swipe row's region, the example on demand, the achievement columns). Header tests now look inside the header (jsdom has no CSS, so the bar's tabs are there too); type-button queries in two tests are anchored (`/^Missing word/`), as the example's button also names the type.
 
 ## 9. Not in this plan

@@ -80,7 +80,7 @@ function LibraryPageContent() {
               <p className="mt-2 text-sm text-muted">Sign in to see the videos you have saved and worked on.</p>
               <button
                 onClick={openAuthModal}
-                className="mt-4 rounded-xl bg-primary-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-700"
+                className="tap mt-4 rounded-xl bg-primary-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-700"
               >
                 Sign in
               </button>
@@ -103,7 +103,7 @@ function LibraryPageContent() {
                     aria-selected={filter === f}
                     onClick={() => updateView({ filter: f })}
                     className={clsx(
-                      "rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors",
+                      "tap rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors",
                       filter === f ? "bg-primary-600 text-white" : "bg-white text-muted ring-1 ring-line hover:bg-surface"
                     )}
                   >
@@ -116,7 +116,7 @@ function LibraryPageContent() {
               {libraryQuery.isError && !libraryQuery.data ? (
                 <p className="text-sm text-red-600">
                   Couldn&apos;t load your videos.{" "}
-                  <button type="button" onClick={() => libraryQuery.refetch()} className="font-semibold underline">
+                  <button type="button" onClick={() => libraryQuery.refetch()} className="tap font-semibold underline">
                     Retry
                   </button>
                 </p>

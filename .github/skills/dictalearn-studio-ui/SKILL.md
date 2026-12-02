@@ -191,6 +191,10 @@ Motion confirms that something just changed or appeared. It is never decoration.
   inside it, not on it), and neighbours' targets must not overlap: leave 40px pitch, or cap a row
   of columns with `[--tap-max:calc(100cqi/N)]` on an `@container` row. Where controls are
   stacked with no gap (menu rows), make the rows themselves 40px on touch (`pointer-coarse:py-2.5`).
+  A native field (`input`, `select`) or a checkbox can't carry `tap`: give a field
+  `pointer-coarse:h-10`, and wrap a checkbox in a `<label>` with touch-only padding cancelled by
+  negative margins (`VocabularyCard`), so nothing moves. Rows of buttons that wrap get
+  `pointer-coarse:gap-y-3`.
 - **Phone layouts:** a row of equal cards can become a swipe row (scroll-snap, cards 85% wide so
   the next one peeks in, bleeding to the screen's edges; a named, focusable region while it
   scrolls: `performanceRow.ts`). Secondary detail can start closed on a phone behind a button

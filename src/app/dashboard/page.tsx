@@ -178,7 +178,7 @@ function DashboardContent() {
               <p className="mt-2 text-sm text-muted">Sign in to see your progress and continue where you left off.</p>
               <button
                 onClick={openAuthModal}
-                className="mt-4 rounded-xl bg-primary-600 px-4 py-2 text-sm font-semibold text-white press hover:bg-primary-700"
+                className="tap mt-4 rounded-xl bg-primary-600 px-4 py-2 text-sm font-semibold text-white press hover:bg-primary-700"
               >
                 Sign in
               </button>

@@ -124,7 +124,7 @@ function BookmarksPageContent() {
               <p className="mt-2 text-sm text-muted">Sign in to review the sentences you&apos;ve bookmarked.</p>
               <button
                 onClick={openAuthModal}
-                className="mt-4 rounded-xl bg-primary-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-700"
+                className="tap mt-4 rounded-xl bg-primary-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-700"
               >
                 Sign in
               </button>
@@ -168,7 +168,7 @@ function BookmarksPageContent() {
                   <button
                     type="button"
                     onClick={() => itemsQuery.refetch()}
-                    className="shrink-0 font-semibold underline hover:text-red-700"
+                    className="tap shrink-0 font-semibold underline hover:text-red-700"
                   >
                     Retry
                   </button>
@@ -185,7 +185,7 @@ function BookmarksPageContent() {
                       <button
                         type="button"
                         onClick={() => itemsQuery.refetch()}
-                        className="font-semibold underline hover:text-amber-700"
+                        className="tap font-semibold underline hover:text-amber-700"
                       >
                         Retry
                       </button>
@@ -231,7 +231,7 @@ function BookmarksPageContent() {
                               <button
                                 onClick={() => handleDelete(item.id)}
                                 disabled={isDeleting}
-                                className="rounded-xl border border-line bg-white p-2 transition-colors hover:bg-red-50 disabled:opacity-40"
+                                className="tap rounded-xl border border-line bg-white p-2 transition-colors hover:bg-red-50 disabled:opacity-40"
                                 aria-label={isDeleting ? `Removing bookmark` : `Remove bookmark`}
                               >
                                 <Trash2 size={16} className="text-muted" />
@@ -274,17 +274,17 @@ function BookmarksPageContent() {
                               ) : (
                                 <button
                                   onClick={() => beginEdit(item)}
-                                  className="mt-3 block w-full whitespace-pre-wrap text-left text-xs font-medium text-muted hover:text-primary-600"
+                                  className="tap mt-3 block w-full whitespace-pre-wrap text-left text-xs font-medium text-muted hover:text-primary-600"
                                 >
                                   {item.note ? `📝 ${item.note}` : "+ Add note"}
                                 </button>
                               )}
                             </div>
 
-                            <div className="mt-auto border-t border-line pt-4">
+                            <div className="mt-auto border-t border-line pt-4 pointer-coarse:pt-6">
                               <Link
                                 href={`/dictation/${item.video_id}?segment=${item.segment_index}`}
-                                className="inline-block text-xs font-semibold text-primary-600 underline hover:text-primary-700"
+                                className="tap inline-block text-xs font-semibold text-primary-600 underline hover:text-primary-700"
                               >
                                 Jump to this spot
                               </Link>

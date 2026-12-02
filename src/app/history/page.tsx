@@ -78,7 +78,7 @@ function HistoryPageContent() {
               <p className="mt-2 text-sm text-muted">Sign in to track your dictation sessions and progress.</p>
               <button
                 onClick={openAuthModal}
-                className="mt-4 rounded-xl bg-primary-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-700"
+                className="tap mt-4 rounded-xl bg-primary-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-700"
               >
                 Sign in
               </button>
@@ -120,7 +120,7 @@ function HistoryPageContent() {
                 {videosQuery.isError && !videosQuery.data ? (
                   <p className="text-sm text-red-600">
                     Failed to load your history.{" "}
-                    <button type="button" onClick={() => videosQuery.refetch()} className="font-semibold underline hover:text-red-700">
+                    <button type="button" onClick={() => videosQuery.refetch()} className="tap font-semibold underline hover:text-red-700">
                       Retry
                     </button>
                   </p>
@@ -141,7 +141,7 @@ function HistoryPageContent() {
                   <button
                     onClick={() => videosQuery.fetchNextPage()}
                     disabled={videosQuery.isFetchingNextPage}
-                    className="self-center rounded-xl border border-line bg-white px-4 py-2 text-sm font-semibold text-muted shadow-sm transition-colors hover:bg-surface disabled:opacity-50"
+                    className="tap self-center rounded-xl border border-line bg-white px-4 py-2 text-sm font-semibold text-muted shadow-sm transition-colors hover:bg-surface disabled:opacity-50"
                   >
                     {videosQuery.isFetchingNextPage ? "Loading…" : "Load more"}
                   </button>
@@ -160,7 +160,7 @@ function HistoryPageContent() {
                   <select
                     value={filters.videoId}
                     onChange={(e) => updateFilters({ videoId: e.target.value })}
-                    className="rounded-lg border border-line bg-white px-2 py-1.5 text-xs font-medium text-ink outline-none"
+                    className="rounded-lg border border-line bg-white px-2 py-1.5 text-xs font-medium text-ink outline-none pointer-coarse:h-10"
                     aria-label="Filter by video"
                   >
                     <option value="">All videos</option>
@@ -173,7 +173,7 @@ function HistoryPageContent() {
                   <select
                     value={filters.errorType}
                     onChange={(e) => updateFilters({ errorType: e.target.value })}
-                    className="rounded-lg border border-line bg-white px-2 py-1.5 text-xs font-medium text-ink outline-none"
+                    className="rounded-lg border border-line bg-white px-2 py-1.5 text-xs font-medium text-ink outline-none pointer-coarse:h-10"
                     aria-label="Filter by error type"
                   >
                     <option value="">All error types</option>
@@ -189,7 +189,7 @@ function HistoryPageContent() {
                       type="date"
                       value={filters.dateFrom}
                       onChange={(e) => updateFilters({ dateFrom: e.target.value })}
-                      className="rounded-lg border border-line bg-white px-2 py-1.5 text-xs text-ink outline-none"
+                      className="rounded-lg border border-line bg-white px-2 py-1.5 text-xs text-ink outline-none pointer-coarse:h-10"
                       aria-label="From date"
                     />
                   </label>
@@ -199,7 +199,7 @@ function HistoryPageContent() {
                       type="date"
                       value={filters.dateTo}
                       onChange={(e) => updateFilters({ dateTo: e.target.value })}
-                      className="rounded-lg border border-line bg-white px-2 py-1.5 text-xs text-ink outline-none"
+                      className="rounded-lg border border-line bg-white px-2 py-1.5 text-xs text-ink outline-none pointer-coarse:h-10"
                       aria-label="To date"
                     />
                   </label>
@@ -214,7 +214,7 @@ function HistoryPageContent() {
                     <button
                       type="button"
                       onClick={() => mistakesQuery.refetch()}
-                      className="font-semibold underline hover:text-red-700"
+                      className="tap font-semibold underline hover:text-red-700"
                     >
                       Retry
                     </button>
@@ -233,7 +233,7 @@ function HistoryPageContent() {
                         <div className="flex items-center justify-between gap-2">
                           <Link
                             href={`/dictation/${item.videoId}`}
-                            className="text-xs font-semibold text-primary-600 hover:underline"
+                            className="tap text-xs font-semibold text-primary-600 hover:underline"
                           >
                             {item.videoTitle ?? item.videoId}
                           </Link>
@@ -260,7 +260,7 @@ function HistoryPageContent() {
                   <button
                     onClick={() => mistakesQuery.fetchNextPage()}
                     disabled={mistakesQuery.isFetchingNextPage}
-                    className="self-center rounded-xl border border-line bg-white px-4 py-2 text-sm font-semibold text-muted shadow-sm transition-colors hover:bg-surface disabled:opacity-50"
+                    className="tap self-center rounded-xl border border-line bg-white px-4 py-2 text-sm font-semibold text-muted shadow-sm transition-colors hover:bg-surface disabled:opacity-50"
                   >
                     {mistakesQuery.isFetchingNextPage ? "Loading…" : "Load more"}
                   </button>

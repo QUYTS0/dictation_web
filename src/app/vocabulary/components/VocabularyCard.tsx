@@ -69,14 +69,19 @@ export function VocabularyCard({
 
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
-          <input
-            type="checkbox"
-            checked={isChecked}
-            disabled={!isChecked && atSelectionCap}
-            onChange={() => onToggleSelect(item.id)}
-            aria-label={`Select ${displayTerm}`}
-            className="relative z-10 h-4 w-4 shrink-0 cursor-pointer rounded border-line text-primary-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 disabled:cursor-not-allowed disabled:opacity-40"
-          />
+          {/* On touch the label around the checkbox is its 40×40 target (a checkbox can't carry
+              an invisible one), set over the card's corner so the layout doesn't move: more of
+              it above than below, leaving the play button below its own room. */}
+          <label className="relative z-10 flex shrink-0 pointer-coarse:-mx-3 pointer-coarse:-mb-[0.375rem] pointer-coarse:-mt-[1.125rem] pointer-coarse:px-3 pointer-coarse:pb-[0.375rem] pointer-coarse:pt-[1.125rem]">
+            <input
+              type="checkbox"
+              checked={isChecked}
+              disabled={!isChecked && atSelectionCap}
+              onChange={() => onToggleSelect(item.id)}
+              aria-label={`Select ${displayTerm}`}
+              className="h-4 w-4 shrink-0 cursor-pointer rounded border-line text-primary-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 disabled:cursor-not-allowed disabled:opacity-40"
+            />
+          </label>
           {item.image_thumbnail_url && (
             // eslint-disable-next-line @next/next/no-img-element
             <img

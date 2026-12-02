@@ -89,7 +89,7 @@ export function LibraryCard({ item, onRemove }: { item: LibraryItem; onRemove?: 
             <button
               type="button"
               onClick={() => onRemove(item)}
-              className="shrink-0 rounded-lg p-1.5 text-muted transition-colors hover:bg-surface hover:text-red-600"
+              className="tap shrink-0 rounded-lg p-1.5 text-muted transition-colors hover:bg-surface hover:text-red-600"
               aria-label={`Remove ${item.title ?? item.videoId} from your library`}
               title="Remove from library"
             >
@@ -132,7 +132,7 @@ export function LibraryCard({ item, onRemove }: { item: LibraryItem; onRemove?: 
         <div className="mt-auto flex flex-wrap gap-2 pt-1">
           <Link
             href={libraryPracticeHref(item)}
-            className="rounded-xl bg-primary-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-primary-700"
+            className="tap rounded-xl bg-primary-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-primary-700"
           >
             {item.state === "not_started" ? "Start" : item.state === "completed" ? "Open" : "Continue"}
           </Link>

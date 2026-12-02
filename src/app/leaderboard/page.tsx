@@ -89,7 +89,7 @@ function LeaderboardContent() {
         ) : !user ? (
           <section className={card}>
             <p className="text-sm text-muted">Sign in to see your league.</p>
-            <button onClick={openAuthModal} className="mt-3 rounded-xl bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-700">
+            <button onClick={openAuthModal} className="tap mt-3 rounded-xl bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-700">
               Sign in
             </button>
           </section>

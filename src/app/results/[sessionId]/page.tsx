@@ -161,7 +161,7 @@ function RoundResults({ sessionId }: { sessionId: string }) {
               <p className="mt-2 text-sm text-slate-500">Sign in to view this round&apos;s report.</p>
               <button
                 onClick={openAuthModal}
-                className="mt-4 rounded-xl bg-primary-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-700"
+                className="tap mt-4 rounded-xl bg-primary-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-700"
               >
                 Sign in
               </button>
@@ -208,7 +208,7 @@ function RoundResults({ sessionId }: { sessionId: string }) {
               ) : isError || !data ? (
                 <p className="text-sm text-red-600" role="alert">
                   Failed to load this round&apos;s report.{" "}
-                  <button type="button" onClick={() => refetch()} className="font-semibold underline">
+                  <button type="button" onClick={() => refetch()} className="tap font-semibold underline">
                     Retry
                   </button>
                 </p>

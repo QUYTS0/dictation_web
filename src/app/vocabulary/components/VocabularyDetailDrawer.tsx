@@ -240,7 +240,7 @@ export function VocabularyDetailDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close vocabulary details"
-            className="shrink-0 rounded-xl border border-line bg-white p-2 transition-colors hover:bg-surface"
+            className="tap shrink-0 rounded-xl border border-line bg-white p-2 transition-colors hover:bg-surface"
           >
             <X size={16} className="text-muted" />
           </button>
@@ -321,7 +321,7 @@ export function VocabularyDetailDrawer({
 
               <Link
                 href={sourceHref}
-                className="inline-block w-fit text-sm font-semibold text-primary-600 underline hover:text-primary-700"
+                className="tap inline-block w-fit text-sm font-semibold text-primary-600 underline hover:text-primary-700"
               >
                 ↗ Open source video
               </Link>
@@ -334,7 +334,7 @@ export function VocabularyDetailDrawer({
             <button
               type="button"
               onClick={onEdit}
-              className="flex items-center gap-1.5 rounded-xl border border-line bg-white px-3 py-2 text-sm font-semibold text-muted transition-colors hover:bg-surface"
+              className="tap flex items-center gap-1.5 rounded-xl border border-line bg-white px-3 py-2 text-sm font-semibold text-muted transition-colors hover:bg-surface"
             >
               <Pencil size={14} />
               Edit
@@ -343,7 +343,7 @@ export function VocabularyDetailDrawer({
               type="button"
               onClick={onRequestDelete}
               disabled={isDeleting}
-              className="flex items-center gap-1.5 rounded-xl border border-line bg-white px-3 py-2 text-sm font-semibold text-muted transition-colors hover:bg-red-50 disabled:opacity-40"
+              className="tap flex items-center gap-1.5 rounded-xl border border-line bg-white px-3 py-2 text-sm font-semibold text-muted transition-colors hover:bg-red-50 disabled:opacity-40"
             >
               <Trash2 size={14} />
               {isDeleting ? "Removing…" : "Delete"}
