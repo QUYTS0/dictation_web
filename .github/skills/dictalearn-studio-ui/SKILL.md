@@ -106,8 +106,8 @@ import { HERO_SURFACE_STYLE } from "@/app/dashboard/components/heroSurface";
   wrapped in `<PageTransition>`. Never `min-h-screen` / `h-dvh` (that makes a full screen BELOW
   the header: a scroll on every short page), never `overflow-hidden` (`overflow-x-clip` if
   something must be clipped sideways). A page that fits the screen with its own scrolling panes
-  (the Vocabulary bank) puts `data-fit-viewport` on its root and `lg:min-h-0`: the body then takes
-  exactly the screen's height (globals.css). Don't hard-code the header's height.
+  (the Vocabulary bank) uses `<PageTransition fitViewport>` and `lg:min-h-0` on its root: the body
+  then takes exactly the screen's height (globals.css). Don't hard-code the header's height.
 - **Header** (`AppHeader`): on a phone (below `md`) one 56px row, brand and account, with the tabs
   in the bottom tab bar (`MobileTabBar`, fixed, `data-tab-bar`: the body then ends above it and
   toasts sit above it via `--tab-bar-h`); from `md` to `lg` the nav tabs get their own full-width
@@ -141,18 +141,25 @@ Motion confirms that something just changed or appeared. It is never decoration.
 - **Rules:** animate only on a change or when something first appears. Taps and toggles take
   150–400 ms; fills and counters up to 700 ms. Use an ease-out. **Nothing loops forever.** Under
   `prefers-reduced-motion`, nothing moves (values still update).
+- **Bars and rings don't fill from empty.** They show their value as they appear and slide only
+  when it changes on screen: `animate-progress-fill` (bars with an inline `width`),
+  `animate-bar-grow` (vertical chart bars), `animate-gauge-fill` (0–100 rings),
+  `animate-ring-fill` (the goal ring's arc). A fill from empty replayed on every tab change, and
+  a bar's width or height animating makes the browser recalculate the page's layout on every
+  frame: about twice the work of opening the Dashboard on a phone (removed 2026-12-02).
 - **On appear** (CSS classes in `globals.css`, inside `prefers-reduced-motion: no-preference`):
-  `animate-progress-fill` (bars with an inline `width`: fill from empty, slide on change),
-  `animate-bar-grow` (vertical chart bars), `animate-ring-fill` (the goal ring's arc),
   `animate-card-turn` (a flashcard face turning in after a flip), `animate-xp-gain` (the
   "+N XP" float; hidden under reduced motion), `animate-content-in` (content replacing a
   placeholder: opacity only, 180 ms), `animate-pop-in` (popovers and menus, with `origin-*`),
   `animate-fade-in` + `animate-dialog-in` (a modal's backdrop and panel), `animate-toast-in`,
   `animate-card-next` (the flashcard after a grade). Add new ones the same way.
-- **Page changes** cross-fade in 180 ms (`PageTransition`: React's `<ViewTransition>`,
-  `page-out` / `page-in` in globals.css); the header is its own layer and stays put, and the
-  current tab's background slides (measured, moved directly). Back and Forward swap at once and
-  keep the scroll position.
+- **Page changes**: the new page fades in, 180 ms, opacity only (`PageTransition`,
+  `animate-page-in`); the header and tab bar stay put, and the current tab's background slides
+  (measured, moved directly). **No view transitions** (`<ViewTransition>`,
+  `startViewTransition`, `view-transition-name`): they picture the whole old and new page,
+  and while one runs the header and tab bar take no taps. Quick tabbing got stuck and Safari ran
+  out of memory (fixed 2026-12-02). A tab or a link opens the page at the top; Back and Forward
+  (and a reload) bring a list page back to where it was (`useScrollRestoration`).
 - **Leaving is instant**, so focus goes back without a wait and fast keys are never held up. Only
   toasts, which never hold focus, fade out (`animate-toast-out`; inert and unannounced meanwhile).
 - A flashcard slides in **only after a grade**; the first one, and one picked by hand, just appear.

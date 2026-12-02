@@ -160,6 +160,7 @@ New shared hook, e.g. `src/hooks/useScrollRestoration.ts`:
 - Restore: only after content is actually ready — gate on the page's query being `!isFetching && data !== undefined` (or, more simply, on the rendered list having its expected item count) — via `useLayoutEffect`, `window.scrollTo({ top: clamped, behavior: "auto" })` (never `"smooth"`, to avoid the "scroll-to-top then animated jump" failure mode called out explicitly).
 - Clamp: `Math.min(savedY, document.body.scrollHeight - window.innerHeight)` so a shorter filtered/edited list never leaves a dangling scroll position.
 - Explicitly does **not** apply when navigating *into* the page from an intentional deep link to a specific item (e.g., History's "Jump to this spot", Vocabulary's "Open source video" — those are navigations *away* to a different page, not into these list pages, so this caveat is naturally satisfied: nothing on these four pages deep-links to a scroll offset on another of these four pages).
+- **Changed 2026-12-02:** the position comes back only after Back/Forward or a reload; a nav tab or a link opens the page at the top (filters are still restored as above).
 - Adopted on Vocabulary, Bookmarks, History only (long, scrollable card/list pages). Not added to Dashboard — no reported problem there, and Dashboard is intentionally excluded to keep scope tight (a same-pattern follow-up is trivial later if wanted).
 
 ## 7. Loading, empty, refreshing, and error states

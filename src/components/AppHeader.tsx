@@ -56,8 +56,7 @@ interface AppHeaderProps {
  * tabs don't shift as each arrives.
  *
  * The current tab's background is one element that slides to the new tab
- * when the page changes. In a page change's view transition the header is
- * its own layer (`app-header`), so it stays put while the page cross-fades.
+ * when the page changes, while the new page fades in below.
  */
 export default function AppHeader({ active }: AppHeaderProps) {
   const { user, loading } = useAuth();
@@ -115,7 +114,7 @@ export default function AppHeader({ active }: AppHeaderProps) {
   }, [active]);
 
   return (
-    <header className="sticky top-0 z-30 w-full border-b border-line bg-white/95 backdrop-blur-md" style={{ viewTransitionName: "app-header" }}>
+    <header className="sticky top-0 z-30 w-full border-b border-line bg-white/95 backdrop-blur-md">
       {/* One nav for every width: inline from lg; below lg it wraps onto its
           own row under the brand, so phones and tablets keep every tab. */}
       <div

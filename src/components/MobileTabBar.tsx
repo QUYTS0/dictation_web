@@ -43,7 +43,7 @@ function TabMark({ icon: Icon, label, current }: { icon: LucideIcon; label: stri
  * Learning, Vocabulary, History, and More (Bookmarks, Leaderboard). The page
  * ends above it, and so do toasts (globals.css, \`data-tab-bar\`); the bottom
  * safe area (a phone's home indicator) is kept clear when the browser
- * reports one. In a page change it stays put, like the header.
+ * reports one. It stays put while the page changes, like the header.
  */
 export function MobileTabBar({ active }: { active: NavKey }) {
   // Open for the page it was opened on: a page change closes it.
@@ -78,7 +78,6 @@ export function MobileTabBar({ active }: { active: NavKey }) {
       aria-label="Primary"
       data-tab-bar
       className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
-      style={{ viewTransitionName: "app-tab-bar" }}
     >
       {/* Each tab as wide as its label, the rest shared: "My Learning" fits on a 320px phone. */}
       <ul className="mx-auto flex h-14 max-w-lg items-stretch px-1">

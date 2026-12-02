@@ -222,10 +222,10 @@ function FilterPillGroup<T extends string>({
 
 /**
  * From lg the page fits the screen under the shared header and only its
- * list scrolls: its root carries `data-fit-viewport`, which gives <body>
- * exactly the screen's height (globals.css), and the root fills what the
- * header leaves (`flex-1` in a body of definite height). History of the
- * approach before the header moved to the layout (phase E):
+ * list scrolls: `<PageTransition fitViewport>` marks it (`data-fit-viewport`),
+ * which gives <body> exactly the screen's height (globals.css), and the root
+ * fills what the header leaves (`flex-1` in a body of definite height).
+ * History of the approach before the header moved to the layout (phase E):
  *
  * This page rendered its own AppHeader (there was no shared authenticated-app
  * layout — see src/app/layout.tsx, which only sets `body{min-h-full}` with
@@ -255,7 +255,7 @@ function FilterPillGroup<T extends string>({
  */
 export default function VocabularyPage() {
   return (
-    <PageTransition>
+    <PageTransition fitViewport>
       <VocabularyContent />
     </PageTransition>
   );
@@ -531,7 +531,7 @@ function VocabularyContent() {
   const modalSuspended = pendingDeleteConfirmation !== null;
 
   return (
-    <div data-fit-viewport className="relative flex w-full flex-1 flex-col bg-page font-sans text-ink antialiased lg:min-h-0 lg:overflow-hidden">
+    <div className="relative flex w-full flex-1 flex-col bg-page font-sans text-ink antialiased lg:min-h-0 lg:overflow-hidden">
 
       <div className="relative z-10 flex min-h-0 flex-1 flex-col">
         <main

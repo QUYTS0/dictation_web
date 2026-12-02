@@ -1,35 +1,35 @@
 "use client";
 
-import * as React from "react";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import clsx from "clsx";
 
-interface ViewTransitionProps {
-  enter?: string;
-  exit?: string;
-  default?: string;
-  children: ReactNode;
-}
+/** Set once the first page of a visit has mounted: every later page arrived by navigation. */
+let firstPageShown = false;
 
 /**
- * React's <ViewTransition> is in the React that Next bundles for the app, but
- * not yet in the release installed for tests. Read it from the module, so the
- * same code runs in both; without it (and in browsers without view
- * transitions) the pages simply swap.
+ * Wraps a page's content (in each page.tsx). A page reached by navigation
+ * fades in (180 ms, \`animate-page-in\`, none under reduced motion) while the
+ * shared header and tab bar stay as they are; the first page of a visit just
+ * appears (its placeholders fade in their own way).
+ *
+ * Deliberately NOT a view transition (React's <ViewTransition>, used until
+ * 2026-12-02): that pictured the whole old and new page — over 4,000px tall
+ * on a phone — on every page change, and while it ran the browser didn't give
+ * taps to the header or tab bar, so tabbing quickly got stuck, and Safari
+ * ran out of memory ("A problem repeatedly occurred"). This only animates
+ * the new page's opacity: nothing is pictured, nothing waits, taps always land.
+ *
+ * \`fitViewport\`: a page that fits the screen from lg with its own scrolling
+ * panes (the Vocabulary bank); see \`[data-fit-viewport]\` in globals.css.
  */
-const ViewTransition = (React as unknown as { ViewTransition?: React.ComponentType<ViewTransitionProps> }).ViewTransition;
-
-/**
- * Wraps a page's content (in each page.tsx: a layout persists across
- * navigations, so its content would never enter or leave). On a page change
- * the old page fades out and the new one fades in (`page-out` / `page-in`
- * in globals.css) while the shared header stays put. Updates within a page
- * never animate (`default="none"`).
- */
-export function PageTransition({ children }: { children: ReactNode }) {
-  if (!ViewTransition) return <>{children}</>;
+export function PageTransition({ children, fitViewport = false }: { children: ReactNode; fitViewport?: boolean }) {
+  const [fadeIn] = useState(() => firstPageShown);
+  useEffect(() => {
+    firstPageShown = true;
+  }, []);
   return (
-    <ViewTransition enter="page-in" exit="page-out" default="none">
+    <div data-page="" data-fit-viewport={fitViewport ? "" : undefined} className={clsx("flex flex-1 flex-col", fitViewport && "lg:min-h-0", fadeIn && "animate-page-in")}>
       {children}
-    </ViewTransition>
+    </div>
   );
 }

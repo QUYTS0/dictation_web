@@ -5,6 +5,8 @@
  * kudos pop); the Continue card names its sentences to look at again when
  * the round report agrees.
  */
+import { readFileSync } from "fs";
+import { join } from "path";
 import { act, fireEvent, render, renderHook, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { DashboardWeek, DashboardWeekDay, LibraryItem, ReportSentence } from "@/lib/types/learning";
@@ -108,6 +110,27 @@ describe("goal ring (today's marker)", () => {
     const { rerender } = render(<WeeklyTrack week={weekWithToday(60)} />);
     rerender(<WeeklyTrack week={weekWithToday(24 * 60)} />);
     expect(animate).not.toHaveBeenCalled();
+  });
+});
+
+describe("bars and rings: no fill from empty on every tab change", () => {
+  // Measured 2026-12-02: the fill replayed whenever a page appeared and made a phone
+  // recalculate the layout every frame. They show their value, and slide only on a change.
+  const css = readFileSync(join(process.cwd(), "src/app/globals.css"), "utf8");
+  const rule = (cls: string) => css.match(new RegExp(`\\.${cls} \\{([^}]*)\\}`))?.[1] ?? "";
+
+  it.each([
+    ["animate-progress-fill", "width"],
+    ["animate-bar-grow", "height"],
+    ["animate-gauge-fill", "stroke-dashoffset"],
+    ["animate-ring-fill", "stroke-dashoffset"],
+  ])(".%s slides its %s on a change and plays nothing when it appears", (cls, prop) => {
+    expect(rule(cls)).toMatch(new RegExp(`transition:\\s*${prop} 0\\.7s`));
+    expect(rule(cls)).not.toMatch(/animation/);
+  });
+
+  it("no keyframes draw a bar or ring from empty", () => {
+    expect(css).not.toMatch(/@keyframes (progressFill|barGrow|gaugeFill|ringFill)\b/);
   });
 });
 

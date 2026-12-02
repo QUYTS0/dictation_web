@@ -12,9 +12,9 @@ const CIRCUMFERENCE = 2 * Math.PI * 13;
  * The weekly track's "today" marker: today's active minutes toward the daily
  * goal. An amber arc grows as the minutes add up; once the goal is met the
  * ring closes in teal around a check, like a practiced day. Decorative (the
- * day's button or label names the same facts). The arc fills when it
- * appears and slides on change; the check pops in once, only when the goal
- * is met while the page is open (not on every visit).
+ * day's button or label names the same facts). The arc shows its value as
+ * it appears and slides when that changes; the check pops in once, only when
+ * the goal is met while the page is open (not on every visit).
  */
 export function GoalRing({ pct, met }: { pct: number; met: boolean }) {
   const checkRef = useRef<HTMLSpanElement>(null);

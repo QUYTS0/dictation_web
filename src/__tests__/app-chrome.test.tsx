@@ -1,9 +1,9 @@
 /**
  * The shared header and page changes (.claude/dashboard-polish-plan.md,
  * phase E): ONE header, rendered by the root layout for the signed-in pages
- * and kept mounted while the page below changes; pages that cross-fade; the
- * current tab's background that slides. (The cross-fade itself, scroll and
- * layout are checked in a browser.)
+ * and kept mounted while the page below changes; pages that fade in; the
+ * current tab's background that slides. (The fade itself, scroll and layout
+ * are checked in a browser.)
  */
 import { readFileSync } from "fs";
 import { join } from "path";
@@ -80,10 +80,10 @@ describe("one header, in the layout", () => {
     expect(src("app/layout.tsx")).toMatch(/<AppChrome \/>/);
   });
 
-  it.each(PAGES)("%s: draws no header of its own, cross-fades, and doesn't add the screen's height to the header's", (page) => {
+  it.each(PAGES)("%s: draws no header of its own, fades in on a page change, and doesn't add the screen's height to the header's", (page) => {
     const code = src(page).replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, ""); // code, not comments
     expect(code).not.toMatch(/AppHeader/);
-    expect(code).toMatch(/<PageTransition>/);
+    expect(code).toMatch(/<PageTransition[\s>]/);
     // min-h-screen / h-dvh on a page would make it a full screen BELOW the header: a scroll on every short page.
     expect(code).not.toMatch(/\b(min-h-screen|min-h-dvh|h-dvh|h-screen)\b/);
   });
@@ -94,24 +94,47 @@ describe("one header, in the layout", () => {
   });
 
   it("Vocabulary fits the screen from lg through its body, not a guess at the header's height", () => {
-    expect(src("app/vocabulary/page.tsx")).toMatch(/<div data-fit-viewport className="[^"]*flex-1[^"]*lg:min-h-0/);
-    expect(src("app/globals.css")).toMatch(/body:has\(\[data-fit-viewport\]\)\s*\{\s*height: 100dvh;\s*overflow: hidden;/);
+    expect(src("app/vocabulary/page.tsx")).toMatch(/<PageTransition fitViewport>/);
+    expect(src("app/vocabulary/page.tsx")).toMatch(/<div className="relative flex w-full flex-1 flex-col[^"]*lg:min-h-0/);
+    expect(src("app/globals.css")).toMatch(/body:has\(> \[data-fit-viewport\]\)\s*\{\s*height: 100dvh;\s*overflow: hidden;/);
   });
 
-  it("in a page change the header is its own layer and stays put; nothing moves under reduced motion", () => {
-    const css = src("app/globals.css");
-    expect(css).toMatch(/::view-transition-group\(app-header\),\s*::view-transition-group\(app-tab-bar\)\s*\{\s*animation: none;/);
-    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*\{\s*::view-transition-group\(\*\),\s*::view-transition-old\(\*\),\s*::view-transition-new\(\*\)\s*\{\s*animation: none !important;/);
+  it("page changes use no view transitions: nothing pictured, and taps on the header and tab bar always land", () => {
+    const code = ["app/globals.css", "components/AppHeader.tsx", "components/MobileTabBar.tsx", "components/PageTransition.tsx"]
+      .map((f) => src(f).replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "")) // code, not the comment explaining why
+      .join("\n");
+    expect(code).not.toMatch(/::view-transition|viewTransitionName|startViewTransition|<ViewTransition/);
   });
 });
 
-it("PageTransition: without React's ViewTransition (tests, older React) the page renders as is", () => {
-  const { container } = render(
-    <PageTransition>
-      <main>Page</main>
-    </PageTransition>
-  );
-  expect(container.innerHTML).toBe("<main>Page</main>");
+describe("PageTransition", () => {
+  it("the first page of a visit just appears; a page reached by navigation fades in; Vocabulary is marked to fit the screen", () => {
+    const first = render(
+      <PageTransition>
+        <main>First</main>
+      </PageTransition>
+    );
+    const page = first.container.firstElementChild!;
+    expect(page).toHaveAttribute("data-page");
+    expect(page).toHaveClass("flex", "flex-1", "flex-col");
+    expect(page).not.toHaveClass("animate-page-in");
+    first.unmount();
+
+    const next = render(
+      <PageTransition fitViewport>
+        <main>Next</main>
+      </PageTransition>
+    );
+    expect(next.container.firstElementChild).toHaveClass("animate-page-in", "lg:min-h-0");
+    expect(next.container.firstElementChild).toHaveAttribute("data-fit-viewport");
+  });
+
+  it("the fade is opacity only, and off under reduced motion", () => {
+    const css = src("app/globals.css");
+    expect(css).toMatch(/@keyframes pageIn \{\s*from \{\s*opacity: 0;\s*\}\s*\}/);
+    const motionSafe = css.slice(css.indexOf("@media (prefers-reduced-motion: no-preference)"));
+    expect(motionSafe).toMatch(/\.animate-page-in \{\s*animation: pageIn 0\.18s ease-out;/);
+  });
 });
 
 describe("the current tab's sliding background", () => {

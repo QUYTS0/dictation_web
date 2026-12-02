@@ -90,7 +90,7 @@ describe("the bottom tab bar", () => {
   it("the header hides its tabs below md (the bar has them); the page and toasts end above the bar", () => {
     expect(src("components/AppHeader.tsx")).toMatch(/"group\/nav relative order-last -mx-4 flex max-md:hidden/);
     const css = src("app/globals.css");
-    expect(css).toMatch(/@media \(width < 48rem\) \{\s*body:has\(\[data-tab-bar\]\) \{\s*--tab-bar-h: calc\(3\.5rem \+ 1px \+ env\(safe-area-inset-bottom\)\);\s*padding-bottom: var\(--tab-bar-h\);/);
+    expect(css).toMatch(/@media \(width < 48rem\) \{\s*body:has\(> \[data-tab-bar\]\) \{\s*--tab-bar-h: calc\(3\.5rem \+ 1px \+ env\(safe-area-inset-bottom\)\);\s*padding-bottom: var\(--tab-bar-h\);/);
     expect(src("components/ToastProvider.tsx")).toMatch(/bottom-\[calc\(1\.5rem\+var\(--tab-bar-h,0px\)\)\]/);
   });
 });

@@ -109,14 +109,16 @@ body {
  * The phone's bottom tab bar (MobileTabBar, `data-tab-bar`, below md): the
  * page ends above it, and so do toasts and anything scrolled into view
  * (--tab-bar-h). With border-box sizing the body's min height includes the
- * padding, so a short page doesn't scroll.
+ * padding, so a short page doesn't scroll. The bar is a child of <body>: the
+ * `>` keeps these checks to body's own children, not every change anywhere
+ * in the page.
  */
 @media (width < 48rem) {
-  body:has([data-tab-bar]) {
+  body:has(> [data-tab-bar]) {
     --tab-bar-h: calc(3.5rem + 1px + env(safe-area-inset-bottom));
     padding-bottom: var(--tab-bar-h);
   }
-  html:has([data-tab-bar]) {
+  html:has(> body > [data-tab-bar]) {
     scroll-padding-bottom: calc(3.5rem + 1px + env(safe-area-inset-bottom));
   }
 }
@@ -128,32 +130,16 @@ body {
  * One-shot effects triggered from code (a pop, a flicker) use playOnce in
  * src/lib/motion.ts instead.
  */
-@keyframes progressFill {
+/* A page reached by navigation (PageTransition): opacity only, nothing pictured. */
+@keyframes pageIn {
   from {
-    width: 0;
-  }
-}
-@keyframes barGrow {
-  from {
-    height: 0;
-  }
-}
-/* The goal ring's arc (r = 13 in a 32-unit box: circumference 81.68). */
-@keyframes ringFill {
-  from {
-    stroke-dashoffset: 81.68;
+    opacity: 0;
   }
 }
 /* Content taking its placeholder's place (opacity only: nothing moves). */
 @keyframes contentIn {
   from {
     opacity: 0;
-  }
-}
-/* A 0–100 ring drawn with pathLength="100" (any radius). */
-@keyframes gaugeFill {
-  from {
-    stroke-dashoffset: 100;
   }
 }
 /* A popover opening from its control (set the side with `origin-*`). */
@@ -214,22 +200,24 @@ body {
   display: none;
 }
 @media (prefers-reduced-motion: no-preference) {
-  /* Progress bars (an inline style width): fill from empty when they appear, slide on change. */
+  /*
+   * Bars and rings show their value as they appear and slide only when it
+   * changes on screen: progress bars (an inline style width), vertical chart
+   * bars (an inline style height), the 0–100 rings (pathLength="100") and the
+   * goal ring. No fill from empty: that replayed on every tab change and kept
+   * the phone recalculating the page's layout on every frame for 0.7 s (about
+   * twice the work of opening the Dashboard; measured 2026-12-02).
+   */
   .animate-progress-fill {
-    animation: progressFill 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
     transition: width 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
-  /* Vertical chart bars (an inline style height): grow from the baseline when they appear. */
   .animate-bar-grow {
-    animation: barGrow 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
     transition: height 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   .animate-gauge-fill {
-    animation: gaugeFill 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
     transition: stroke-dashoffset 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   .animate-ring-fill {
-    animation: ringFill 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
     transition:
       stroke-dashoffset 0.7s cubic-bezier(0.2, 0.8, 0.2, 1),
       stroke 0.3s ease-out;
@@ -252,6 +240,9 @@ body {
      (toasts, which never hold focus, fade out). */
   .animate-fade-in {
     animation: contentIn 0.16s ease-out;
+  }
+  .animate-page-in {
+    animation: pageIn 0.18s ease-out;
   }
   .animate-pop-in {
     animation: popIn 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -278,62 +269,13 @@ body {
 }
 
 /*
- * Page changes (view transitions: PageTransition in each page, the shared
- * AppHeader). The page cross-fades in 180 ms while the header stays put as
- * its own layer (its tab background slides by itself, live). Clicks go
- * straight through to the new page. Nothing moves under reduced motion.
- */
-::view-transition {
-  pointer-events: none;
-}
-::view-transition-group(app-header),
-::view-transition-group(app-tab-bar) {
-  animation: none;
-  z-index: 100;
-}
-::view-transition-old(app-header),
-::view-transition-old(app-tab-bar) {
-  display: none;
-}
-::view-transition-new(app-header),
-::view-transition-new(app-tab-bar) {
-  animation: none;
-}
-::view-transition-old(.page-out) {
-  animation: 180ms ease-out both pageOut;
-}
-::view-transition-new(.page-in) {
-  animation: 180ms ease-out both pageIn;
-}
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 180ms;
-}
-@keyframes pageOut {
-  to {
-    opacity: 0;
-  }
-}
-@keyframes pageIn {
-  from {
-    opacity: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
-  }
-}
-
-/*
  * A page that fits the screen from lg, its own panes scrolling (the
- * Vocabulary bank, `data-fit-viewport`): the body takes exactly the screen's
- * height, so the page fills whatever the shared header leaves.
+ * Vocabulary bank: `<PageTransition fitViewport>`, a child of <body>): the
+ * body takes exactly the screen's height, so the page fills whatever the
+ * shared header leaves.
  */
 @media (width >= 64rem) {
-  body:has([data-fit-viewport]) {
+  body:has(> [data-fit-viewport]) {
     height: 100dvh;
     overflow: hidden;
   }

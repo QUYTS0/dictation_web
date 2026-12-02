@@ -29,7 +29,8 @@ interface Metric {
 
 /**
  * A 0–100 value as a ring (decorative: the number beside it says the same).
- * It fills when it appears; smaller in a narrow card.
+ * It shows its value as it appears and slides when that changes; smaller in
+ * a narrow card.
  */
 function MetricRing({ pct, className }: { pct: number; className: string }) {
   const value = clampPct(pct);
