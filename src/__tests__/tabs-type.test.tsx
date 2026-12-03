@@ -26,6 +26,9 @@ const FILES = [
   "components/league/LeaguePrivacyNotice.tsx",
   ...["VocabularyCard", "VocabularyDetailDrawer", "VocabularyPronunciationButton", "VocabularyStatusBadge"].map((f) => `app/vocabulary/components/${f}.tsx`),
   "components/PageHeading.tsx",
+  "app/results/[sessionId]/page.tsx",
+  "components/report/RoundSessions.tsx",
+  "components/mistakes/VideoMistakes.tsx",
   "components/Badge.tsx",
 ];
 
@@ -85,7 +88,7 @@ describe("one section heading", () => {
   it("CardHeading lives with the shared components; the Leaderboard uses it", () => {
     expect(() => read("components/CardHeading.tsx")).not.toThrow();
     expect(() => read("app/dashboard/components/CardHeading.tsx")).toThrow();
-    for (const page of ["app/leaderboard/page.tsx"]) {
+    for (const page of ["app/leaderboard/page.tsx", "app/results/[sessionId]/page.tsx"]) {
       expect(code(page)).toMatch(/<CardHeading\b/);
       expect(code(page)).not.toMatch(/<h2\b/);
     }

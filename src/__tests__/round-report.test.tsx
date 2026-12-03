@@ -727,7 +727,7 @@ describe("report page: round count and selector", () => {
       fireEvent.change(selector(), { target: { value: "r2" } });
     });
     expect(screen.queryByTestId("round-report")).toBeNull(); // round 1's metrics are gone
-    expect(screen.getByText("Loading Round 2's report…")).toBeInTheDocument();
+    expect(screen.getByLabelText("Loading Round 2's report…")).toHaveAttribute("aria-busy", "true");
     expect(screen.getByTestId("results-round-line")).toHaveTextContent("Round 2 · In progress");
     expect(selector().value).toBe("r2");
     // Back to round 1 (cached) before round 2 answers; then round 2's answer lands.

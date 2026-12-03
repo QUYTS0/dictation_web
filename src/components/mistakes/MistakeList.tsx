@@ -59,7 +59,12 @@ export function MistakeCard({ item, showVideo = true }: { item: MistakeItem; sho
             <span className="block truncate">{item.videoTitle ?? item.videoId}</span>
           </Link>
         ) : (
-          <span className="text-sm font-semibold text-ink">Sentence {item.segmentIndex + 1}</span>
+          <Link
+            href={`/dictation/${item.videoId}?segment=${item.segmentIndex}`}
+            className="tap text-sm font-semibold text-primary-600 hover:underline"
+          >
+            Sentence {item.segmentIndex + 1}
+          </Link>
         )}
         <span className="shrink-0 whitespace-nowrap text-xs text-muted">{formatShortDate(item.createdAt)}</span>
       </div>

@@ -35,9 +35,9 @@ const score = (v: number | null | undefined) => (v === null || v === undefined ?
 function Tile({ label, value, detail, testId }: { label: string; value: string; detail?: ReactNode; testId?: string }) {
   return (
     <div data-testid={testId} className="flex flex-col gap-0.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] p-3">
-      <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-faint)]">{label}</span>
+      <span className="text-xs font-bold text-[var(--text-faint)]">{label}</span>
       <span className="text-lg font-semibold tabular-nums text-[var(--text)]">{value}</span>
-      {detail && <span className="text-[11px] leading-snug text-[var(--text-muted)]">{detail}</span>}
+      {detail && <span className="text-xs leading-snug text-[var(--text-muted)]">{detail}</span>}
     </div>
   );
 }
@@ -494,7 +494,7 @@ function ListeningSection({ listening, transcriptVersion }: { listening: RoundRe
           detail={`newly covered · ${formatDurationSeconds(Math.round(listening.roundSittingsObservedSec))} played, replays included`}
         />
       </div>
-      <p className="text-[11px] text-[var(--text-faint)]">
+      <p className="text-xs text-[var(--text-faint)]">
         Coverage measures playback of the video, not attention. It belongs to the script version, so sittings in other rounds on this
         version count too; only the last figure is this round&apos;s own.
       </p>
@@ -525,14 +525,14 @@ function SentenceRow({
       className="flex flex-col gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-3"
       data-category={sentence.category}
     >
-      <div className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--text-faint)]">
+      <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-faint)]">
         <span className="font-medium">Sentence {sentence.segmentIndex + 1}</span>
         <span
           className={clsx(
             "rounded-full px-2 py-0.5 font-semibold",
-            sentence.category === "needs_review" && "bg-[var(--red)]/15 text-[var(--red)]",
+            sentence.category === "needs_review" && "bg-[var(--red)]/10 text-[var(--red)]",
             sentence.category === "corrected" && "bg-[var(--accent-soft)] text-[var(--accent)]",
-            (sentence.category === "first_try" || sentence.category === "correct") && "bg-[var(--green)]/15 text-[var(--green)]",
+            (sentence.category === "first_try" || sentence.category === "correct") && "bg-[var(--green)]/10 text-[var(--green)]",
             sentence.category === "shadowing_only" && "bg-[var(--surface-2)] text-[var(--text-muted)]"
           )}
         >
@@ -646,11 +646,11 @@ function AnswerComparison({ sentence, row }: { sentence: ReportSentence; row: Ro
       ) : (
         <>
           <p className="leading-relaxed">
-            <span className="mr-1 text-[11px] font-semibold uppercase tracking-wide text-[var(--text-faint)]">You wrote</span>
+            <span className="mr-1 text-xs font-semibold text-[var(--text-faint)]">You wrote</span>
             <DiffLine tokens={analysis.tokens} side="answer" />
           </p>
           <p className="leading-relaxed">
-            <span className="mr-1 text-[11px] font-semibold uppercase tracking-wide text-[var(--text-faint)]">Reference</span>
+            <span className="mr-1 text-xs font-semibold text-[var(--text-faint)]">Reference</span>
             <DiffLine tokens={analysis.tokens} side="reference" />
           </p>
         </>
@@ -658,13 +658,13 @@ function AnswerComparison({ sentence, row }: { sentence: ReportSentence; row: Ro
       {analysis.observations.length > 0 && (
         <ul className="flex flex-wrap gap-1.5" aria-label="Observed differences">
           {analysis.observations.map((o, i) => (
-            <li key={i} className="rounded-full bg-[var(--surface-2)] px-2 py-0.5 text-[11px] text-[var(--text-muted)]">
+            <li key={i} className="rounded-full bg-[var(--surface-2)] px-2 py-0.5 text-xs text-[var(--text-muted)]">
               {describeObservation(o)}
             </li>
           ))}
         </ul>
       )}
-      <p className="text-[10px] text-[var(--text-faint)]">
+      <p className="text-xs text-[var(--text-faint)]">
         {analysis.comparison === "ignores_case_and_punctuation"
           ? "Compared ignoring capitalization and punctuation, as when you answered."
           : analysis.comparison === "exact"
@@ -712,7 +712,7 @@ function PrioritySection({ analysis }: { analysis: DictationRoundAnalysis; sente
           {showAll ? "Show fewer" : `Show all ${analysis.priorities.length}`}
         </button>
       )}
-      <p className="text-[10px] text-[var(--text-faint)]">Observed in your answers — ordered by what is still incorrect, then repeated differences.</p>
+      <p className="text-xs text-[var(--text-faint)]">Observed in your answers — ordered by what is still incorrect, then repeated differences.</p>
     </section>
   );
 }

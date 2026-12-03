@@ -68,13 +68,13 @@ export function LibraryCard({ item, onRemove }: { item: LibraryItem; onRemove?: 
     item.state === "completed" && !item.hasCompletedRound && item.hasLegacyCompletion
       ? { label: "Completed · started before detailed tracking", tone: "reward" as const }
       : STATE_BADGE[item.state];
-  // "Review report" opens the card's round — the shared default (the active
-  // round, else the latest; fn_video_library) — whenever there is something
-  // to review: that round is completed, or an earlier round was. The report
-  // page's round selector reaches every other round of the video, so a new
-  // active round never hides the earlier reports.
-  const hasCompletedReport = item.round?.status === "completed" || item.completedRoundCount > 0 || item.hasLegacyCompletion;
-  const reviewRoundId = item.round && hasCompletedReport ? item.round.roundId : null;
+  // "History" opens the video's history (.claude/tabs-polish-plan.md, 4b):
+  // the report of the card's round — the shared default (the active round,
+  // else the latest; fn_video_library) — with every mistake in the video and
+  // the round's sittings; its round picker reaches every other round. Any
+  // video with a round has one, in progress too (before 4b only once a round
+  // was completed). Listening-only videos have no round: the card shows it.
+  const historyRoundId = item.round?.roundId ?? null;
   const accuracy = progress?.sentenceAccuracy;
   const lastWhen = formatLastActive(item.state === "not_started" ? item.addedAt : item.lastActivityAt);
   const title = item.title ?? `Video ${item.videoId}`;
@@ -146,12 +146,12 @@ export function LibraryCard({ item, onRemove }: { item: LibraryItem; onRemove?: 
             >
               {item.state === "not_started" ? "Start" : item.state === "completed" ? "Open" : "Continue"}
             </Link>
-            {reviewRoundId && (
+            {historyRoundId && (
               <Link
-                href={`/results/${reviewRoundId}`}
+                href={`/results/${historyRoundId}`}
                 className="tap rounded-xl border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-surface"
               >
-                Review report
+                History
               </Link>
             )}
             {onRemove && (

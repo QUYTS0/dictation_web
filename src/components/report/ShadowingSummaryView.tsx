@@ -80,7 +80,7 @@ export function priorityEvidence(p: WordPriority): string {
 function Section({ title, children, testId }: { title: string; children: ReactNode; testId?: string }) {
   return (
     <section className="flex flex-col gap-1.5" data-testid={testId}>
-      <h4 className="text-xs font-semibold uppercase tracking-wide text-[var(--text-faint)]">{title}</h4>
+      <h4 className="text-xs font-semibold text-[var(--text-faint)]">{title}</h4>
       {children}
     </section>
   );
@@ -95,7 +95,7 @@ function PriorityRow({ p, onOpenSentence }: { p: WordPriority; onOpenSentence?: 
           {p.label}
           {p.focusPhoneme && <span className="ml-1 font-mono text-xs text-[var(--text-muted)]">/{p.focusPhoneme}/</span>}
         </span>
-        <span className="text-[11px] font-semibold text-[var(--text-faint)]">{p.recurring ? "Recurring" : "One sentence"}</span>
+        <span className="text-xs font-semibold text-[var(--text-faint)]">{p.recurring ? "Recurring" : "One sentence"}</span>
       </div>
       <span className="text-xs text-[var(--text-muted)]">{priorityEvidence(p)}</span>
       <span className="text-xs text-[var(--text-muted)]">
@@ -178,7 +178,7 @@ function SentencePreview({ row }: { row: SentenceRow }) {
             <span
               key={idx}
               className={clsx(
-                "rounded px-1.5 py-0.5 text-[11px]",
+                "rounded px-1.5 py-0.5 text-xs",
                 w.category === "ok" ? "bg-[var(--surface-2)] text-[var(--text-muted)]" : "bg-[var(--red)]/10 text-[var(--red)]"
               )}
               title={CATEGORY_LABEL[w.category] || undefined}
@@ -283,7 +283,7 @@ export function ShadowingSummaryView({
                 <dt className="text-xs text-[var(--text-muted)]">{METRIC_LABEL[k]}</dt>
                 <dd className="text-sm font-semibold tabular-nums" title={`From ${plural(m!.sentences, "sentence")}`}>
                   {formatAggregateScore(m!.value)}
-                  <span className="ml-1 text-[10px] font-normal text-[var(--text-faint)]">({m!.sentences})</span>
+                  <span className="ml-1 text-xs font-normal text-[var(--text-faint)]">({m!.sentences})</span>
                 </dd>
               </div>
             ))}
@@ -293,7 +293,7 @@ export function ShadowingSummaryView({
 
       {scored > 0 && (
         <Section title="Practice next" testId="ss-priorities">
-          <p className="text-[11px] text-[var(--text-faint)]">
+          <p className="text-xs text-[var(--text-faint)]">
             Based only on the {plural(scored, "sentence")} scored by Azure. Words below {SHADOWING_SUMMARY_RULES.LOW_WORD_SCORE} or marked mispronounced are
             flagged; these are practice suggestions, not a diagnosis.
           </p>
@@ -353,7 +353,7 @@ export function ShadowingSummaryView({
             )}
             {summary.notRecognized.length > 0 && (
               <Section title="Not recognized in the recording" testId="ss-not-recognized">
-                <p className="text-[11px] text-[var(--text-faint)]">
+                <p className="text-xs text-[var(--text-faint)]">
                   Azure didn&apos;t recognize these words in your recording — they may have been skipped or unclear. Not counted as pronunciation errors.
                 </p>
                 <p className="text-xs text-[var(--text-muted)]">
@@ -363,7 +363,7 @@ export function ShadowingSummaryView({
             )}
             {summary.extraWords.length > 0 && (
               <Section title="Extra recognized words" testId="ss-extra">
-                <p className="text-[11px] text-[var(--text-faint)]">Heard in your recording but not in the sentence. Not counted as pronunciation errors.</p>
+                <p className="text-xs text-[var(--text-faint)]">Heard in your recording but not in the sentence. Not counted as pronunciation errors.</p>
                 <p className="text-xs text-[var(--text-muted)]">{summary.extraWords.map((g) => g.label).join(" · ")}</p>
               </Section>
             )}

@@ -121,7 +121,7 @@ export function RoundActions({
       {actions
         .filter((a) => a.note)
         .map((a) => (
-          <p key={`${a.kind}-note`} className="text-[11px] text-[var(--text-muted)]">
+          <p key={`${a.kind}-note`} className="text-xs text-[var(--text-muted)]">
             {a.note}
           </p>
         ))}

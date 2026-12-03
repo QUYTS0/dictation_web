@@ -12,11 +12,11 @@ type Ai = ReturnType<typeof useAiAssessment>;
 
 function QuotaLine({ quota }: { quota: Ai["quota"] }) {
   if (!quota) return null;
-  if (!quota.configured) return <p className="text-[11px] text-violet-500">AI usage isn&apos;t tracked on this server.</p>;
+  if (!quota.configured) return <p className="text-xs text-violet-500">AI usage isn&apos;t tracked on this server.</p>;
   const left = Math.max(quota.rpdLimit - quota.rpdUsed, 0);
   const userLeft = quota.userRpdLimit !== undefined ? Math.max(quota.userRpdLimit - (quota.userRpdUsed ?? 0), 0) : null;
   return (
-    <p className="text-[11px] text-violet-500" data-testid="ai-quota">
+    <p className="text-xs text-violet-500" data-testid="ai-quota">
       {left}/{quota.rpdLimit} AI requests left today (shared app limit)
       {userLeft !== null ? ` · ${userLeft}/${quota.userRpdLimit} for you` : ""} · resets {quota.resetsAt}
     </p>
@@ -68,7 +68,7 @@ export function AiAssessmentSection({
     <section className="rounded-3xl border border-violet-200 bg-violet-50/60 p-5 shadow-xl backdrop-blur-md" aria-labelledby="ai-assessment-heading">
       <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 id="ai-assessment-heading" className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-violet-900">
+          <h2 id="ai-assessment-heading" className="flex items-center gap-2 text-sm font-semibold text-violet-900">
             <Sparkles size={16} className="text-violet-600" />
             AI Assessment
           </h2>
@@ -98,7 +98,7 @@ export function AiAssessmentSection({
               {ai.busy === "generate" ? "Generating…" : state.action}
             </button>
           )}
-          {state.action && <p className="text-[11px] text-violet-500">{COST}</p>}
+          {state.action && <p className="text-xs text-violet-500">{COST}</p>}
           <QuotaLine quota={ai.quota} />
         </div>
       </div>
@@ -137,7 +137,7 @@ export function AiAssessmentSection({
           <div className="grid gap-4 sm:grid-cols-2">
             {accepted.payload.strengths.length > 0 && (
               <div className="rounded-2xl border border-emerald-200 bg-white/70 p-4">
-                <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-emerald-700">
+                <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
                   <ThumbsUp size={14} /> Strengths
                 </p>
                 <ul className="flex flex-col gap-1.5 text-sm text-slate-700">
@@ -151,7 +151,7 @@ export function AiAssessmentSection({
             )}
             {accepted.payload.priorities.length > 0 && (
               <div className="rounded-2xl border border-amber-200 bg-white/70 p-4">
-                <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-amber-700">
+                <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-amber-700">
                   <AlertTriangle size={14} /> Priorities
                 </p>
                 <ul className="flex flex-col gap-2 text-sm text-slate-700">
@@ -225,7 +225,7 @@ export function AiAssessmentSection({
               </button>
             </>
           )}
-          <span className="text-[11px] text-violet-500">{COST} Earlier explanations stay saved.</span>
+          <span className="text-xs text-violet-500">{COST} Earlier explanations stay saved.</span>
         </div>
       )}
     </section>

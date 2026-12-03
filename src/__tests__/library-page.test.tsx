@@ -130,7 +130,10 @@ describe("My Learning", () => {
     expect(within(within(grid).getByTestId("library-card-vListen")).getByRole("link", { name: "Continue" })).toHaveAttribute("href", "/dictation/vListen?mode=listening");
     const done = within(grid).getByTestId("library-card-vDone");
     expect(within(done).getByRole("link", { name: "Open" })).toHaveAttribute("href", "/dictation/vDone");
-    expect(within(done).getByRole("link", { name: "Review report" })).toHaveAttribute("href", "/results/r-vDone");
+    expect(within(done).getByRole("link", { name: "History" })).toHaveAttribute("href", "/results/r-vDone");
+    // Every video with a round has its history, in progress too; a video never practised has none.
+    expect(within(within(grid).getByTestId("library-card-vProg")).getByRole("link", { name: "History" })).toHaveAttribute("href", "/results/r-vProg");
+    expect(within(fresh).queryByRole("link", { name: "History" })).toBeNull();
   });
 
   it.each([
@@ -217,13 +220,13 @@ describe("My Learning on a phone: compact rows (the card from sm)", () => {
     expect(within(card).getByTestId("library-coverage").parentElement).toHaveClass("col-span-2");
   });
 
-  it("Remove is the last action, after Continue and Review report, away from the title", async () => {
+  it("Remove is the last action, after Continue and History, away from the title", async () => {
     renderPage();
     const card = await screen.findByTestId("library-card-vDone");
     const actions = within(card).getByRole("link", { name: "Open" }).parentElement!;
-    expect([...actions.children].map((el) => el.getAttribute("aria-label") ?? el.textContent)).toEqual(["Open", "Review report", "Remove Title vDone from your library"]);
+    expect([...actions.children].map((el) => el.getAttribute("aria-label") ?? el.textContent)).toEqual(["Open", "History", "Remove Title vDone from your library"]);
     expect(within(card).getByRole("button", { name: /^Remove/ })).toHaveClass("tap", "ml-auto");
-    expect(within(card).getByRole("link", { name: "Review report" })).toHaveClass("tap");
+    expect(within(card).getByRole("link", { name: "History" })).toHaveClass("tap");
   });
 
   it("the filters: one line that scrolls sideways below sm (the last one fading out), wrapping from sm", async () => {

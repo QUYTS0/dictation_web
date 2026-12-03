@@ -348,7 +348,10 @@ body {
   --accent-strong: #4338ca;
   --accent-soft: rgba(79, 70, 229, 0.1);
   --accent-border: rgba(79, 70, 229, 0.35);
-  --green: #059669;
+  /* The palette's text-safe shades (success-ink, danger-ink): at least 4.5:1
+     on white and on their own 10% tint (#059669 and #dc2626 were 3.77 and
+     4.83 on white, 3.1–3.8 on the sentence chips). */
+  --green: #18766a;
   --purple: #7c3aed;
-  --red: #dc2626;
+  --red: #b3424a;
 }

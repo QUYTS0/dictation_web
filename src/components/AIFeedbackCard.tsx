@@ -48,7 +48,7 @@ export default function AIFeedbackCard({ feedback, onJumpToDuplicate }: AIFeedba
 
   return (
     <div className="flex flex-col gap-2 rounded-xl border border-violet-300 bg-violet-50 p-4 text-sm text-violet-900">
-      <span className="text-xs font-semibold uppercase tracking-wide text-violet-700">
+      <span className="text-xs font-semibold text-violet-700">
         <span aria-hidden="true">🤖 </span>AI Tutor
         {context?.legacy && <span className="ml-1.5 font-normal normal-case tracking-normal text-violet-500">· earlier explanation</span>}
       </span>
@@ -72,13 +72,13 @@ export default function AIFeedbackCard({ feedback, onJumpToDuplicate }: AIFeedba
       <p className="font-medium">{feedback.explanation}</p>
 
       <div className="flex flex-col gap-1 rounded-lg border border-violet-200 bg-white p-3">
-        <p className="text-xs font-semibold uppercase tracking-wide text-violet-500">Correct version</p>
+        <p className="text-xs font-semibold text-violet-500">Correct version</p>
         <p className="font-mono font-semibold text-emerald-700">{feedback.correctedText}</p>
       </div>
 
       {feedback.example && (
         <div className="flex flex-col gap-1 rounded-lg border border-violet-200 bg-white p-3">
-          <p className="text-xs font-semibold uppercase tracking-wide text-violet-500">Example</p>
+          <p className="text-xs font-semibold text-violet-500">Example</p>
           <p className="font-mono text-blue-700">{feedback.example}</p>
         </div>
       )}

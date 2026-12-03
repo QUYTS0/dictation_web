@@ -289,29 +289,32 @@ describe("LibraryCard", () => {
     const done = screen.getByTestId("library-card-vDone");
     expect(done).toHaveTextContent("Practice complete");
     expect(within(done).getByTestId("library-accuracy")).toHaveTextContent("Sentence accuracy 80% (8/10 latest answers)");
-    expect(within(done).getByText("Review report")).toHaveAttribute("href", "/results/r-done");
+    expect(within(done).getByText("History")).toHaveAttribute("href", "/results/r-done");
   });
 
-  it("round 1 completed, round 2 in progress: 'Review report' (never 'Past report') opens the card's default round, where the round selector reaches round 1", () => {
+  it("round 1 completed, round 2 in progress: 'History' (never 'Past report') opens the card's default round, where the round selector reaches round 1", () => {
     render(
       <LibraryCard
         item={item("vidA", { state: "in_progress", hasCompletedRound: true, completedRoundCount: 1, round: round({ roundId: "round-2", roundNumber: 2 }) })}
       />
     );
-    expect(screen.getByRole("link", { name: "Review report" })).toHaveAttribute("href", "/results/round-2");
+    expect(screen.getByRole("link", { name: "History" })).toHaveAttribute("href", "/results/round-2");
     expect(screen.queryByText(/Past report/i)).toBeNull();
   });
 
-  it("a completed current round keeps its own target; a legacy completion also offers it; nothing completed → no report link", () => {
+  it("History opens the card's round: completed, legacy, or in progress (tabs-polish-plan 4b); no round (never practised, Listening only) → no link", () => {
     const { unmount } = render(
       <LibraryCard item={item("vidA", { state: "completed", hasCompletedRound: true, completedRoundCount: 1, round: round({ status: "completed" }) })} />
     );
-    expect(screen.getByRole("link", { name: "Review report" })).toHaveAttribute("href", "/results/round-1");
+    expect(screen.getByRole("link", { name: "History" })).toHaveAttribute("href", "/results/round-1");
     unmount();
     const legacy = render(<LibraryCard item={item("vidL", { state: "in_progress", hasLegacyCompletion: true, round: round({ roundId: "round-7" }) })} />);
-    expect(screen.getByRole("link", { name: "Review report" })).toHaveAttribute("href", "/results/round-7");
+    expect(screen.getByRole("link", { name: "History" })).toHaveAttribute("href", "/results/round-7");
     legacy.unmount();
-    render(<LibraryCard item={item("vidB", { state: "in_progress", round: round({}) })} />);
-    expect(screen.queryByRole("link", { name: /report/i })).toBeNull();
+    const active = render(<LibraryCard item={item("vidB", { state: "in_progress", round: round({ roundId: "round-9" }) })} />);
+    expect(screen.getByRole("link", { name: "History" })).toHaveAttribute("href", "/results/round-9");
+    active.unmount();
+    render(<LibraryCard item={item("vidC", { state: "listening", round: null })} />);
+    expect(screen.queryByRole("link", { name: /History|report/i })).toBeNull();
   });
 });
