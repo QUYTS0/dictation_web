@@ -89,7 +89,7 @@ describe("VocabularyCard", () => {
     renderCard({ item: makeItem({ canonical_form: "go about" }) });
     expect(screen.getByText("go about")).toHaveClass("truncate");
     expect(screen.getByText("làm việc")).toHaveClass("truncate");
-    expect(screen.getByText(/Let's see how he goes about/)).toHaveClass("line-clamp-2");
+    expect(screen.getByText(/Let.s see how he goes about/)).toHaveClass("line-clamp-1", "sm:line-clamp-2"); // one line on a phone (tabs-polish-plan 5b)
   });
 
   it("does not render Edit, Delete, or Source controls — those live only in the drawer now", () => {

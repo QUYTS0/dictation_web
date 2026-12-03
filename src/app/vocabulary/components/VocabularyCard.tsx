@@ -91,13 +91,13 @@ export function VocabularyCard({
           >
             {displayTerm}
           </h3>
+          {/* Beside the word (it had a line of its own): the card is a line shorter. */}
+          <VocabularyPronunciationButton item={item} />
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
           <VocabularyStatusBadge item={item} />
         </div>
       </div>
-
-      <VocabularyPronunciationButton item={item} />
 
       {item.translation ? (
         <p className="truncate text-sm font-medium text-ink">{item.translation}</p>
@@ -108,7 +108,7 @@ export function VocabularyCard({
       )}
 
       <div className="rounded-xl border border-line bg-surface p-2.5">
-        <p className="line-clamp-2 text-sm italic leading-relaxed text-muted">
+        <p className="line-clamp-1 text-sm italic leading-relaxed text-muted sm:line-clamp-2">
           &quot;{item.sentence_context}&quot;
         </p>
       </div>
@@ -118,8 +118,8 @@ export function VocabularyCard({
 
 /**
  * A card while the bank loads (.claude/tabs-polish-plan.md, 2a): the card's
- * own classes; the word, its status, the play button, the translation and a
- * two-line sentence.
+ * own classes; the word with its play button, its status, the translation
+ * and the sentence (one line on a phone, two from `sm`).
  */
 export function VocabularyCardSkeleton() {
   return (
@@ -128,14 +128,14 @@ export function VocabularyCardSkeleton() {
         <div className="flex min-w-0 items-center gap-2">
           <Skeleton className="size-4 shrink-0 rounded" />
           <SkeletonLine height="h-7" width="w-28" />
+          <Skeleton className="size-6 shrink-0 rounded-md" />
         </div>
         <Skeleton className="h-5 w-12 rounded-full" />
       </div>
-      <Skeleton className="size-6 rounded-md" />
       <SkeletonLine height="h-5" width="w-20" />
       <div className="rounded-xl border border-line bg-surface p-2.5">
         <SkeletonLine height="h-[22.75px]" width="w-full" />
-        <SkeletonLine height="h-[22.75px]" width="w-3/4" />
+        <SkeletonLine height="h-[22.75px]" width="w-3/4" className="max-sm:hidden" />
       </div>
     </div>
   );

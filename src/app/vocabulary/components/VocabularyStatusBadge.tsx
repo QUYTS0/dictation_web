@@ -5,7 +5,7 @@ import type { VocabularyItem } from "@/lib/types";
 const STATUS_LABEL: Record<VocabularyLearningStatus, string> = {
   new: "New",
   learning: "Learning",
-  due: "Due for review",
+  due: "Due",
 };
 
 const STATUS_TONE: Record<VocabularyLearningStatus, BadgeTone> = {

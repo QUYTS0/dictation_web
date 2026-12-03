@@ -205,6 +205,22 @@ describe("VocabularyPage", () => {
     });
     expect(screen.getByTestId("vocab-stat-due")).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByTestId("vocab-stat-total-words")).toHaveAttribute("aria-pressed", "false");
+    // A segmented filter, not tiles (tabs-polish-plan 5a): its white background slides to the chosen one.
+    expect(screen.getByTestId("sliding-thumb")).toHaveAttribute("data-index", "3");
+    // The card says "Due"; its play button sits beside the word (5b).
+    const card = screen.getByTestId("vocab-card");
+    expect(within(card).getByTestId("vocab-status-badge")).toHaveTextContent(/^Due$/);
+    expect(within(card).getByRole("heading", { name: "gamma" }).parentElement!.querySelector("button")).not.toBeNull();
+  });
+
+  it("the status filter is one segmented control with counts: All · New · Learning · Due", async () => {
+    mockFetchFor([makeItem()], { total: 12, new: 4, learning: 2, due: 6, reviewable: 10 });
+    renderPage();
+    const group = await screen.findByRole("group", { name: "Show words" });
+    await waitFor(() => expect(within(group).getByTestId("vocab-stat-total-words")).toHaveTextContent("All12"));
+    expect(within(group).getAllByRole("button").map((b) => b.textContent)).toEqual(["All12", "New4", "Learning2", "Due6"]);
+    expect(within(group).getByTestId("vocab-stat-total-words")).toHaveAttribute("aria-pressed", "true");
+    expect(within(group).getByTestId("sliding-thumb")).toHaveAttribute("data-index", "0");
   });
 
   it("type filter uses the shared word/phrase inference and shows only matching cards", async () => {

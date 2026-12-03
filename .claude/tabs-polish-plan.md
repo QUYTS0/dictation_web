@@ -1,6 +1,6 @@
 # Other tabs polish plan: My Learning, Vocabulary, History, Bookmarks, Leaderboard
 
-Status: **approved 2026-12-02 (§11); phases 1–3 built 2026-12-02 (results below each). Phase 4 rewritten 2026-12-03 (History goes); 4a and 4b built 2026-12-03.** Brings the five other tabs up to the Dashboard's polish (`dashboard-polish-plan.md`, phases A–F) and keeps its rules: data honesty, one home per task, no text below 12px, monospace for numbers only, placeholders with the real shape, the design guide's motion rules. Decided on 2026-12-02: **My Learning owns the videos**; **My Learning shows compact rows on phones.** On 2026-12-03: **History goes**; its mistakes become a page opened from the Dashboard, and each video's history lives in My Learning.
+Status: **approved 2026-12-02 (§11); phases 1–3 built 2026-12-02 (results below each). Phase 4 rewritten 2026-12-03 (History goes); 4a and 4b built 2026-12-03; phase 5 built 2026-12-03.** Brings the five other tabs up to the Dashboard's polish (`dashboard-polish-plan.md`, phases A–F) and keeps its rules: data honesty, one home per task, no text below 12px, monospace for numbers only, placeholders with the real shape, the design guide's motion rules. Decided on 2026-12-02: **My Learning owns the videos**; **My Learning shows compact rows on phones.** On 2026-12-03: **History goes**; its mistakes become a page opened from the Dashboard, and each video's history lives in My Learning.
 
 The three fixes from 2026-12-02 (no view transitions, tabs open at the top, no bar refill) are committed as `4431866`; the baseline below includes them.
 
@@ -131,6 +131,8 @@ Tests: `video-history.test.tsx` (the video's mistakes and filter; the sittings, 
 - **5c. Keep the fit-to-screen layout** from `lg` (only the list scrolls); measure the list's height before and after.
 
 Check: phone page with 12 words 3,192 → ≤ 2,400px; from `lg` the toolbar stays fixed and the list scrolls; selection, export and the drawer work as before.
+
+**Results (2026-12-03).** The four tiles are one segmented control, "Show words": All · New · Learning · Due with their counts (`tabular-nums`, sans), the white background sliding to the chosen one (`SlidingThumb`, as on the Dashboard's league), each count under its label below `sm` so the four fit at 320px; same filter, `aria-pressed` and test ids. Cards: the play button beside the word, "Due for review" → "Due", the sentence one line on a phone and two from `sm`. Phone page with twelve words 3,202 → **2,381px** (a card 220 → 143px). *Changed while building:* the cards' gap is 16px on a phone (24px from `sm`); without it the page was 2,469px. From 1024px the page still fits the screen and only the list scrolls (629px, was 632). Checked at 320, 390, 768, 1024 and 1440px: segments whole, touch areas ≥ 40px, nothing past the screen's edge; layout shift while loading at most 0.006; no text below 12px or 4.5:1. Tests: `vocabulary-page.test.tsx` (the control and its counts; the card), `vocabulary-card.test.tsx` (one line on a phone).
 
 ## 8. Phase 6: Bookmarks and Leaderboard
 

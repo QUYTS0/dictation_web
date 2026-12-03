@@ -3,20 +3,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { clsx } from "clsx";
-import {
-  AlertCircle,
-  BookOpen,
-  Clock,
-  Download,
-  Filter,
-  Search,
-  Sparkles,
-  Trash2,
-  X,
-} from "lucide-react";
+import { Download, Filter, Search, Trash2, X } from "lucide-react";
 import { PageTransition } from "@/components/PageTransition";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { PageHeading } from "@/components/PageHeading";
+import { SlidingThumb } from "@/components/SlidingThumb";
 import { SkeletonLine } from "@/components/Skeleton";
 import { useReveal } from "@/hooks/useReveal";
 import { vocabularyHeadline } from "@/lib/dashboard/today";
@@ -48,45 +39,62 @@ const TYPE_FILTER_OPTIONS: Array<{ value: TypeFilterValue; label: string }> = [
   { value: "phrase", label: "Phrases" },
 ];
 
-// Data-driven so a future independent metric (e.g. a Mastery count, once
-// that dimension is designed — see the orthogonality note in
-// VocabularyDetailDrawer.tsx) is a new array entry, not a rewritten header.
-// Kept as a plain array over the existing simple component, not a bigger
-// registry — four items doesn't warrant more machinery than this.
-const STAT_METRICS: Array<{
-  value: StatusFilterValue;
-  label: string;
-  statsKey: keyof VocabularyStatsResponse;
-  icon: (isActive: boolean) => React.ReactNode;
-}> = [
-  {
-    value: "all",
-    label: "Total words",
-    statsKey: "total",
-    icon: (isActive) => <BookOpen className={isActive ? "text-white" : "text-primary-500"} size={20} />,
-  },
-  {
-    value: "new",
-    label: "New",
-    statsKey: "new",
-    icon: (isActive) => <Sparkles className={isActive ? "text-white" : "text-muted"} size={20} />,
-  },
-  {
-    value: "learning",
-    label: "Learning",
-    statsKey: "learning",
-    icon: (isActive) => <Clock className={isActive ? "text-white" : "text-primary-500"} size={20} />,
-  },
-  {
-    value: "due",
-    label: "Due",
-    statsKey: "due",
-    icon: (isActive) => <AlertCircle className={isActive ? "text-white" : "text-reward-ink"} size={20} />,
-  },
+/**
+ * The status filter's segments (.claude/tabs-polish-plan.md, 5a): which
+ * words show, each with its count from the server's stats. Data-driven, so a
+ * future independent count is a new entry. The test ids are the tiles' ids.
+ */
+const STATUS_SEGMENTS: Array<{ value: StatusFilterValue; label: string; statsKey: keyof VocabularyStatsResponse; testId: string }> = [
+  { value: "all", label: "All", statsKey: "total", testId: "total-words" },
+  { value: "new", label: "New", statsKey: "new", testId: "new" },
+  { value: "learning", label: "Learning", statsKey: "learning", testId: "learning" },
+  { value: "due", label: "Due", statsKey: "due", testId: "due" },
 ];
 
+/**
+ * Which words show, as a segmented control with counts (it was four tiles
+ * that looked like statistics, "Total words" filled purple). The white
+ * background slides to the chosen one; on a phone each count sits under its
+ * label, so the four fit at 320px.
+ */
+function StatusFilter({
+  value,
+  stats,
+  onChange,
+}: {
+  value: StatusFilterValue;
+  stats: VocabularyStatsResponse | undefined;
+  onChange: (value: StatusFilterValue) => void;
+}) {
+  const index = Math.max(0, STATUS_SEGMENTS.findIndex((s) => s.value === value));
+  return (
+    <div role="group" aria-label="Show words" className="relative grid w-full grid-cols-4 gap-1 rounded-xl bg-surface p-1 text-sm font-semibold md:w-[28rem]">
+      <SlidingThumb index={index} count={STATUS_SEGMENTS.length} inset="0.25rem" gap="0.25rem" />
+      {STATUS_SEGMENTS.map((s) => {
+        const active = s.value === value;
+        return (
+          <button
+            key={s.value}
+            type="button"
+            aria-pressed={active}
+            data-testid={`vocab-stat-${s.testId}`}
+            onClick={() => onChange(s.value)}
+            className={clsx(
+              "tap relative flex min-w-0 flex-col items-center justify-center rounded-lg px-1 py-1 transition-colors sm:flex-row sm:gap-1.5 sm:py-2",
+              active ? "text-ink" : "text-muted hover:text-ink"
+            )}
+          >
+            <span className="max-w-full truncate">{s.label}</span>
+            <span className={clsx("tabular-nums", active ? "text-primary-700" : "text-muted")}>{stats?.[s.statsKey] ?? "—"}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 /** The cards' grid (and its placeholder's). */
-const CARD_GRID = "grid items-start gap-6 pb-12 grid-cols-[repeat(auto-fill,minmax(280px,1fr))]";
+const CARD_GRID = "grid items-start gap-4 pb-12 grid-cols-[repeat(auto-fill,minmax(280px,1fr))] sm:gap-6";
 
 type PendingDeleteConfirmation = { kind: "single"; id: string } | { kind: "bulk"; ids: string[] };
 
@@ -111,48 +119,6 @@ function deriveHeroState(stats: VocabularyStatsResponse | undefined, isFirstLoad
   if (stats.reviewable === 0) return { kind: "caughtUp" };
   if (stats.due === 0 && stats.new > 0) return { kind: "newOnly" };
   return { kind: "due", due: stats.due };
-}
-
-function VocabularyMetricButton({
-  icon,
-  label,
-  value,
-  isActive,
-  onClick,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: number | undefined;
-  isActive: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={isActive}
-      data-testid={`vocab-stat-${label.toLowerCase().replace(/\s+/g, "-")}`}
-      className={clsx(
-        "flex flex-1 items-center gap-3 rounded-2xl border p-3 px-5 shadow-xs transition-colors md:flex-initial",
-        isActive
-          ? "border-primary-600 bg-primary-600 text-white"
-          : "border-line bg-white text-ink hover:bg-surface"
-      )}
-    >
-      {icon}
-      <div className="text-left">
-        <p
-          className={clsx(
-            "text-xs font-semibold",
-            isActive ? "text-white/90" : "text-muted"
-          )}
-        >
-          {label}
-        </p>
-        <p className="text-lg font-black leading-none">{value ?? "—"}</p>
-      </div>
-    </button>
-  );
 }
 
 function VocabularyBulkBar({
@@ -646,20 +612,8 @@ function VocabularyContent() {
                     />
                   ) : (
                     <>
-                      <div className="flex w-full flex-wrap gap-3 md:w-auto md:flex-1">
-                        {STAT_METRICS.map((metric) => {
-                          const isActive = statusFilter === metric.value;
-                          return (
-                            <VocabularyMetricButton
-                              key={metric.value}
-                              icon={metric.icon(isActive)}
-                              label={metric.label}
-                              value={stats?.[metric.statsKey]}
-                              isActive={isActive}
-                              onClick={() => handleStatusFilterChange(metric.value)}
-                            />
-                          );
-                        })}
+                      <div className="flex w-full md:w-auto md:flex-1">
+                        <StatusFilter value={statusFilter} stats={stats} onChange={handleStatusFilterChange} />
                       </div>
                       <div className="flex items-center gap-2">
                         {searchOpen ? (
