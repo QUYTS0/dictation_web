@@ -95,8 +95,8 @@ function ExamplePanel({
 /**
  * "Needs attention · error diagnostics" (plan §1): selectable frequency
  * bars, and for the selected type its meaning, the latest real mistake of
- * that type and its saved explanation, plus a link to all of them in
- * History (which reads `?errorType=`). Pointing at a type reads its example
+ * that type and its saved explanation, plus a link to all of them on the
+ * Mistakes page (which reads `?errorType=`), and one to every mistake. Pointing at a type reads its example
  * ahead; while one loads, the panel keeps its height (never the old example
  * under the new heading). On a phone (below md) the example is closed until a
  * type is picked, and can be closed again: the card is about 40% shorter.
@@ -132,7 +132,7 @@ export function NeedsAttentionCard({ userId, patterns, loading }: { userId: stri
         action={
           active && (
             <Link
-              href={`/history?errorType=${encodeURIComponent(active.errorType)}`}
+              href={`/mistakes?errorType=${encodeURIComponent(active.errorType)}`}
               className="tap inline-flex items-center gap-1.5 rounded-xl border border-line bg-primary-50 px-4 py-[7px] text-sm font-semibold text-primary-700 press hover:border-primary-500/40 hover:bg-primary-100"
             >
               Review {errorTypeLabel(active.errorType).toLowerCase()} mistakes <ArrowRight size={15} aria-hidden="true" />
@@ -148,7 +148,13 @@ export function NeedsAttentionCard({ userId, patterns, loading }: { userId: stri
       ) : (
         <div className={clsx("grid items-start gap-5 @3xl:grid-cols-12", wasLoading && "animate-content-in")}>
           <div className="space-y-2.5 @3xl:col-span-5">
-            <p className="text-sm font-semibold text-muted">Mistakes by type</p>
+            {/* The way to every mistake: on the label's own line, so the card's layout doesn't change. */}
+            <p className="flex items-center justify-between gap-2 text-sm font-semibold text-muted">
+              Mistakes by type
+              <Link href="/mistakes" className="tap inline-flex items-center gap-1 whitespace-nowrap text-primary-600 hover:text-primary-700">
+                All {patterns.reduce((n, p) => n + p.count, 0)} mistakes <ArrowRight size={14} aria-hidden="true" />
+              </Link>
+            </p>
             <ul className="space-y-2">
               {patterns.map((p) => {
                 const isActive = p.errorType === active.errorType;

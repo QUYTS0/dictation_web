@@ -30,7 +30,7 @@ import { AppChrome, activeTabFor } from "@/components/AppChrome";
 import { PageTransition } from "@/components/PageTransition";
 
 const src = (path: string) => readFileSync(join(process.cwd(), "src", path), "utf8");
-const PAGES = ["dashboard", "library", "vocabulary", "bookmarks", "history", "leaderboard", "results/[sessionId]"].map((p) => `app/${p}/page.tsx`);
+const PAGES = ["dashboard", "library", "vocabulary", "bookmarks", "mistakes", "leaderboard", "results/[sessionId]"].map((p) => `app/${p}/page.tsx`);
 const withClient = (ui: React.ReactNode) => <QueryClientProvider client={new QueryClient()}>{ui}</QueryClientProvider>;
 /** The header itself (jsdom has no CSS: the phone's tab bar is in the page too). */
 const header = () => within(screen.getByRole("banner"));
@@ -41,14 +41,14 @@ describe("which pages get the shared header", () => {
     ["/library", "library"],
     ["/vocabulary", "vocabulary"],
     ["/bookmarks", "bookmarks"],
-    ["/history", "history"],
+    ["/mistakes", "dashboard"], // opened from the Dashboard (not a tab)
     ["/leaderboard", "leaderboard"],
-    ["/results/round-1", "history"], // a report is opened from History
+    ["/results/round-1", "library"], // a report is the video's history
   ])("%s → the %s tab", (path, tab) => {
     expect(activeTabFor(path)).toBe(tab);
   });
 
-  it.each(["/", "/dictation/abc12345678", "/listening/abc12345678", "/vocabulary/review", "/auth/callback", "/dashboards", "/historyx"])("%s → none (its own header, or none)", (path) => {
+  it.each(["/", "/dictation/abc12345678", "/listening/abc12345678", "/vocabulary/review", "/auth/callback", "/dashboards", "/history", "/historyx"])("%s → none (its own header, or none)", (path) => {
     expect(activeTabFor(path)).toBeNull();
   });
 
@@ -68,10 +68,10 @@ describe("which pages get the shared header", () => {
     pathname = "/dashboard";
     const { rerender } = render(withClient(<AppChrome />));
     const header = screen.getByRole("banner");
-    pathname = "/history";
+    pathname = "/bookmarks";
     rerender(withClient(<AppChrome />));
     expect(screen.getByRole("banner")).toBe(header);
-    expect(within(header).getByRole("link", { name: "History" })).toHaveAttribute("aria-current", "page");
+    expect(within(header).getByRole("link", { name: "Bookmarks" })).toHaveAttribute("aria-current", "page");
   });
 });
 

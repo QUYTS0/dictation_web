@@ -44,14 +44,14 @@ function widthContainer() {
 
 describe("AppHeader width stability", () => {
   it("uses the shared wide width primitive regardless of the active tab", () => {
-    for (const active of ["dashboard", "library", "vocabulary", "bookmarks", "history"] as const) {
+    for (const active of ["dashboard", "library", "vocabulary", "bookmarks", "leaderboard"] as const) {
       const { unmount } = render(<AppHeader active={active} />);
       expect(widthContainer().className).toContain(PAGE_WIDTH_CLASS.wide);
       unmount();
     }
   });
 
-  it("navigation: Dashboard | My Learning | Vocabulary | Bookmarks | History | Leaderboard; only the active one is marked current", () => {
+  it("navigation: Dashboard | My Learning | Vocabulary | Bookmarks | Leaderboard (no History: tabs-polish-plan 4a); only the active one is marked current", () => {
     const { unmount } = render(<AppHeader active="library" />);
     const nav = screen.getByRole("navigation");
     const links = Array.from(nav.querySelectorAll("a"));
@@ -60,7 +60,6 @@ describe("AppHeader width stability", () => {
       ["My Learning", "/library"],
       ["Vocabulary", "/vocabulary"],
       ["Bookmarks", "/bookmarks"],
-      ["History", "/history"],
       ["Leaderboard", "/leaderboard"],
     ]);
     expect(links.filter((a) => a.getAttribute("aria-current") === "page").map((a) => a.textContent)).toEqual(["My Learning"]);
@@ -71,7 +70,7 @@ describe("AppHeader width stability", () => {
   });
 
   it("never falls back to a narrower literal (e.g. the old max-w-6xl) for any tab", () => {
-    render(<AppHeader active="history" />);
+    render(<AppHeader active="leaderboard" />);
     expect(widthContainer().className).not.toContain("max-w-6xl");
     expect(widthContainer().className).not.toContain("max-w-4xl");
   });

@@ -20,7 +20,6 @@ const NAV_LINKS = [
   { key: "library", href: "/library", label: "My Learning" },
   { key: "vocabulary", href: "/vocabulary", label: "Vocabulary" },
   { key: "bookmarks", href: "/bookmarks", label: "Bookmarks" },
-  { key: "history", href: "/history", label: "History" },
   { key: "leaderboard", href: "/leaderboard", label: "Leaderboard" },
 ] as const;
 
@@ -33,7 +32,7 @@ interface AppHeaderProps {
 
 /**
  * The app-shell header of every signed-in page (dashboard, my learning,
- * vocabulary, bookmarks, history, leaderboard, results), rendered ONCE by the
+ * vocabulary, bookmarks, leaderboard, a round's report, mistakes), rendered ONCE by the
  * root layout (AppChrome) and kept mounted across page changes: brand, primary nav,
  * and — for a signed-in learner — "New video", the streak pill, the XP pill
  * (from xl; hidden while XP is unavailable) and the account menu. The dictation/listening workspace uses its own compact

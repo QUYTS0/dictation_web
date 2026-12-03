@@ -403,9 +403,11 @@ describe("Needs attention (existing error-pattern data, descriptive only)", () =
     await within(card).findByText("Wrong form is your most common recorded mistake.");
     expect(within(card).getAllByRole("listitem")).toHaveLength(3);
     expect(card.textContent).not.toMatch(/improv|better|worse|because|AI|should|try /i);
-    // The one link is factual navigation to those mistakes in History (Phase 3), not advice.
-    expect(within(card).getAllByRole("link")).toHaveLength(1);
-    expect(within(card).getByRole("link", { name: "Review wrong form mistakes" })).toHaveAttribute("href", "/history?errorType=wrong_form");
+    // The links are factual navigation to those mistakes on the Mistakes page (tabs-polish-plan 4a), not advice:
+    // the selected type's, and every mistake (the patterns' total).
+    expect(within(card).getAllByRole("link")).toHaveLength(2);
+    expect(within(card).getByRole("link", { name: "Review wrong form mistakes" })).toHaveAttribute("href", "/mistakes?errorType=wrong_form");
+    expect(within(card).getByRole("link", { name: "All 9 mistakes" })).toHaveAttribute("href", "/mistakes");
   });
 
   it("selecting a type shows its meaning and latest example, and retargets the History link", async () => {
@@ -417,7 +419,7 @@ describe("Needs attention (existing error-pattern data, descriptive only)", () =
     fireEvent.click(missing);
     expect(missing).toHaveAttribute("aria-pressed", "true");
     expect(within(card).getByTestId("mistake-example-panel")).toHaveTextContent("Your answer has fewer words than the sentence");
-    expect(within(card).getByRole("link", { name: "Review missing word mistakes" })).toHaveAttribute("href", "/history?errorType=missing_word");
+    expect(within(card).getByRole("link", { name: "Review missing word mistakes" })).toHaveAttribute("href", "/mistakes?errorType=missing_word");
     await waitFor(() => expect(calls).toContain("GET /api/dashboard/mistake-example?errorType=missing_word"));
     expect(await within(card).findByText("No example to show for this type yet.")).toBeInTheDocument();
   });

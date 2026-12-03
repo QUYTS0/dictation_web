@@ -23,7 +23,10 @@ The product plan behind the current Dashboard is `.claude/dashboard-redesign-pla
 ## Signed-in information architecture
 
 - `/dashboard` is the signed-in home. Primary destinations sit in the header nav:
-  Dashboard, My Learning, Vocabulary, Bookmarks, History, Leaderboard.
+  Dashboard, My Learning, Vocabulary, Bookmarks, Leaderboard. **Mistakes** (`/mistakes`, every
+  wrong answer, filterable) is not a tab: it's opened from the Dashboard's Needs attention card and
+  highlights the Dashboard tab; old `/history` links redirect there. A video's past rounds and
+  mistakes belong to its report (`/results/…`, the My Learning tab).
 - **Starting a new video** is always one step away, and every way in shares one form
   (`src/components/AddVideoForm.tsx`, one `/api/video/resolve` flow):
   1. the app's ONE **New video** dialog (`NewVideoDialogProvider` in `Providers.tsx`, opened with
@@ -79,8 +82,8 @@ The product plan behind the current Dashboard is `.claude/dashboard-redesign-pla
 
 - Do not hide primary destinations inside the avatar dropdown.
 - Every primary destination is reachable at every width. On a phone (below `md`) they are the
-  bottom tab bar (`MobileTabBar`: Dashboard, My Learning, Vocabulary, History, More → Bookmarks,
-  Leaderboard) and the header is one row; from `md` to `lg` the header tabs get their own row;
+  bottom tab bar (`MobileTabBar`: Dashboard, My Learning, Vocabulary, Bookmarks, Leaderboard) and
+  the header is one row; from `md` to `lg` the header tabs get their own row;
   from `lg` they sit inline. A new destination goes in both the header and the bar.
 - The avatar dropdown holds account items only: email, **Profile & preferences**, Sign out.
 - Avoid two top-level screens doing the same job.

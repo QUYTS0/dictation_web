@@ -53,22 +53,22 @@ describe("small controls get a touch target", () => {
     ["app/bookmarks/page.tsx", /className="tap inline-block text-xs font-semibold text-primary-600 underline/],
     ["app/vocabulary/components/VocabularyPronunciationButton.tsx", /"tap rounded-md border p-1 shadow-sm/],
     ["app/vocabulary/components/VocabularyDetailDrawer.tsx", /className="tap shrink-0 rounded-xl border border-line bg-white p-2/],
-    ["components/history/HistoryVideoCard.tsx", /<summary className="tap /],
-    ["app/history/page.tsx", /className="tap text-sm font-semibold text-primary-600 hover:underline"/],
+    ["components/mistakes/MistakeList.tsx", /className="tap min-w-0 text-sm font-semibold text-primary-600 hover:underline"\s*>\s*\{[^}]*\}\s*<span className="block truncate">/],
+    ["app/mistakes/page.tsx", /className="tap inline-flex w-fit items-center gap-1 text-sm font-semibold/],
   ])("%s %s", (file, pattern) => {
     expect(src(file)).toMatch(pattern);
   });
 
-  it("History's date fields and dropdowns are 40px tall on touch (a field can't carry an invisible target)", () => {
-    const fields = src("app/history/page.tsx").match(/<(select|input)\b[^<]*?className="[^"]*"/g) ?? [];
-    expect(fields.length).toBe(4);
-    for (const field of fields) expect(field).toMatch(/pointer-coarse:h-10/);
+  it("the Mistakes filters' fields and dropdowns are 40px tall (a field can't carry an invisible target)", () => {
+    const page = src("app/mistakes/page.tsx");
+    expect(page).toMatch(/const FIELD =\s*"h-10 /);
+    expect(page.match(/<(select|input)\b/g)).toHaveLength(4);
+    expect(page.match(/className=\{FIELD\}/g)).toHaveLength(2);
+    expect(page.match(/className=\{DATE_FIELD\}/g)).toHaveLength(2);
+    expect(page).toMatch(/const DATE_FIELD = clsx\(FIELD, /);
   });
 
   it("rows of buttons that wrap leave room between their targets on touch", () => {
-    const card = src("components/history/HistoryVideoCard.tsx");
-    expect(card).toMatch(/<div className="mt-1 flex flex-wrap gap-2 pointer-coarse:gap-y-3">/);
-    expect(card).toMatch(/flex flex-wrap gap-2 pointer-coarse:gap-y-3" role="group" aria-label="Choose a round"/);
     expect(src("app/bookmarks/page.tsx")).toMatch(/mt-auto border-t border-line pt-4 pointer-coarse:pt-6/);
   });
 });

@@ -17,12 +17,12 @@ const read = (path: string) => readFileSync(join(root, path), "utf8");
 /** Code without comments, so a comment explaining a rule doesn't break it. */
 const code = (path: string) => read(path).replace(/\/\*[\s\S]*?\*\/|\{\/\*[\s\S]*?\*\/\}|\/\/.*$/gm, "");
 
-const PAGES = ["library", "vocabulary", "history", "bookmarks", "leaderboard"].map((t) => `app/${t}/page.tsx`);
+const PAGES = ["library", "vocabulary", "mistakes", "bookmarks", "leaderboard"].map((t) => `app/${t}/page.tsx`);
 /** The five tabs and the components only they use. */
 const FILES = [
   ...PAGES,
   "components/library/LibraryCard.tsx",
-  "components/history/HistoryVideoCard.tsx",
+  "components/mistakes/MistakeList.tsx",
   "components/league/LeaguePrivacyNotice.tsx",
   ...["VocabularyCard", "VocabularyDetailDrawer", "VocabularyPronunciationButton", "VocabularyStatusBadge"].map((f) => `app/vocabulary/components/${f}.tsx`),
   "components/PageHeading.tsx",
@@ -82,10 +82,10 @@ describe("one page title", () => {
 });
 
 describe("one section heading", () => {
-  it("CardHeading lives with the shared components; the Leaderboard and History use it", () => {
+  it("CardHeading lives with the shared components; the Leaderboard uses it", () => {
     expect(() => read("components/CardHeading.tsx")).not.toThrow();
     expect(() => read("app/dashboard/components/CardHeading.tsx")).toThrow();
-    for (const page of ["app/leaderboard/page.tsx", "app/history/page.tsx"]) {
+    for (const page of ["app/leaderboard/page.tsx"]) {
       expect(code(page)).toMatch(/<CardHeading\b/);
       expect(code(page)).not.toMatch(/<h2\b/);
     }

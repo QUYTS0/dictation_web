@@ -78,8 +78,9 @@ function LibraryFilterTabs({ filter, onChange }: { filter: LibraryFilter; onChan
  * My Learning — "what videos have I saved or worked on?". The user's Library
  * (user_videos membership, fn_video_library): one card per video, every
  * state including added-but-not-started, status filters, Load more, and
- * removal (membership only — history is kept). Past activity (rounds,
- * sessions, mistakes) is History, not here.
+ * removal (membership only — history is kept). A video's past rounds and
+ * mistakes are its report; every mistake is the Mistakes page (opened from
+ * the Dashboard).
  */
 function LibraryPageContent() {
   const pathname = usePathname();

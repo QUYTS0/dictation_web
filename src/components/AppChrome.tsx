@@ -10,10 +10,11 @@ const TAB_ROUTES: ReadonlyArray<readonly [prefix: string, tab: NavKey]> = [
   ["/library", "library"],
   ["/vocabulary", "vocabulary"],
   ["/bookmarks", "bookmarks"],
-  ["/history", "history"],
   ["/leaderboard", "leaderboard"],
-  // A round's report is opened from History.
-  ["/results", "history"],
+  // A round's report is the video's history: it belongs to My Learning.
+  ["/results", "library"],
+  // Mistakes isn't a tab: it's opened from the Dashboard's Needs attention.
+  ["/mistakes", "dashboard"],
 ];
 
 /**

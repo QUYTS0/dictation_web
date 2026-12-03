@@ -1,6 +1,6 @@
 # Other tabs polish plan: My Learning, Vocabulary, History, Bookmarks, Leaderboard
 
-Status: **approved 2026-12-02 (§11); phases 1–3 built 2026-12-02 (results below each).** Brings the five other tabs up to the Dashboard's polish (`dashboard-polish-plan.md`, phases A–F) and keeps its rules: data honesty, one home per task, no text below 12px, monospace for numbers only, placeholders with the real shape, the design guide's motion rules. Decided on 2026-12-02: **My Learning owns the videos, and History becomes "what I practised"**; **My Learning shows compact rows on phones.**
+Status: **approved 2026-12-02 (§11); phases 1–3 built 2026-12-02 (results below each). Phase 4 rewritten 2026-12-03 (History goes); 4a built 2026-12-03.** Brings the five other tabs up to the Dashboard's polish (`dashboard-polish-plan.md`, phases A–F) and keeps its rules: data honesty, one home per task, no text below 12px, monospace for numbers only, placeholders with the real shape, the design guide's motion rules. Decided on 2026-12-02: **My Learning owns the videos**; **My Learning shows compact rows on phones.** On 2026-12-03: **History goes**; its mistakes become a page opened from the Dashboard, and each video's history lives in My Learning.
 
 The three fixes from 2026-12-02 (no view transitions, tabs open at the top, no bar refill) are committed as `4431866`; the baseline below includes them.
 
@@ -32,7 +32,8 @@ Each phase is one commit and can ship alone. The shared phases come first, so th
 | **1. Shared basics** | headings, text sizes, dates, colours, monospace | M | Low, wide |
 | **2. Loading without jumps** | placeholders with the real shape on all five tabs | M | Medium |
 | **3. My Learning** | compact rows on phones, one row of filters | M | Low |
-| **4. History** | practice by day + mistakes; video cards removed | L | **Highest** (changes what the page shows) |
+| **4a. Mistakes page** | History's mistakes as their own page, opened from the Dashboard; History leaves the header and bar | L | **Highest** (navigation) |
+| **4b. Video history** | each video's rounds, mistakes and sittings, from My Learning (the report page) | M | Medium |
 | **5. Vocabulary** | filter with counts, shorter cards | M | Medium (the page that fits the screen) |
 | **6. Bookmarks and Leaderboard** | small fixes, league colours | S | Low |
 
@@ -81,15 +82,41 @@ Check: phone page with 4 videos 2,133 → ≤ 1,300px; tap targets still ≥ 40p
 
 **Results (2026-12-02).** Phone page with four videos: 2,133 → **1,190px** at 390px (1,206 at 360, 1,296 at 320); the first card 470 → 185px. Below 640px each video is a row: a 112×63px thumbnail (YouTube's 320px image) beside the title (14px, two lines at most) and its badges; under both, the coverage and its bar, listening and the last activity (one line when they fit), and the actions. From 640px the card is as before (the 480px image). Remove moved to the end of the actions at every width, so the title row lost the button's extra 3px (1440px page 1,244 → 1,238). Filters: one line below 640px, scrolling sideways with the last one fading (at 639px all five fit); from 640px they wrap as before. Touch: every filter, Continue, Review report and Remove answers a tap just outside its drawn edge at 320–768px ("Review report" had no touch area before). No sideways page scroll from 320 to 1440px. Layout shift while loading 0 at 320, 390, 639, 640, 768, 1024 and 1440px (placeholder re-matched). Tests: `library-page.test.tsx` (phone layout).
 
-## 6. Phase 4: History becomes "what I practised"
+## 6. Phase 4: History goes; Mistakes and each video's history take its place
 
-- **4a. Practice by day.** Replace "Videos you studied" with study sessions grouped by day, newest first, from the existing `/api/history/sessions` (no server change; 20 per page, "Show older"). Day header: "Today", "Yesterday", "Mon, Dec 1", with that day's estimated active time. Each session row: video title (links to the video), modes used (icons), estimated active time, sentences practised, latest accuracy (when there were dictation answers), and "Round 2 report" when the session belongs to a round. Listening-only sittings show the minutes listened.
-- **4b. Summary line.** The two stat tiles become one line under the heading: "11h 27m practised · 3 videos completed" (same numbers, from the Dashboard summary).
-- **4c. Mistakes show the wrong words.** Each mistake shows the sentence with missing words marked and wrong words struck through, from the existing `wordDiff` (`src/lib/utils/text.ts`), instead of the whole sentence repeated in red. Error type badge and date per phase 1. Filters keep their behaviour, styled like the app's inputs; on phones the date range is one row.
-- **4d. Full width.** History moves from `narrow` (896px) to `wide` like the other tabs. From `lg`: two columns, practice by day on the left, mistakes on the right (§11, Q1). Below `lg`: one column, practice first.
-- **What moves elsewhere:** the per-video cards and "Rounds and sessions". Videos live in My Learning (with Continue and Review report); every round of a video stays reachable from its report page (the round selector); videos no longer in the Library still appear here through their sessions. `HistoryVideoCard` and its tests are removed; the `/api/history/videos` routes stay for now (§9).
+*Rewritten 2026-12-03 (§11, T1 and T3–T4).* History did two jobs nothing else did: **the full list of your mistakes** (every video, filterable) and **each video's past rounds and sittings**. Its video list and its two totals repeat My Learning and the Dashboard. So History goes, and its two jobs move: the mistakes to a page of their own, opened from the Dashboard; each video's history to My Learning. Two commits.
 
-Check: every session in the sample appears once under the right local day (also around midnight and across a week); the report links open the right round; mistakes' marks match `wordDiff`; layout shift ≤ 0.02.
+### 4a. The Mistakes page, and History leaves the navigation (L, highest risk: navigation)
+
+- **New `/mistakes`** (`src/app/mistakes/page.tsx`), built from History's Mistakes section: `PageHeading` "Mistakes" with a line saying what it is; the filters (video, mistake type, from, to), styled like the app's inputs, the date range one row on phones; the list, two columns of mistake cards from `lg` (full width like the other pages, not History's 896px). Placeholders and fade per phase 2.
+- **Each mistake shows the wrong words**: the sentence with missing words marked and wrong words struck through, from the existing `wordDiff` (`src/lib/utils/text.ts`), instead of the whole sentence repeated in red. Mistake type badge and date per phase 1; the video's title links to the video.
+- **The list is one component** (`src/components/mistakes/MistakeList.tsx`), so 4b shows the same list for one video.
+- **Reached from the Dashboard only.** Needs attention's "Review N … mistakes" opens `/mistakes?errorType=…` (today `/history?errorType=…`), and its heading gets an "All mistakes" link. The page highlights the Dashboard tab (`TAB_ROUTES`), and has a "Dashboard" back link above its title.
+- **History leaves the header and the phone's bar.** Both become **Dashboard, My Learning, Vocabulary, Bookmarks, Leaderboard**; the phone bar loses its More menu (five tabs fit from 320px, as five do today).
+- **Old links keep working:** `/history` redirects to `/mistakes`, its query kept (`next.config.ts`, temporary 307, so it can change later). A report (`/results/…`) now highlights My Learning instead of History.
+- **Removed:** `src/app/history/page.tsx`, `HistoryVideoCard`'s card (its round and session pieces move to 4b), the History tab, the More menu. The `/api/history/*` routes stay: 4a uses the mistakes one, 4b the rounds and sessions ones (§9 for the rest).
+
+Check: the bar's five tabs fit at 320px with ≥ 40px targets; `/history` and `/history?errorType=missing_word` land on `/mistakes` with that filter; the Dashboard's links open the right type; the marks match `wordDiff` (missing, extra and wrong words, an empty answer); layout shift ≤ 0.02; no page links to `/history` any more.
+
+**Results (2026-12-03).** `/mistakes`: the way back to the Dashboard, the title, the filters (labelled; video and type side by side from 640px, the two dates always one row, everything one row from 1024px, the count and "Clear filters" at its end), and the mistakes in one column, two from 1024px. Each mistake: the video's title (a link to that sentence, `?segment=`), the date, the type and the sentence number; the sentence with what was missed in a `<mark>`; the answer with the words that weren't in the sentence in a `<del>` ("nothing" for an empty answer). `markMistake` (`src/lib/utils/text.ts`) maps `wordDiff`'s comparison back onto the words as written. `/history` and `/history?errorType=missing_word` answer 307 to `/mistakes` with the query; the Dashboard's "Review … mistakes" opens Mistakes with that type picked. Header: Dashboard, My Learning, Vocabulary, Bookmarks, Leaderboard; a report marks My Learning, Mistakes marks the Dashboard. Checked in the browser (51 checks): no content past the screen's edge at 320–1440px (on every page, also the earlier phases'); fields 40px; touch areas of the way back and the video links reach past their edges; layout shift while loading at most 0.006 (Mistakes) and still 0 (Dashboard); no text below 12px or 4.5:1. The Dashboard lays out exactly as before at 390, 1024 and 1440px. *Changed while building:*
+- **The phone bar says "League"**, not "Leaderboard": the five labels need 339px and a 320px phone has 312 (tighter letters only got to 323). With "League" they fit with a gap of at least 4px (tighter letters and no side padding below 360px); the header and the page still say Leaderboard.
+- **"All N mistakes" sits on Needs attention's "Mistakes by type" line**, not in its heading: the heading's action already holds "Review … mistakes", and two links there would wrap on a phone. The total is the patterns' sum.
+- **A card's title is cut inside its link** (`<span class="block truncate">`), and the grid's columns may be narrower than a card's longest line: at first a long title widened the phone's column past the screen (clipped, not scrolling, so the "no sideways scroll" check missed it; the check now looks at every element's right edge).
+- **Below 360px the date fields have 8px padding and 12px text**, so a whole date shows.
+- **`HistoryVideoCard` went in 4a**, with its page tests (`history-page`, `history-sessions`): only the History page used it. 4b brings back its sittings list (`SessionRow`, `SessionsSection`) from git history with new tests. `/api/history/videos` stays: the Mistakes page's video filter lists the most recently studied videos from it.
+
+Tests: `mistakes-page.test.tsx` (marking; the page; `?errorType=`; the redirect; nothing links to `/history`), and the header, phone bar, chrome, Dashboard, touch-target, loading and type tests updated.
+
+**Fix (2026-12-03): changing a filter warned "Cannot update a component (`Router`) while rendering a different component"** (reported on `/mistakes`, in development). `usePersistedViewState` (shared by Mistakes, My Learning and Bookmarks) called `router.replace` inside a `setState` updater; React may run an updater while rendering (twice in Strict Mode), so the router was updated during the page's render. Now `update` builds the next value from a ref (so two changes in one event both land), sets it, then writes sessionStorage and the URL itself, once per call. In a dev build, the same steps (type, video, date, Clear filters on Mistakes; three filters on My Learning; typing in Bookmarks' search) gave 3 of these errors with the old hook and 0 with the fix. Test: `usePersistedViewState.test.tsx` (two changes in one event in Strict Mode: the URL replaced once each, never while rendering).
+
+### 4b. Each video's history in My Learning (M)
+
+- **The report page becomes the video's history.** It already has the title and a picker for every round of the video. It gets, under the round's report: **"Mistakes in this video"** (the 4a list, filtered to the video, every round, with the type filter) and **"Study sessions in this round"** (History's sittings list, moved from `HistoryVideoCard` to `src/components/report/`).
+- **My Learning links to it from every video with a round**, in progress too (today only after a completed round), as "History" beside Continue. Listening-only videos have no round: their listening progress stays on the card.
+- **The report page gets phases 1–2's polish** (it's visited more now): `PageHeading`, `CardHeading` for its sections (today 12px uppercase), the palette, placeholders. It still counts as My Learning in the navigation (4a).
+- **Videos removed from My Learning:** their mistakes stay on the Mistakes page, and adding the video again brings back its card and history (as the remove dialog already says). There is no list of removed videos any more (History had one).
+
+Check: from every in-progress and completed card, "History" opens that video's report with all its rounds, its mistakes and the round's sittings; a listening-only card has no "History"; the report page passes phases 1–2's checks (text ≥ 12px, contrast, layout shift ≤ 0.02).
 
 ## 7. Phase 5: Vocabulary
 
@@ -108,7 +135,8 @@ Check: phone heights (Bookmarks ≤ 2,100px, Leaderboard unchanged ±50px); leag
 
 ## 9. Not in this plan
 
-- Removing the `/api/history/videos` routes and their queries once phase 4 has shipped (a separate cleanup; the report page's round list stays).
+- Removing the `/api/history/sessions` route (History's session-first list, unused after 4a) and its query: a separate cleanup. (`/api/history/videos` still feeds the Mistakes page's video filter.) Renaming the `/api/history/*` routes the Mistakes page and the report page still use.
+- A list of videos removed from My Learning (History had one; §6, 4b).
 - Dark mode (still its own plan).
 - Search or sorting on My Learning, new statistics, or any server change.
 
@@ -125,7 +153,9 @@ Rollback: revert that phase's commit. No phase needs a migration, an API change 
 
 | # | Question | Decision |
 |---|---|---|
-| T1 | History and My Learning both list videos | **My Learning owns videos; History = practice by day + mistakes** (2026-12-02) |
+| T1 | History and My Learning both list videos | **My Learning owns videos** (2026-12-02). *Then (2026-12-03):* **History goes**; its mistakes become a page linked from the Dashboard only, each video's history moves to My Learning |
 | T2 | My Learning on phones | **Compact rows** (2026-12-02) |
-| Q1 | History from `lg`: two columns (practice by day, mistakes) or one wide column? | **Two columns** (2026-12-02) |
+| Q1 | History from `lg`: two columns (practice by day, mistakes) or one wide column? | ~~Two columns~~ (2026-12-02); no longer applies (T1) |
 | Q2 | Vocabulary's four tiles: a filter with counts, or keep the tiles and only restyle them? | **Filter with counts** (2026-12-02) |
+| T3 | Where the mistakes live; the phone bar | **A page opened from the Dashboard only** (no tab); bar and header: Dashboard, My Learning, Vocabulary, Bookmarks, Leaderboard, no More menu (2026-12-03) |
+| T4 | My Learning keeps each video's reports and mistakes "like History" | Asked 2026-12-03. Proposed: **the report page becomes the video's history** (every round, the video's mistakes, the round's sittings), linked as "History" from every card with a round (§6, 4b) |

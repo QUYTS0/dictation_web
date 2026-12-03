@@ -36,9 +36,8 @@ beforeEach(() => {
 
 describe("the bottom tab bar", () => {
   const bar = (active: NavKey) => render(<MobileTabBar active={active} />);
-  const more = () => screen.getByRole("button", { name: /^More/ });
 
-  it("Dashboard, My Learning, Vocabulary, History and More, only below md; the current tab marked", () => {
+  it("Dashboard, My Learning, Vocabulary, Bookmarks and League (the Leaderboard; shorter, to fit 320px), only below md; the current tab marked (no More menu since History went)", () => {
     bar("vocabulary");
     const nav = screen.getByRole("navigation", { name: "Primary" });
     expect(nav).toHaveClass("fixed", "bottom-0", "md:hidden");
@@ -47,44 +46,16 @@ describe("the bottom tab bar", () => {
       ["Dashboard", "/dashboard"],
       ["My Learning", "/library"],
       ["Vocabulary", "/vocabulary"],
-      ["History", "/history"],
+      ["Bookmarks", "/bookmarks"],
+      ["League", "/leaderboard"],
     ]);
     expect(screen.getByRole("link", { name: "Vocabulary" })).toHaveAttribute("aria-current", "page");
-    expect(more()).toHaveAccessibleName("More");
-    expect(more()).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("button")).toBeNull();
   });
 
-  it("More opens Bookmarks and Leaderboard; Escape closes it and returns focus", () => {
-    bar("dashboard");
-    fireEvent.click(more());
-    expect(more()).toHaveAttribute("aria-expanded", "true");
-    const list = screen.getByRole("list", { name: "More pages" });
-    expect(more()).toHaveAttribute("aria-controls", list.id);
-    expect(within(list).getAllByRole("link").map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
-      ["Bookmarks", "/bookmarks"],
-      ["Leaderboard", "/leaderboard"],
-    ]);
-    fireEvent.keyDown(window, { key: "Escape" });
-    expect(screen.queryByRole("list", { name: "More pages" })).toBeNull();
-    expect(document.activeElement).toBe(more());
-  });
-
-  it("a tap elsewhere closes it; a page change closes it", () => {
-    const { rerender } = bar("dashboard");
-    fireEvent.click(more());
-    fireEvent.pointerDown(document.body);
-    expect(screen.queryByRole("list", { name: "More pages" })).toBeNull();
-    fireEvent.click(more());
-    rerender(<MobileTabBar active="bookmarks" />);
-    expect(screen.queryByRole("list", { name: "More pages" })).toBeNull();
-  });
-
-  it("on Bookmarks or Leaderboard, More is the current tab and says which page", () => {
+  it("one current tab at a time", () => {
     bar("leaderboard");
-    expect(more()).toHaveAccessibleName("More: Leaderboard");
-    fireEvent.click(more());
-    expect(screen.getByRole("link", { name: "Leaderboard" })).toHaveAttribute("aria-current", "page");
-    expect(screen.getAllByRole("link").filter((a) => a.getAttribute("aria-current"))).toHaveLength(1);
+    expect(screen.getAllByRole("link").filter((a) => a.getAttribute("aria-current")).map((a) => a.textContent)).toEqual(["League"]);
   });
 
   it("the header hides its tabs below md (the bar has them); the page and toasts end above the bar", () => {

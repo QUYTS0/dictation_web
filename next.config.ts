@@ -11,6 +11,12 @@ const nextConfig: NextConfig = {
   // measured against a real `next build`/deployment, not assumed from this
   // setting's presence alone.
   serverExternalPackages: ["wink-nlp", "wink-eng-lite-web-model", "subtlex-word-frequencies"],
+  // History was removed (.claude/tabs-polish-plan.md, 4a): its mistakes are
+  // the Mistakes page now. The query (e.g. `?errorType=`) is passed on.
+  // Temporary (307) so the old path can be reused later.
+  async redirects() {
+    return [{ source: "/history", destination: "/mistakes", permanent: false }];
+  },
 };
 
 export default nextConfig;

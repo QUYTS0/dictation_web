@@ -33,7 +33,7 @@ jest.mock("@/components/AppFooter", () => ({ __esModule: true, default: () => nu
 
 import LibraryPage from "@/app/library/page";
 import VocabularyPage from "@/app/vocabulary/page";
-import HistoryPage from "@/app/history/page";
+import MistakesPage from "@/app/mistakes/page";
 import BookmarksPage from "@/app/bookmarks/page";
 import LeaderboardPage from "@/app/leaderboard/page";
 import { useReveal } from "@/hooks/useReveal";
@@ -44,7 +44,7 @@ const code = (path: string) => readFileSync(join(root, path), "utf8").replace(/\
 const PAGES = [
   ["My Learning", LibraryPage, "Loading your videos", "app/library/page.tsx"],
   ["Vocabulary", VocabularyPage, "Loading vocabulary", "app/vocabulary/page.tsx"],
-  ["History", HistoryPage, "Loading your history", "app/history/page.tsx"],
+  ["Mistakes", MistakesPage, "Loading mistakes", "app/mistakes/page.tsx"],
   ["Bookmarks", BookmarksPage, "Loading bookmarks", "app/bookmarks/page.tsx"],
   ["Leaderboard", LeaderboardPage, "Loading the leaderboard", "app/leaderboard/page.tsx"],
 ] as const;

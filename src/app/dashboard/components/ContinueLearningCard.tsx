@@ -90,7 +90,7 @@ function Thumbnail({ videoId }: { videoId: string }) {
  * need another look (plan §4.5.9): the count from the round's progress,
  * their text from the round report when it agrees, and the one "Review
  * sentences" link on the Dashboard. The hero's Today list jumps here
- * (#continue-sentences). Library/History navigation lives on those pages.
+ * (#continue-sentences). Browsing videos and mistakes lives on My Learning and the Mistakes page.
  */
 export function ContinueLearningCard({ item, userId }: { item: LibraryItem; userId?: string }) {
   const toReview = sentencesToReview(item);

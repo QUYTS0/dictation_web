@@ -109,6 +109,55 @@ export function wordDiff(
   return diff;
 }
 
+// ---- A mistake, for display ----
+
+/** A word of a mistake as written, and whether it's where the answer went wrong. */
+export interface MarkedWord {
+  word: string;
+  marked: boolean;
+}
+
+/**
+ * A mistake for the learner to read (the Mistakes list): the sentence as
+ * written with the words they missed or got wrong marked, and their answer
+ * with the words that aren't in the sentence marked. The comparison is
+ * `wordDiff`'s, with case and punctuation ignored as when the answer was
+ * checked; the words shown are the original ones (a word that is only
+ * punctuation is shown, never marked).
+ */
+export function markMistake(expectedText: string, userText: string): { expected: MarkedWord[]; typed: MarkedWord[] } {
+  const words = (text: string) =>
+    normalizeWhitespace(text)
+      .split(" ")
+      .filter(Boolean)
+      .map((word) => ({ word, key: normalizeText(word, "relaxed") }));
+  const expected = words(expectedText);
+  const typed = words(userText);
+  const expectedKeyed = expected.filter((w) => w.key);
+  const typedKeyed = typed.filter((w) => w.key);
+  const diff = wordDiff(
+    expectedKeyed.map((w) => w.key),
+    typedKeyed.map((w) => w.key)
+  );
+  const marked = new Set<object>();
+  let e = 0;
+  let t = 0;
+  for (const token of diff) {
+    if (token.status === "correct") {
+      e++;
+      t++;
+    } else if (token.status === "missing") {
+      marked.add(expectedKeyed[e++]);
+    } else {
+      marked.add(typedKeyed[t++]);
+    }
+  }
+  return {
+    expected: expected.map((w) => ({ word: w.word, marked: marked.has(w) })),
+    typed: typed.map((w) => ({ word: w.word, marked: marked.has(w) })),
+  };
+}
+
 // ---- Error type classification ----
 
 /**

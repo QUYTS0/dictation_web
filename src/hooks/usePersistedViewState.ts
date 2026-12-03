@@ -66,6 +66,12 @@ export function usePersistedViewState<K extends string>(
     return { ...defaults, ...fromUrl };
   });
   const [hydrated, setHydrated] = useState(false);
+  // The latest value, for `update` to build on: it works out the next value
+  // itself instead of in a state updater, because an updater must be pure —
+  // React may run it while rendering (twice in Strict Mode), and a router
+  // call there updates the Router during another component's render.
+  const stateRef = useRef(state);
+  stateRef.current = state;
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -83,6 +89,7 @@ export function usePersistedViewState<K extends string>(
         if (raw) {
           const stored = JSON.parse(raw) as Partial<Record<K, string>>;
           const next = { ...defaultsRef.current, ...stored };
+          stateRef.current = next;
           setState(next);
           // Mirror the restored state into the URL too (matches what an
           // explicit `update()` call does), so a bare nav-tab return is
@@ -109,29 +116,30 @@ export function usePersistedViewState<K extends string>(
 
   const update = useCallback(
     (patch: Partial<Record<K, string>>) => {
-      setState((prev) => {
-        const next = { ...prev, ...patch };
-        if (typeof window !== "undefined" && userId) {
-          try {
-            window.sessionStorage.setItem(`${storageNamespace}:${userId}`, JSON.stringify(next));
-          } catch {
-            // ignore
-          }
+      // Built on the ref, which is ahead of `state` within one event, so two
+      // updates in a row both land; the store and URL are written here, once
+      // per call, never from inside React's render.
+      const next = { ...stateRef.current, ...patch };
+      stateRef.current = next;
+      setState(next);
+      if (typeof window === "undefined") return;
+      if (userId) {
+        try {
+          window.sessionStorage.setItem(`${storageNamespace}:${userId}`, JSON.stringify(next));
+        } catch {
+          // ignore
         }
-        if (typeof window !== "undefined") {
-          const params = new URLSearchParams(window.location.search);
-          for (const key of keys) {
-            const value = next[key];
-            if (!value || value === defaults[key]) params.delete(key);
-            else params.set(key, value);
-          }
-          const qs = params.toString();
-          router.replace(`${window.location.pathname}${qs ? `?${qs}` : ""}`, { scroll: false });
-        }
-        return next;
-      });
+      }
+      const params = new URLSearchParams(window.location.search);
+      for (const key of keysRef.current) {
+        const value = next[key];
+        if (!value || value === defaultsRef.current[key]) params.delete(key);
+        else params.set(key, value);
+      }
+      const qs = params.toString();
+      router.replace(`${window.location.pathname}${qs ? `?${qs}` : ""}`, { scroll: false });
     },
-    [router, userId, storageNamespace, defaults, keys]
+    [router, userId, storageNamespace]
   );
 
   return [state, update, hydrated];

@@ -66,7 +66,8 @@ function jumpToCard(id: string) {
  *                                  beside the achievements
  * Each task has ONE home: no card repeats another (the old Next up card did).
  * A learner with nothing yet sees only the first-run hero. Browsing saved
- * videos is My Learning (/library); past activity is History. Every metric
+ * videos is My Learning (/library), with each video's history (its report);
+ * every mistake is the Mistakes page, opened from Needs attention. Every metric
  * is its own canonical number (§6.8), never recomputed or blended here.
  */
 function DashboardContent() {
