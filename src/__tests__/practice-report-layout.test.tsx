@@ -1100,3 +1100,22 @@ describe("while the transcript loads (.claude/practice-page-polish-plan.md, 2aâ€
     expect(screen.queryByText(/Press the button below to start/)).not.toBeInTheDocument();
   });
 });
+
+describe("the hint (.claude/practice-page-polish-plan.md, 3c)", () => {
+  it("one tap on Hint shows the first letters; 'More help' goes on from there", async () => {
+    resume = roundSession("active", "round-1");
+    await renderPage();
+    fireEvent.click(await screen.findByRole("button", { name: "Resume at sentence 4" }));
+    // The bar has a phone and a desktop version (CSS shows one); both call the same toggle.
+    const [hint] = await screen.findAllByRole("button", { name: "Hint" });
+    fireEvent.click(hint);
+    expect(await screen.findByText("First letters")).toBeInTheDocument();
+    expect(screen.queryByText("Need a hint?")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "More help" }));
+    expect(await screen.findByText("Word count")).toBeInTheDocument();
+    // Closing and reopening keeps the level reached.
+    fireEvent.click(hint);
+    fireEvent.click(hint);
+    expect(await screen.findByText("Word count")).toBeInTheDocument();
+  });
+});

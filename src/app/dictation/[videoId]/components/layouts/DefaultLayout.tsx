@@ -1,8 +1,8 @@
 "use client";
 
 import { clsx } from "clsx";
-import type { ReactNode, RefObject } from "react";
-import { Check, Zap } from "lucide-react";
+import { useState, type ReactNode, type RefObject } from "react";
+import { Check, X, Zap } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import HintDisplay from "@/components/HintDisplay";
 import { Skeleton, SkeletonLine } from "@/components/Skeleton";
@@ -170,6 +170,8 @@ export function DefaultLayout({
   const showMask = practiceMode === "easy" && subtitleVisibility.original !== "hide" && !!currentSegment;
   const maskBlurred = subtitleVisibility.original === "blur";
   const showTranslation = !!translationText && subtitleVisibility.translation !== "hide";
+  // How many words are red in the input after a wrong answer (live, from SentenceWordInput).
+  const [wrongWordCount, setWrongWordCount] = useState(0);
   // Its line while the translation loads, so the sentence block doesn't grow when it arrives.
   const holdTranslation = !translationText && translationLoading && subtitleVisibility.translation !== "hide";
 
@@ -289,6 +291,7 @@ export function DefaultLayout({
                   initialInputState={initialInputState}
                   onRestoreConsumed={onRestoreConsumed}
                   onInputStateChange={onInputStateChange}
+                  onWrongWordCountChange={setWrongWordCount}
                   fontSizePx={isDictationMode ? englishFontPx : undefined}
                 />
 
@@ -345,6 +348,13 @@ export function DefaultLayout({
                 )}
               </AnimatePresence>
             </div>
+            {isDictationMode && (
+              <AnswerVerdict
+                status={isCheckingWorkspace ? "idle" : hasWrongSubmission ? "wrong" : workspaceStatus === "success" ? "correct" : "idle"}
+                wrongWordCount={wrongWordCount}
+                firstTry={isLastResultClean}
+              />
+            )}
           </div>
 
           {holdTranslation && <SkeletonLine dark height="h-6" width="w-1/2 max-w-sm" className="mx-auto mt-0 justify-center md:mt-1" />}
@@ -452,5 +462,37 @@ export function DefaultLayout({
         </>
       )}
     </div>
+  );
+}
+
+/**
+ * What the answer was and what to do next (.claude/practice-page-polish-plan.md,
+ * 3a), under the input. Its line is always there in Dictation (empty until
+ * an answer), so a verdict never moves the page. The count is the red words
+ * in the input, live: it goes down as they're fixed.
+ */
+export function AnswerVerdict({ status, wrongWordCount, firstTry }: { status: "idle" | "correct" | "wrong"; wrongWordCount: number; firstTry: boolean }) {
+  return (
+    <p data-testid="answer-verdict" role="status" aria-live="polite" className="mt-1.5 flex min-h-5 items-center justify-center gap-1.5 text-center text-xs sm:text-sm">
+      {status === "correct" ? (
+        <span className="flex items-center gap-1 font-semibold text-[var(--green)]">
+          <Check size={14} strokeWidth={3} aria-hidden="true" />
+          {firstTry ? "Correct on the first try" : "Correct"}
+        </span>
+      ) : status === "wrong" && wrongWordCount > 0 ? (
+        <>
+          <span className="flex items-center gap-1 font-semibold text-[var(--red)]">
+            <X size={14} strokeWidth={3} aria-hidden="true" />
+            {wrongWordCount} {wrongWordCount === 1 ? "word" : "words"} to fix
+          </span>
+          <span className="text-[var(--text-muted)]">
+            · <span className="sm:hidden">then press Enter</span>
+            <span className="hidden sm:inline">fix the red words and press Enter, or use a hint</span>
+          </span>
+        </>
+      ) : status === "wrong" ? (
+        <span className="text-[var(--text-muted)]">All fixed · press Enter to check</span>
+      ) : null}
+    </p>
   );
 }

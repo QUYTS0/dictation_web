@@ -1,6 +1,6 @@
 # Practice page polish plan: `/dictation/[videoId]` (Dictation, Watch & listen, Shadowing)
 
-Status: **approved 2026-12-04 (§11: D1–D4 as proposed); phases 1 and 2 built 2026-12-04 (results below each).** Brings the practice page up to the polish of the Dashboard and the tabs (`dashboard-polish-plan.md`, `tabs-polish-plan.md`) and keeps their rules: no text below 12px, no all-caps labels, text at least 4.5:1, placeholders with the real shape, touch areas of at least 40px, icons instead of emoji, monospace for numbers only. It keeps the page's **dark/amber player theme** (`player-theme.css`, from `dictation-player-redesign-plan.md`, phases 1–2) and its layout; Theater and Focus layouts (that plan's phase 3) stay out.
+Status: **approved 2026-12-04 (§11: D1–D4 as proposed); phases 1–3 built 2026-12-04 (results below each).** Brings the practice page up to the polish of the Dashboard and the tabs (`dashboard-polish-plan.md`, `tabs-polish-plan.md`) and keeps their rules: no text below 12px, no all-caps labels, text at least 4.5:1, placeholders with the real shape, touch areas of at least 40px, icons instead of emoji, monospace for numbers only. It keeps the page's **dark/amber player theme** (`player-theme.css`, from `dictation-player-redesign-plan.md`, phases 1–2) and its layout; Theater and Focus layouts (that plan's phase 3) stay out.
 
 `/listening/[videoId]` redirects to `/dictation/[videoId]?mode=listening`: one page, three modes, so this plan covers all three. Shadowing needs a microphone and wasn't driven in the browser; it gets the shared fixes (phase 1) and is checked by its tests.
 
@@ -91,9 +91,19 @@ Tests: `practice-report-layout.test.tsx` (Dictation: the card as its own placeho
 
 Check: right, wrong, empty and retried answers each show the right verdict and next step; hint levels 1–4 reach the server as before; screen readers hear the verdict; tests for each.
 
+**Results (2026-12-04).** Checked in the browser at 320, 390, 768, 1024 and 1440px (a wrong answer, the hint, a reset and a right answer, then two more right in a row):
+- **The verdict** sits under the input in a line of its own that is always there in Dictation (empty before an answer), so it never moves the control bar or the panel. A wrong answer: "✕ 2 words to fix · fix the red words and press Enter, or use a hint" ("· then press Enter" on a phone, where the longer one wrapped). The count is the words the input shows in red, from the same test, so it goes down as they're fixed; at 0, "All fixed · press Enter to check". A right answer: "✓ Correct", or "Correct on the first try", for the moment before the next sentence. Read out to screen readers (`aria-live`). The line costs Dictation 20px between the input and the translation.
+- **The last sentence's cards** start with "Sentence 6 · Right on the first try" or "Sentence 6 · 2 words wrong at first, then corrected". The second card is "Your first answer" when it was wrong (it always showed the first answer, labelled "Your answer" even when the sentence ended right). The marks were already there.
+- **One tap on Hint** shows the first letters; "More help" goes on from there; closing and reopening keeps the level reached. The level reaches the server with the answer as before.
+- **The streak** shows from 2 right in a row: the count, with "in a row" beside it on a wide screen, and "3 correct answers in a row" for screen readers and as a tooltip. On a phone its place is kept while hidden, so the bar's buttons don't move. *Found while checking:* its numbers were white on orange at 2.8 and 3.6:1 (they never showed before, since 0 was grey); the two orange levels now have dark numbers (6.6 and 5.2:1), and the top level's colour cycle uses a darker orange and amber (5.2 and 5.0:1 under white).
+- *Found, not fixed (outside this phase):* the input box is 79px tall with its placeholder and 74px with an answer's words at 768px and up, so the panel below moves 5px at 768px on the first answer (from 1024px only the space under the input changes). At 320px the streak sits in the part of the control bar that's past the screen's edge (4a′).
+
+Tests: `answer-feedback.test.tsx` (the red-word count after a wrong answer, all fixed, and before an answer; every verdict; the cards' heading and label; the streak at 0, 1 and 3), `practice-report-layout.test.tsx` (one tap on Hint on the page: first letters, More help, reopening keeps the level).
+
 ## 6. Phase 4: header and controls on phones
 
-- **4a′. The control bar fits from 320px** (it's 358px wide; "More" is cut off below that).
+- **4a′. The control bar fits from 320px** (it's 358px wide; "More" and, from phase 3, the streak are cut off below that).
+- **4a″. The input box keeps one height** with or without an answer (79 vs 74px at 768px and up; the panel moves 5px at 768px).
 - **4a. Touch areas ≥ 40px** for the back arrow, round menu, Settings and split view (the `tap` class, which the player doesn't use yet), and the bar's buttons stay ≥ 40px.
 - **4b. In reach on a phone:** the More sheet gets **Bookmark this sentence** and **Practice mode** (Watch & listen / Shadowing / Dictation), at the top, above Reset.
 - **4c. The round menu shows its number** on a phone ("Round 2").

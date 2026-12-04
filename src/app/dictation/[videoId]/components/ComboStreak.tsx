@@ -6,11 +6,16 @@ import { motion } from "motion/react";
 
 interface ComboStreakProps {
   combo: number;
+  /** Keep its place while it's hidden (a row whose other buttons mustn't move); otherwise it's gone. */
+  reserveSpace?: boolean;
+  /** "in a row" beside the tile (where there's room). */
+  showLabel?: boolean;
 }
 
 type Level = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 type ActiveLevel = 2 | 3 | 4 | 5 | 6;
-type LevelColor = { bg: string; border: string; numberSize: string };
+/** `ink`: the number's colour, at least 4.5:1 on `bg` (white on the two oranges was 2.8 and 3.6:1). */
+type LevelColor = { bg: string; border: string; numberSize: string; ink: string };
 
 /** Combo maps to a level: 0 (idle), 1 (warming up, no loop yet), 2–6 active, 6+ capped. */
 function getLevel(combo: number): Level {
@@ -21,15 +26,16 @@ function getLevel(combo: number): Level {
 }
 
 const LEVEL_COLOR: Record<ActiveLevel, LevelColor> = {
-  2: { bg: "#f97316", border: "#fdba74", numberSize: "text-base" },
-  3: { bg: "#ea580c", border: "#fb923c", numberSize: "text-base" },
-  4: { bg: "#dc2626", border: "#f87171", numberSize: "text-lg" },
-  5: { bg: "#e11d48", border: "#fb7185", numberSize: "text-lg" },
-  6: { bg: "#c026d3", border: "#f0abfc", numberSize: "text-xl" },
+  2: { bg: "#f97316", border: "#fdba74", numberSize: "text-base", ink: "text-[#1a1206]" },
+  3: { bg: "#ea580c", border: "#fb923c", numberSize: "text-base", ink: "text-[#1a1206]" },
+  4: { bg: "#dc2626", border: "#f87171", numberSize: "text-lg", ink: "text-white" },
+  5: { bg: "#e11d48", border: "#fb7185", numberSize: "text-lg", ink: "text-white" },
+  6: { bg: "#c026d3", border: "#f0abfc", numberSize: "text-xl", ink: "text-white" },
 };
 
 /** Level 6's box color cycles through this palette instead of sitting on one flat color. */
-const INFERNO_PALETTE = ["#c026d3", "#dc2626", "#f97316", "#f59e0b", "#c026d3"];
+// Each at least 4.5:1 under the white number (the orange and amber it had were 2.8 and 2.2:1).
+const INFERNO_PALETTE = ["#c026d3", "#dc2626", "#c2410c", "#b45309", "#c026d3"];
 
 /**
  * Named designs, decoupled from level number, so re-ordering which design
@@ -302,7 +308,7 @@ const IDLE_TILE = { initial: false as const, animate: { scale: 1 }, transition: 
  * escalating further, and its box color cycles through the same palette as
  * the halo around it instead of sitting on one flat color.
  */
-export function ComboStreak({ combo }: ComboStreakProps) {
+export function ComboStreak({ combo, reserveSpace = false, showLabel = false }: ComboStreakProps) {
   const level = getLevel(combo);
   const isActive = level >= 2;
   const color = isActive ? LEVEL_COLOR[level as ActiveLevel] : null;
@@ -310,8 +316,19 @@ export function ComboStreak({ combo }: ComboStreakProps) {
   const Effect = design ? DESIGN_EFFECT[design] : null;
   const tile = design ? tileMotionProps(design) : level === 1 ? LEVEL_1_TILE : IDLE_TILE;
 
+  // A bare "0" or "1" read as a broken counter (.claude/practice-page-polish-plan.md, 3d):
+  // it shows from two correct answers in a row.
+  const visible = combo >= 2;
+  if (!visible && !reserveSpace) return null;
+
   return (
-    <div className="relative flex items-center justify-center group shrink-0">
+    <div
+      className={clsx("relative flex items-center justify-center gap-2 group shrink-0", !visible && "invisible")}
+      aria-hidden={!visible || undefined}
+      role={visible ? "img" : undefined}
+      aria-label={visible ? `${combo} correct answers in a row` : undefined}
+      title={visible ? `${combo} correct answers in a row` : undefined}
+    >
       <div className="relative h-10 w-10 sm:h-12 sm:w-12">
         {Effect && color && <Effect key={`fx-${combo}`} color={color} />}
 
@@ -337,7 +354,7 @@ export function ComboStreak({ combo }: ComboStreakProps) {
             className={clsx(
               "font-black tabular-nums leading-none",
               color ? color.numberSize : "text-sm",
-              color ? "text-white" : level === 1 ? "text-[var(--accent)]" : "text-[var(--text-faint)]"
+              color ? color.ink : level === 1 ? "text-[var(--accent)]" : "text-[var(--text-faint)]"
             )}
           >
             {combo}
@@ -346,9 +363,7 @@ export function ComboStreak({ combo }: ComboStreakProps) {
 
         {design === "infernoHalo" && <InfernoPulseGlints key={`glints-${combo}`} />}
       </div>
-      <span className="pointer-events-none absolute top-full mt-1 hidden whitespace-nowrap text-xs font-semibold text-[var(--text-faint)] sm:group-hover:block">
-        Streak
-      </span>
+      {showLabel && <span className="whitespace-nowrap text-xs font-semibold text-[var(--text-muted)]">in a row</span>}
     </div>
   );
 }

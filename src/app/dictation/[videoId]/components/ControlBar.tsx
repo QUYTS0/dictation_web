@@ -375,7 +375,7 @@ export function ControlBar({
         </div>
         {isDictationMode && (
           <div className="shrink-0">
-            <ComboStreak combo={combo} />
+            <ComboStreak combo={combo} reserveSpace />
           </div>
         )}
         <ControlButton
@@ -443,7 +443,7 @@ export function ControlBar({
         </div>
 
         <div className="flex min-w-0 items-center gap-1 sm:gap-2 justify-self-end">
-          {isDictationMode && <ComboStreak combo={combo} />}
+          {isDictationMode && <ComboStreak combo={combo} showLabel />}
           <div className="relative">
             <ControlButton
               icon={<Eye size={18} />}

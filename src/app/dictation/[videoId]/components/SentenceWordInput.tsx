@@ -115,6 +115,7 @@ export function SentenceWordInput({
   initialInputState,
   onRestoreConsumed,
   onInputStateChange,
+  onWrongWordCountChange,
   fontSizePx,
 }: {
   targetText: string;
@@ -132,6 +133,8 @@ export function SentenceWordInput({
   onRestoreConsumed?: () => void;
   /** Mirrors the live word/caret position up so it can be included in the session snapshot. */
   onInputStateChange?: (state: PersistedInputState) => void;
+  /** After a wrong answer: how many words are red right now (it goes down as they're fixed); 0 otherwise. */
+  onWrongWordCountChange?: (count: number) => void;
   /** Overrides the default text-xl size — set by the mobile transcript stage's
    *  auto-fit hook when a long sentence needs a smaller size to fit without
    *  resizing the stage itself. Omitted (desktop) keeps the default size. */
@@ -170,6 +173,15 @@ export function SentenceWordInput({
     onValueChange(buildFullValue(words, typedByWord));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [words, typedByWord]);
+
+  // The same test as the red colouring below, so the verdict counts exactly the red words.
+  const wrongWordCount = hasWrongSubmission
+    ? words.reduce((n, word, i) => (isWordTypable(word) && !isWordAnsweredCorrectly(word, typedByWord[i] ?? "") ? n + 1 : n), 0)
+    : 0;
+  useEffect(() => {
+    onWrongWordCountChange?.(wrongWordCount);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wrongWordCount]);
 
   useEffect(() => {
     onInputStateChange?.({ typedByWord, activeWordIndex, caretPos });

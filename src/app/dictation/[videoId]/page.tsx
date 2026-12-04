@@ -1615,7 +1615,12 @@ export default function DictationPage({ params }: PageProps) {
             checkAnswerError={checkAnswerError}
             checkResult={checkResult}
             showHintPanel={showHintPanel}
-            onToggleHintPanel={() => setShowHintPanel((prev) => !prev)}
+            onToggleHintPanel={() => {
+              // One tap shows the first letters (D2); the card then offers "More help".
+              // The level reaches the server with the answer, exactly as when it was chosen in the card.
+              if (!showHintPanel && hintLevel === 0) setHintLevel(1);
+              setShowHintPanel((prev) => !prev);
+            }}
             hintLevel={hintLevel}
             onHintLevelChange={(l) => setHintLevel(l)}
             shouldShowPreviousReview={shouldShowPreviousReview}
