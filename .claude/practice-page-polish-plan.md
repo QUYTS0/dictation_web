@@ -1,0 +1,128 @@
+# Practice page polish plan: `/dictation/[videoId]` (Dictation, Watch & listen, Shadowing)
+
+Status: **audit and plan, 2026-12-04; not approved yet (§10).** Brings the practice page up to the polish of the Dashboard and the tabs (`dashboard-polish-plan.md`, `tabs-polish-plan.md`) and keeps their rules: no text below 12px, no all-caps labels, text at least 4.5:1, placeholders with the real shape, touch areas of at least 40px, icons instead of emoji, monospace for numbers only. It keeps the page's **dark/amber player theme** (`player-theme.css`, from `dictation-player-redesign-plan.md`, phases 1–2) and its layout; Theater and Focus layouts (that plan's phase 3) stay out.
+
+`/listening/[videoId]` redirects to `/dictation/[videoId]?mode=listening`: one page, three modes, so this plan covers all three. Shadowing needs a microphone and wasn't driven in the browser; it gets the shared fixes (phase 1) and is checked by its tests.
+
+## 1. Baseline (measured on `HEAD` = phase 6 of the tabs plan)
+
+Headless Edge, production build, sample data: a video of 30 sentences, an active round at sentence 6 (5 practised), 5 saved words, 2 bookmarks, a translation; a stand-in YouTube player (a grey box whose clock runs). States walked: ready to start, practising, a wrong answer, a correct answer, the hint, each panel tab, Settings, the phone's More sheet, loading with the tabs' simulated delays.
+
+| Measure | 390px | 1440px | Target |
+|---|---|---|---|
+| Text pieces below 12px (practising) | 66 | 65 | 0 |
+| … with Settings open | +40 | +39 | 0 |
+| Text below 4.5:1 (practising) | 50 | 50 | 0 |
+| … with Settings open | +12 | +12 | 0 |
+| All-caps labels | 61 (+10 in Settings) | 61 (+10) | 0 |
+| Touch areas below 40px (phone) | 4 in the header; up to 17 in the panel and Settings | — | 0 |
+| Layout shift while loading | **0.040** | 0.001 | ≤ 0.02 (tabs: ≤ 0.006) |
+| Emoji as icons | ⏳ (loading), 💡 (hint), 📝 (bookmark note), 📄 (load a file) | same | none |
+
+Where the numbers come from:
+- **The script list** (right panel): every sentence's "0:21 · SENTENCE #6" is 9px, all-caps and 3.45:1 (×30). It's most of the counts above.
+- **One colour:** `--text-faint` (#6b6b76) is 3.45:1 on `--surface` and 3.18:1 on `--surface-2`, and it's used for text 126 times (19 more in `src/components`). #8a8a96 would be 5.3 / 4.9:1.
+- **Small text elsewhere:** the status line ("6/30" 11px), the panel tabs' counts (10px), the speed "1×" (11px), "Tap to reveal" (11px), the answer cards' "Correct sentence" / "Your answer" (11px; "Your answer" 3.18:1), the streak counter "0" (3.18:1), Settings' descriptions (11–11.5px) and shortcut keys (10px).
+- **All caps:** the script labels, Settings' section labels (VIDEO SIZE, PRACTICE MODE, SCRIPT, PRACTICE INPUT MODE, KEYBOARD SHORTCUTS), "WORD" on every saved word, "SAVED SENTENCES" / "BOOKMARKS", "ORIGINAL" / "TRANSLATION" (subtitle visibility).
+- **Phone touch areas:** back arrow 24×24, round menu 73×32, Settings 32×32, split view 32×32; in the panel, the word filters (26px tall), a bookmark's "Sentence 4" link (16px), Edit (20px) and remove (20×20); in Settings, every segment and button (28–34px tall).
+
+What else the walk-through found:
+1. **Loading looks broken for a moment.** Until the data arrives the title reads "Video vid0" and the practice area shows a **light grey** "⏳ Loading transcript…" card on the dark page, its second line nearly invisible (`StatusCard`, shared with light pages, so left light in the redesign). On a phone the video block then shrinks 86px (364 → 278px), the 0.040 shift.
+2. **After an answer, there is no verdict.** A wrong answer turns the wrong words red in the input (good), but nothing says what to do next. After the next sentence starts, the last answer shows as two equal cards, "Correct sentence" and "Your answer", whether it was right or wrong: the learner compares them by eye.
+3. **The hint takes two taps.** The Hint button opens a card saying "💡 Need a hint?" with a "Show hint" button; only that shows the first level (first letters). The button already said "hint".
+4. **"0" in the control bar** is the run of correct answers (`ComboStreak`), with no label; at 0 it looks like a broken counter.
+5. **The phone can't bookmark the sentence or switch modes from the practice view.** Bookmark, download, keyboard shortcuts and fullscreen are `md:` only (hidden below 768px), and the More sheet has only the status, Reset and subtitle visibility. Switching between Watch & listen, Shadowing and Dictation is at the bottom of Settings ("Practice input mode"), below the script-regeneration buttons.
+6. **The round menu says "Round"** on a phone, without its number.
+7. **The panel's tabs are icons only** (a page, a "T", three lines) with counts; their names exist only for screen readers (Script, Vocabulary, Sentences).
+8. **Settings mixes everything in one list:** Audio Mode and Zen Mode look like buttons with a sparkle, not switches (their state isn't shown); Video size; Auto-advance; Easy/Hard; three amber "Regenerate …" buttons (they cost AI calls and replace data, but look like the main actions; two of them ask with the browser's plain `confirm()`); load a file; versions; then the mode switch, in a card inside the scrolling drawer; then the shortcuts. On a phone it opens as a sheet over the whole page.
+9. **The Sentences tab has two lists that sound alike:** "Saved sentences" (sentences saved to Vocabulary) and "Bookmarks", both 11px all-caps headings; the bookmark note still has the 📝 emoji the Bookmarks page dropped (tabs plan, 6a).
+10. **Saved words** carry a "WORD" badge each, even when the list is filtered to Words; the translation is amber like the accent.
+11. Good, and kept: the page never scrolls sideways (320–1440px); nothing is cut off; from 768px it fits the screen (only the panel scrolls); every button has a name and a tooltip with its shortcut; no page errors in any state.
+
+## 2. Order
+
+Each phase is one commit and can ship alone.
+
+| Phase | What | Size | Risk |
+|---|---|---|---|
+| **1. Readable everywhere** | one colour, text sizes, sentence case, icons for emoji | M (wide, mechanical) | Low |
+| **2. Loading** | a dark placeholder with the page's shape, no light card, no shrink | S | Low |
+| **3. Answer feedback** | a verdict after each answer, one-tap hint, the streak counter | M | **Medium** (the practice loop) |
+| **4. Header and controls on phones** | touch areas, bookmark and mode in reach, round number, labelled panel tabs | M | Medium |
+| **5. Settings** | grouped, switches that show their state, regeneration out of the way | M | Low |
+| **6. Side panel** | script list labels, Words and Sentences tabs | S | Low |
+
+## 3. Phase 1: readable everywhere
+
+- **1a. `--text-faint` → #8a8a96** (`player-theme.css`): ≥ 4.9:1 on every player surface. One change fixes most of the 50 contrast failures. Where faint text is decoration (the "·" separators), it stays decoration.
+- **1b. Nothing below 12px.** Script labels 9px → 12px; status line, speed, "Tap to reveal", the answer cards' labels, tab counts → 12px; Settings' descriptions → 12px; shortcut keys → 12px.
+- **1c. Sentence case.** "SENTENCE #6" → "Sentence 6"; Settings' and the panel's section labels; "ORIGINAL" / "TRANSLATION".
+- **1d. Icons, not emoji:** ⏳ → a spinner, 💡 → `Lightbulb`, 📝 → `StickyNote` (as on the Bookmarks page), 📄 → `FileUp`.
+- **1e. Monospace for numbers only.** The hint's text keeps its monospace (letter shapes line up), and the keys in the shortcut list stay `<kbd>` in monospace (they're keys, not words); words in monospace elsewhere → sans.
+
+Check: text below 12px = 0, below 4.5:1 = 0, all-caps = 0 in every state walked (§1), both widths; the page lays out as before apart from the larger labels (measure the script list's row height before and after).
+
+## 4. Phase 2: loading
+
+- **2a. A dark placeholder with the page's shape** for the transcript wait: the input area and the control bar as `Skeleton` shapes in the player's colours, replacing the light `StatusCard` here (a `tone="dark"` variant or a player-only placeholder; the light card stays for the other pages that use it). "Processing" and "failed" keep their messages, on a dark card.
+- **2b. The title** holds a line placeholder instead of "Video vid0" until the title arrives.
+- **2c. No shrink on phones:** the video block has its final height from the first frame (the 86px change).
+
+Check: layout shift while loading ≤ 0.006 at 320, 390, 768, 1024 and 1440px; no light card in any frame; "processing" and "failed" still say what's happening.
+
+## 5. Phase 3: answer feedback (the practice loop)
+
+- **3a. A verdict line under the input after Enter:** "Correct" (green, with a check) or "2 words to fix" (red), with the next step ("Press Enter for the next sentence" / "Fix the red words and press Enter, or use a hint"). It's read out to screen readers (`aria-live`). The red words in the input stay.
+- **3b. The last sentence's cards** say whether it was right: "Sentence 6 · correct" / "Sentence 6 · 2 words wrong" in its heading, with the wrong words marked in "Your answer" (the Mistakes page's `markMistake`). Labels 12px (phase 1).
+- **3c. One tap for a hint:** the Hint button shows the first level (first letters) at once; the card then offers "More help" as today. Hints stay recorded exactly as now (`hintLevelUsed`).
+- **3d. The streak counter** shows only from 2 correct in a row, with a label ("3 in a row"), instead of a bare "0".
+
+Check: right, wrong, empty and retried answers each show the right verdict and next step; hint levels 1–4 reach the server as before; screen readers hear the verdict; tests for each.
+
+## 6. Phase 4: header and controls on phones
+
+- **4a. Touch areas ≥ 40px** for the back arrow, round menu, Settings and split view (the `tap` class, which the player doesn't use yet), and the bar's buttons stay ≥ 40px.
+- **4b. In reach on a phone:** the More sheet gets **Bookmark this sentence** and **Practice mode** (Watch & listen / Shadowing / Dictation), at the top, above Reset.
+- **4c. The round menu shows its number** on a phone ("Round 2").
+- **4d. The panel's tabs get their names:** "Script", "Words 5", "Sentences 2" (icon and word from `sm`; on a phone, if three don't fit at 320px, the word under the icon, as the phone tab bar does). See D4.
+- **4e. The back arrow** goes back to where you came from (My Learning or the Dashboard), not always the Dashboard (D3).
+
+Check: every control in the header, the bar and the More sheet ≥ 40px at 320–768px; bookmark and mode switch work from the More sheet; nothing cut off at 320px.
+
+## 7. Phase 5: Settings
+
+- **Grouped:** **Practice** (mode: Watch & listen / Shadowing / Dictation, at the top; Easy / Hard; Auto-advance), **Display** (Audio mode and Zen mode as switches showing On/Off; video size), **Script** (load a file, versions, then the three Regenerate actions as quiet secondary buttons; "Regenerate script" and "Load a file", which replace the script and the session's progress, ask in the app's `ConfirmDialog` instead of the browser's plain `window.confirm()` they use today), **Keyboard shortcuts** (desktop only, closed until opened).
+- Segments and switches 40px tall on touch screens; section labels per phase 1; the mode cards no longer a card inside the drawer.
+
+Check: every setting does what it did (tests per control); Settings fits a 390×844 phone without the mode switch being below the fold.
+
+## 8. Phase 6: side panel
+
+- **Script:** "0:21 · Sentence 6" at 12px, readable colour (phases 1a–c); the current sentence's highlight unchanged.
+- **Words:** the filter chips get touch areas; the "Word" badge only on phrases ("Phrase"), since most entries are words; the translation in `--text` muted, not the accent.
+- **Sentences:** "Saved to Vocabulary" and "Bookmarks" as the two headings (sentence case); a bookmark row like the Bookmarks page's card (note icon, "Jump to this spot", touch areas for Edit and Remove).
+
+Check: the three tabs at 390 and 1440px: text, contrast, touch areas; jumping to a bookmark still seeks the video.
+
+## 9. Not in this plan
+
+- The redesign's phase 3 (Theater and Focus layouts, a mode switcher popup).
+- Splitting `page.tsx` (2,387 lines): a refactor of its own, with its own risk.
+- A light theme for the player, or the app's dark mode.
+- Shadowing's scoring views (only phase 1's text rules reach them), the report dialogs (`PracticeReportView`, already polished as part of the report page in tabs-plan 4b), the New round dialog.
+
+## 10. Every phase
+
+1. `npm run lint`, `npm run build`, `npm test`.
+2. Browser (the stand-in player and sample data from this audit): 320, 390, 768, 1024, 1440px; each state in §1; reduced motion; keyboard shortcuts still work; touch areas ≥ 40px.
+3. Before/after numbers for the rows of §1 the phase touches.
+4. Docs in the same commit: `dictation-player-redesign-plan.md` (what changed in its theme), the design guide where a rule is new, and this file's status.
+
+## 11. Decisions
+
+| # | Question | Proposed |
+|---|---|---|
+| D1 | Keep the dark/amber player theme, or move the page to the app's light theme? | **Keep dark** (approved in the redesign; video pages read better dark). This plan fixes it from within |
+| D2 | Hint: one tap shows the first letters (3c), or keep "Need a hint? → Show hint"? | **One tap** |
+| D3 | Back arrow: back to where you came from, or always the Dashboard? | **Where you came from** (My Learning when you started there), the Dashboard when opened directly |
+| D4 | Panel tabs: names with the icons, or icons only as now? | **Names** ("Script", "Words 5", "Sentences 2") |
