@@ -156,7 +156,7 @@ export function LeagueCard({ userId, board, fill = false }: { userId: string; bo
               )
             ) : allTime.data ? (
               <>
-                <LeagueAllTimeRows rows={allTime.data.rows.slice(0, allTimeTop)} you={allTime.data.you} />
+                <LeagueAllTimeRows rows={allTime.data.rows.slice(0, allTimeTop)} you={allTime.data.you} youName={allTime.data.displayName} />
                 <p className="mt-2 text-xs text-muted">Updated hourly.</p>
               </>
             ) : allTime.isError ? (

@@ -5,6 +5,7 @@ import clsx from "clsx";
 import { Flame, Heart } from "lucide-react";
 import { useToast } from "@/components/ToastProvider";
 import { BUMP, EASE_OUT, playOnce } from "@/lib/motion";
+import { initialsOf } from "@/lib/leagues/tiers";
 import { useGiveKudosMutation } from "@/lib/queries/leaderboard";
 import { formatXp } from "@/lib/xp/levels";
 import type { LeagueAllTimeRow, LeagueWeekRow } from "@/lib/types/leaderboard";
@@ -152,8 +153,20 @@ export function LeagueWeekRows({ rows, userId, showZones = false }: { rows: Leag
   );
 }
 
-/** The all-time top rows given (+ the caller when outside them). */
-export function LeagueAllTimeRows({ rows, you }: { rows: LeagueAllTimeRow[]; you: { rank: number; totalXp: number } | null }) {
+/**
+ * The all-time top rows given (+ the caller when outside them, drawn like
+ * their own row in the list: initials, how they appear, "(you)").
+ */
+export function LeagueAllTimeRows({
+  rows,
+  you,
+  youName,
+}: {
+  rows: LeagueAllTimeRow[];
+  you: { rank: number; totalXp: number } | null;
+  /** How the caller appears (the board's `displayName`). */
+  youName?: string;
+}) {
   const youListed = rows.some((r) => r.isYou);
   return (
     <ol aria-label="All-time ranking" className="@container space-y-1">
@@ -171,7 +184,17 @@ export function LeagueAllTimeRows({ rows, you }: { rows: LeagueAllTimeRow[]; you
       {you && !youListed && (
         <li data-testid="alltime-you" data-you="true" className={clsx(ROW, "border-primary-500/40 bg-primary-50")}>
           <Rank rank={you.rank} />
-          <span className="min-w-0 flex-1 text-sm font-semibold text-ink">You</span>
+          {youName ? (
+            <>
+              <Avatar initials={initialsOf(youName)} name={youName} isYou />
+              <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">
+                {youName}
+                <span className="ml-1 text-xs font-medium text-primary-600">(you)</span>
+              </span>
+            </>
+          ) : (
+            <span className="min-w-0 flex-1 text-sm font-semibold text-ink">You</span>
+          )}
           <Xp value={you.totalXp} />
         </li>
       )}

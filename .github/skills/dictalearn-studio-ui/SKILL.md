@@ -38,6 +38,7 @@ reference implementation: copy from them.
 | `success-ink` / `reward-ink` / `danger-ink` | #18766A / #9A5A00 / #B3424A | **Text** in those hues on light surfaces: `success`, `reward` and `danger` themselves are 2.75, 1.92 and 3.29:1 on white. Each is at least 4.7:1 on white, `surface` and its own badge tint. Error text is `text-danger-ink` |
 | `listen` | #07699F | Listening, as text, icon and badge (`bg-listen/10 text-listen`) |
 | `bronze` / `silver` / `gold` / `diamond` | #D49A6A / #C3CAD6 / #F2C14E / #8FD3F0 | Medal fills only (achievement tiers, the league's top three); `text-hero` on them |
+| `platinum` / `master` | #9FDCCB / #C9ADF5 | The two leagues without a medal; with the four above, each league's disc (`tier-disc`) |
 | `primary-50…900` | #EEF0FF … #5B5CE2 (600) … #2C2E78 | Brand indigo; `primary-600` is the default action color |
 
 Rules: use the token classes (`text-ink`, `border-line`, `bg-surface` …). Don't use raw hex,
@@ -142,6 +143,7 @@ import { HERO_SURFACE_STYLE } from "@/app/dashboard/components/heroSurface";
 | Ranked row | `flex items-center gap-2.5 rounded-xl border border-l-4 px-2.5 py-2` on **every** row (left edge transparent unless it marks a zone), so ranks line up; the viewer's row `border-primary-500/40 bg-primary-50`; ranks 1–3 as gold/silver/bronze discs; others' initials tinted from the name (`LeagueRows.tsx`) |
 | Ring | A 0–100 value beside its number (`MetricRing` in `LearningPerformance.tsx`): SVG with `pathLength="100"`, `animate-gauge-fill`, `aria-hidden`. **No ring when there is no value** (an empty ring reads as 0) |
 | Medal | `AchievementMedal`: tier-colored disc with the track icon; locked = dashed outline with a lock |
+| League disc | `tier-disc size-4 rounded-full [--tier:var(--color-gold)]`: the league's fill inside a rim of the same colour darkened (`globals.css`), at least 3:1 on white and primary-50 where the fill alone is not; decorative, the league's name beside it (the Leaderboard's Leagues list) |
 | Small chart | Values written on it (minutes above bars, weekday below), one `role="img"` with the full data as its name. No hover tooltips: they don't work on touch |
 | Mistake | `MistakeCard` (`src/components/mistakes/MistakeList.tsx`): the sentence as written with what was missed in a `<mark>` (`bg-success/10 text-success-ink`), then "You typed:" with the words that weren't in the sentence in a `<del>` (`text-danger-ink`); words from `markMistake` |
 | Video row (phone) | Below `sm` a list of videos is rows, not cards (`LibraryCard`): a 112px thumbnail (`mqdefault.jpg`; `hqdefault.jpg` from `sm` via `<picture>`) beside a two-line 14px title and its badges, everything else full width under both; destructive actions last in the action row, `ml-auto` |

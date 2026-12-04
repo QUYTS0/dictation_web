@@ -4,7 +4,7 @@ import { Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { clsx } from "clsx";
-import { Search, Trash2 } from "lucide-react";
+import { Play, Plus, Search, StickyNote, Trash2 } from "lucide-react";
 import { PageTransition } from "@/components/PageTransition";
 import AppFooter from "@/components/AppFooter";
 import { PageHeading } from "@/components/PageHeading";
@@ -22,8 +22,11 @@ import {
 } from "@/lib/queries/bookmarks";
 
 const SUB = "Jump back to sentences you've marked across every video.";
-const GRID = "grid gap-6 pb-12 grid-cols-[repeat(auto-fill,minmax(300px,1fr))]";
-const CARD = "flex h-full w-full max-w-[400px] flex-col rounded-2xl border border-line bg-white p-6 shadow-xs";
+/** 16px between cards and 20px inside them on a phone (24px from sm): the page stays under 2,100px (.claude/tabs-polish-plan.md, 6a). */
+const GRID = "grid gap-4 pb-12 grid-cols-[repeat(auto-fill,minmax(300px,1fr))] sm:gap-6";
+const CARD = "flex h-full w-full max-w-[400px] flex-col rounded-2xl border border-line bg-white p-5 shadow-xs sm:p-6";
+/** "Jump to this spot": the design guide's secondary button, with an icon (.claude/tabs-polish-plan.md, 6a). */
+const JUMP = "tap inline-flex items-center gap-1.5 rounded-lg border border-line bg-primary-50 px-3 py-1.5 text-xs font-semibold text-primary-700 transition-colors hover:bg-primary-100";
 
 /** The page around its content: also the first HTML's and the sign-in wait's, so nothing moves when the content comes. */
 function BookmarksShell({ children }: { children: ReactNode }) {
@@ -60,7 +63,7 @@ function BookmarkSearch({ value, onChange }: { value: string; onChange?: (value:
 /**
  * A bookmark card while the list loads (.claude/tabs-polish-plan.md, 2a): the
  * card's own classes, a one-line title, a two-line sentence, the note line
- * and "Jump to this spot".
+ * and the "Jump to this spot" button.
  */
 function BookmarkCardSkeleton() {
   return (
@@ -72,15 +75,15 @@ function BookmarkCardSkeleton() {
         </div>
         <Skeleton className="size-[34px] shrink-0 rounded-xl" />
       </div>
-      <div className="mb-4 flex-1">
+      <div className="mb-4 flex-1 pointer-coarse:mb-5">
         <div className="rounded-xl border border-line bg-surface p-3">
           <SkeletonLine height="h-[22.75px]" width="w-full" />
           <SkeletonLine height="h-[22.75px]" width="w-2/3" />
         </div>
         <SkeletonLine height="h-4" width="w-24" className="mt-3" />
       </div>
-      <div className="mt-auto border-t border-line pt-4 pointer-coarse:pt-6">
-        <SkeletonLine height="h-4" width="w-28" />
+      <div className="mt-auto">
+        <Skeleton className="h-[30px] w-[8.5rem] rounded-lg" />
       </div>
     </div>
   );
@@ -269,7 +272,8 @@ function BookmarksPageContent() {
                             </button>
                           </div>
 
-                          <div className="mb-4 flex-1">
+                          {/* 20px on a touch screen, so the note's and the button's touch areas don't overlap. */}
+                          <div className="mb-4 flex-1 pointer-coarse:mb-5">
                             <div className="rounded-xl border border-line bg-surface p-3">
                               <p className="line-clamp-3 text-sm italic leading-relaxed text-muted">&quot;{item.sentence_text}&quot;</p>
                             </div>
@@ -287,14 +291,14 @@ function BookmarksPageContent() {
                                   <button
                                     onClick={handleUpdateNote}
                                     disabled={isSavingNote}
-                                    className="px-2 py-1 text-xs rounded border border-primary-300 text-primary-700 bg-primary-50 disabled:opacity-50"
+                                    className="tap rounded border border-primary-300 bg-primary-50 px-2 py-1 text-xs text-primary-700 disabled:opacity-50"
                                   >
                                     {isSavingNote ? "Saving…" : "Save"}
                                   </button>
                                   <button
                                     onClick={cancelEdit}
                                     disabled={isSavingNote}
-                                    className="px-2 py-1 text-xs rounded border border-line text-muted disabled:opacity-50"
+                                    className="tap rounded border border-line px-2 py-1 text-xs text-muted disabled:opacity-50"
                                   >
                                     Cancel
                                   </button>
@@ -303,18 +307,27 @@ function BookmarksPageContent() {
                             ) : (
                               <button
                                 onClick={() => beginEdit(item)}
-                                className="tap mt-3 block w-full whitespace-pre-wrap text-left text-xs font-medium text-muted hover:text-primary-600"
+                                className="tap mt-3 flex w-full items-start gap-1.5 whitespace-pre-wrap text-left text-xs font-medium text-muted hover:text-primary-600"
                               >
-                                {item.note ? `📝 ${item.note}` : "+ Add note"}
+                                {item.note ? (
+                                  <>
+                                    <StickyNote size={14} aria-hidden="true" className="mt-px shrink-0" />
+                                    <span className="sr-only">Note: </span>
+                                    <span className="min-w-0">{item.note}</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Plus size={14} aria-hidden="true" className="mt-px shrink-0" />
+                                    Add note
+                                  </>
+                                )}
                               </button>
                             )}
                           </div>
 
-                          <div className="mt-auto border-t border-line pt-4 pointer-coarse:pt-6">
-                            <Link
-                              href={`/dictation/${item.video_id}?segment=${item.segment_index}`}
-                              className="tap inline-block text-xs font-semibold text-primary-600 underline hover:text-primary-700"
-                            >
+                          <div className="mt-auto">
+                            <Link href={`/dictation/${item.video_id}?segment=${item.segment_index}`} className={JUMP}>
+                              <Play size={14} aria-hidden="true" className="fill-current" />
                               Jump to this spot
                             </Link>
                           </div>

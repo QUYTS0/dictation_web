@@ -234,7 +234,7 @@ describe("LeagueCard", () => {
     expect(calls.some((c) => c.url.includes("scope=all"))).toBe(false);
     fireEvent.click(screen.getByRole("tab", { name: "All time" }));
     expect(await screen.findByTestId("alltime-row-1")).toHaveTextContent("Top 1");
-    expect(screen.getByTestId("alltime-you")).toHaveTextContent("14You2,400 XP");
+    expect(screen.getByTestId("alltime-you")).toHaveTextContent("14LTLinh Tran(you)2,400 XP");
     expect(screen.getByText("Updated hourly.")).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "All time" })).toHaveAttribute("aria-selected", "true");
   });
@@ -278,6 +278,18 @@ describe("/leaderboard", () => {
     const ladder = screen.getByTestId("tier-ladder");
     expect(within(ladder).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Master", "Diamond", "Platinum", "GoldYou are here", "Silver", "Bronze"]);
     expect(within(ladder).getByText("Gold").closest("li")).toHaveAttribute("aria-current", "step");
+    // Each league's disc in its medal colour (tabs-polish-plan 6b), decorative.
+    const discs = [...ladder.querySelectorAll("[data-tier-disc]")];
+    expect(discs.map((d) => d.getAttribute("data-tier-disc"))).toEqual(["6", "5", "4", "3", "2", "1"]);
+    expect(discs.map((d) => [...d.classList].find((c) => c.startsWith("[--tier:")))).toEqual([
+      "[--tier:var(--color-master)]",
+      "[--tier:var(--color-diamond)]",
+      "[--tier:var(--color-platinum)]",
+      "[--tier:var(--color-gold)]",
+      "[--tier:var(--color-silver)]",
+      "[--tier:var(--color-bronze)]",
+    ]);
+    for (const d of discs) expect(d).toHaveAttribute("aria-hidden", "true");
     expect(screen.getByTestId("leaderboard-last-week")).toHaveTextContent("You finished #2 → promoted to Gold · 1,240 XP");
     expect(await screen.findByTestId("alltime-row-5")).toBeInTheDocument();
     const privacy = screen.getByTestId("leaderboard-privacy");
@@ -449,7 +461,7 @@ describe("LeagueCard fill: beside Continue and the deck, as many whole rows as f
     layOut(516);
     fireEvent.click(screen.getByRole("tab", { name: "All time" }));
     expect(await screen.findByTestId("alltime-row-5")).toBeInTheDocument(); // all 5 fit (3 without fill)
-    expect(screen.getByTestId("alltime-you")).toHaveTextContent("14You2,400 XP");
+    expect(screen.getByTestId("alltime-you")).toHaveTextContent("14LTLinh Tran(you)2,400 XP");
   });
 });
 

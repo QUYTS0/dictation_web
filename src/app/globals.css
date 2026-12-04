@@ -50,6 +50,9 @@
   --color-silver: #c3cad6;
   --color-gold: #f2c14e;
   --color-diamond: #8fd3f0;
+  /* The two leagues without a medal (Leaderboard's Leagues list). */
+  --color-platinum: #9fdccb;
+  --color-master: #c9adf5;
 }
 
 /* Fonts come from next/font (src/app/layout.tsx), self-hosted at build time,
@@ -87,6 +90,17 @@ body {
   transition-property: color, background-color, border-color, box-shadow, opacity, scale;
   transition-duration: 0.12s;
   transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/*
+ * A league's disc (`tier-disc`, with `--tier` set to its medal colour): the
+ * medal fill, inside a rim of the same colour darkened, so the disc's edge is
+ * at least 3:1 on white and primary-50 (the fills alone are 1.4–2:1).
+ * Decorative: the league's name is beside it. (.claude/tabs-polish-plan.md 6b)
+ */
+.tier-disc {
+  background: var(--tier);
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--tier) 60%, black);
 }
 
 /*

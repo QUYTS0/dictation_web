@@ -50,7 +50,9 @@ describe("small controls get a touch target", () => {
     ["components/library/LibraryCard.tsx", /className="tap shrink-0 rounded-lg p-1\.5 text-muted/],
     ["components/library/LibraryCard.tsx", /className="tap rounded-xl bg-primary-600 px-3 py-1\.5 text-xs/],
     ["app/bookmarks/page.tsx", /className="tap rounded-xl border border-line bg-white p-2/],
-    ["app/bookmarks/page.tsx", /className="tap inline-block text-xs font-semibold text-primary-600 underline/],
+    ["app/bookmarks/page.tsx", /const JUMP = "tap inline-flex items-center/],
+    ["app/bookmarks/page.tsx", /className="tap rounded border border-primary-300/],
+    ["app/bookmarks/page.tsx", /className="tap rounded border border-line px-2 py-1/],
     ["app/vocabulary/components/VocabularyPronunciationButton.tsx", /"tap rounded-md border p-1 shadow-sm/],
     ["app/vocabulary/components/VocabularyDetailDrawer.tsx", /className="tap shrink-0 rounded-xl border border-line bg-white p-2/],
     ["components/mistakes/MistakeList.tsx", /className="tap min-w-0 text-sm font-semibold text-primary-600 hover:underline"\s*>\s*\{[^}]*\}\s*<span className="block truncate">/],
@@ -69,6 +71,7 @@ describe("small controls get a touch target", () => {
   });
 
   it("rows of buttons that wrap leave room between their targets on touch", () => {
-    expect(src("app/bookmarks/page.tsx")).toMatch(/mt-auto border-t border-line pt-4 pointer-coarse:pt-6/);
+    // Bookmarks: the note and "Jump to this spot" (no divider between them since tabs-polish-plan 6a).
+    expect(src("app/bookmarks/page.tsx")).toMatch(/className="mb-4 flex-1 pointer-coarse:mb-5"/);
   });
 });

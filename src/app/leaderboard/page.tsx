@@ -20,6 +20,16 @@ import type { LeagueTier } from "@/lib/types/leaderboard";
 
 const card = "rounded-2xl border border-line bg-white p-5 shadow-xs";
 
+/** Each league's medal colour, for its disc in the Leagues list (`.tier-disc`). */
+const TIER_DISC: Record<LeagueTier, string> = {
+  1: "[--tier:var(--color-bronze)]",
+  2: "[--tier:var(--color-silver)]",
+  3: "[--tier:var(--color-gold)]",
+  4: "[--tier:var(--color-platinum)]",
+  5: "[--tier:var(--color-diamond)]",
+  6: "[--tier:var(--color-master)]",
+};
+
 /**
  * The all-time rows while they load: the top five (the podium rows are taller
  * where the avatars hide) and your own row below them.
@@ -116,7 +126,10 @@ function TierLadder({ current }: { current: LeagueTier }) {
               t === current ? "bg-primary-50 font-bold text-primary-700" : t < current ? "text-muted" : "text-ink"
             )}
           >
-            <span>{leagueName(t)}</span>
+            <span className="flex items-center gap-2.5">
+              <span aria-hidden="true" data-tier-disc={t} className={clsx("tier-disc size-4 shrink-0 rounded-full", TIER_DISC[t])} />
+              {leagueName(t)}
+            </span>
             {t === current ? <span className="text-xs font-semibold">You are here</span> : t < current ? <Check size={14} aria-label="passed" /> : null}
           </li>
         ))}
@@ -246,7 +259,7 @@ function LeaderboardContent() {
                       <div className={revealAllTime}>
                         {allTime.data ? (
                           <>
-                            <LeagueAllTimeRows rows={allTime.data.rows} you={allTime.data.you} />
+                            <LeagueAllTimeRows rows={allTime.data.rows} you={allTime.data.you} youName={allTime.data.displayName} />
                             <p className="mt-2 text-xs text-muted">Updated hourly.</p>
                           </>
                         ) : allTime.isError ? (
