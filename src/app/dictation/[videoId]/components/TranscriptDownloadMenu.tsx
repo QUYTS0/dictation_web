@@ -172,7 +172,7 @@ export function TranscriptDownloadMenu({ segments, videoId, title, version }: Tr
             onKeyDown={handleMenuKeyDown}
             className="absolute right-0 top-full z-50 mt-2 w-[220px] max-w-[calc(100vw-2rem)] rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-1.5 shadow-2xl"
           >
-            <p className="px-2.5 pb-1 pt-1.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--text-faint)]">
+            <p className="px-2.5 pb-1 pt-1.5 text-xs font-semibold text-[var(--text-faint)]">
               Download transcript
             </p>
             {TRANSCRIPT_EXPORT_FORMATS.map((fmt, i) => {

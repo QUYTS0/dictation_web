@@ -51,7 +51,7 @@ export function SentencesTab({
   return (
     <div className="momentum-scroll flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overflow-x-hidden overscroll-contain">
       <div className="flex flex-col gap-2">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--text-faint)]">Saved sentences</p>
+        <p className="text-xs font-semibold text-[var(--text-faint)]">Saved sentences</p>
         {sentenceItems.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-6 text-center px-4">
             <AlignLeft size={28} className="text-[var(--text-faint)] mb-2" />
@@ -70,7 +70,7 @@ export function SentencesTab({
       </div>
 
       <div className="flex flex-col gap-2">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--text-faint)]">Bookmarks</p>
+        <p className="text-xs font-semibold text-[var(--text-faint)]">Bookmarks</p>
         {bookmarksError ? (
           <p role="alert" className="flex items-center gap-2 text-xs text-[var(--red)]">
             {bookmarksError}

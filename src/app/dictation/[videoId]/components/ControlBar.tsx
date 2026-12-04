@@ -313,7 +313,7 @@ export function ControlBar({
           one line; anything lower-priority (Reset, time/status, subtitle
           visibility) lives in the "More" sheet instead. */}
       <div className="flex md:hidden items-center gap-1 px-1.5 py-1.5">
-        <span className="shrink-0 min-w-0 truncate text-[11px] font-semibold text-[var(--text-muted)] tabular-nums">
+        <span className="shrink-0 min-w-0 truncate text-xs font-semibold text-[var(--text-muted)] tabular-nums">
           {totalSegments > 0 ? `${currentSegIdx + 1}/${totalSegments}` : "—"}
         </span>
         <div className="flex flex-1 items-center justify-center gap-1">
@@ -341,7 +341,7 @@ export function ControlBar({
           />
           <div className="relative">
             <ControlButton
-              icon={<span className="text-[11px] font-bold leading-none">{playbackRate}×</span>}
+              icon={<span className="text-xs font-bold leading-none">{playbackRate}×</span>}
               shortcut="Playback speed"
               label={`${playbackRate}×`}
               active={showSpeedPopover}
@@ -398,7 +398,7 @@ export function ControlBar({
           >
             <RotateCcw size={14} />
           </button>
-          <span className="min-w-0 truncate text-[11px] sm:text-xs font-medium text-[var(--text-muted)] tabular-nums">
+          <span className="min-w-0 truncate text-xs sm:text-xs font-medium text-[var(--text-muted)] tabular-nums">
             {totalSegments > 0 ? (
               !isDictationMode ? (
                 <span>
@@ -464,7 +464,7 @@ export function ControlBar({
           </div>
           <div className="relative">
             <ControlButton
-              icon={<span className="text-[11px] font-bold leading-none">{playbackRate}×</span>}
+              icon={<span className="text-xs font-bold leading-none">{playbackRate}×</span>}
               shortcut="Playback speed"
               label={`${playbackRate}×`}
               active={showSpeedPopoverDesktop}

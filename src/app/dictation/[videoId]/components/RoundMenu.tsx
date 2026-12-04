@@ -149,7 +149,7 @@ export function RoundMenu({ model, onViewReport, onNewRound, currentRoundHref, v
             variant === "bar" ? "right-0 top-full" : "bottom-full left-1/2 mb-2 -translate-x-1/2"
           )}
         >
-          {model.note && <p className="px-2.5 pb-1.5 pt-1 text-[11px] leading-snug text-[var(--text-muted)]">{model.note}</p>}
+          {model.note && <p className="px-2.5 pb-1.5 pt-1 text-xs leading-snug text-[var(--text-muted)]">{model.note}</p>}
           {model.items.map((item, i) => {
             const Icon = ICON[item.kind];
             const reasonId = item.reason ? `${menuId}-${item.kind}-reason` : undefined;
@@ -159,7 +159,7 @@ export function RoundMenu({ model, onViewReport, onNewRound, currentRoundHref, v
                 <span className="flex min-w-0 flex-col">
                   <span>{item.label}</span>
                   {item.reason && (
-                    <span id={reasonId} className="text-[11px] text-[var(--text-muted)]">
+                    <span id={reasonId} className="text-xs text-[var(--text-muted)]">
                       {item.reason}
                     </span>
                   )}

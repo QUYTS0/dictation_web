@@ -78,7 +78,7 @@ export function PracticeReportView({
     <div className="flex flex-col gap-4" data-testid="practice-report-view">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-faint)]">
+          <p className="text-xs font-bold text-[var(--text-faint)]">
             {report?.round.status === "active" ? "Round report" : "Round results"}
           </p>
           <h2 ref={headingRef} tabIndex={-1} className="truncate text-base font-semibold text-[var(--text)] focus:outline-none">

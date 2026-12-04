@@ -47,7 +47,7 @@ function ModeOption({
         <div className={clsx("text-[13.5px] font-semibold", active ? "text-[var(--accent)]" : "text-[var(--text)]")}>
           {title}
         </div>
-        <div className="mt-0.5 text-[11.5px] text-[var(--text-muted)]">{description}</div>
+        <div className="mt-0.5 text-xs text-[var(--text-muted)]">{description}</div>
       </div>
     </button>
   );

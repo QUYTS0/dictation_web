@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { clsx } from "clsx";
+import { StickyNote } from "lucide-react";
 import { VocabularyEditForm } from "@/components/VocabularyEditForm";
 import { canonicalFormDiffersFromSurface } from "@/lib/utils/vocabulary";
 import type { LessonSavedItem } from "../types";
@@ -94,14 +95,14 @@ export function LessonSavedItemsList({
               </span>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="text-[10px] uppercase tracking-wide rounded-full bg-[var(--accent-soft)] text-[var(--accent)] px-2 py-0.5">
-                {item.type}
+              <span className="text-xs rounded-full bg-[var(--accent-soft)] text-[var(--accent)] px-2 py-0.5">
+                {item.type.charAt(0).toUpperCase() + item.type.slice(1)}
               </span>
               {item.type === "word" && (
                 <button
                   onClick={() => beginEdit(item)}
                   disabled={updatingId === item.id || deletingId === item.id}
-                  className="h-5 px-1.5 rounded border border-[var(--border)] text-[10px] text-[var(--text-muted)] hover:border-[var(--accent-border)] hover:text-[var(--accent)] disabled:opacity-40"
+                  className="h-5 px-1.5 rounded border border-[var(--border)] text-xs text-[var(--text-muted)] hover:border-[var(--accent-border)] hover:text-[var(--accent)] disabled:opacity-40"
                   title="Edit saved word"
                   aria-label={`Edit saved word ${item.term}`}
                 >
@@ -153,17 +154,17 @@ export function LessonSavedItemsList({
           {(item.phonetic || item.part_of_speech) && (
             <div className="flex flex-wrap items-center gap-1.5">
               {item.phonetic && (
-                <span className={clsx("text-xs text-[var(--text-muted)]", compact && "text-[11px]")}>{item.phonetic}</span>
+                <span className="text-xs text-[var(--text-muted)]">{item.phonetic}</span>
               )}
               {item.part_of_speech && (
-                <span className="rounded-full bg-[var(--accent-soft)] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--accent)]">
-                  {item.part_of_speech}
+                <span className="rounded-full bg-[var(--accent-soft)] px-1.5 py-0.5 text-xs font-semibold text-[var(--accent)]">
+                  {item.part_of_speech.charAt(0).toUpperCase() + item.part_of_speech.slice(1)}
                 </span>
               )}
             </div>
           )}
           {item.definition && (
-            <span className={clsx("text-xs text-[var(--text-muted)]", compact && "text-[11px] line-clamp-2")}>
+            <span className={clsx("text-xs text-[var(--text-muted)]", compact && "line-clamp-2")}>
               {item.definition}
             </span>
           )}
@@ -173,27 +174,29 @@ export function LessonSavedItemsList({
             </span>
           )}
           {canonicalFormDiffersFromSurface(item.canonical_form, item.term) && (
-            <span className={clsx("text-xs text-[var(--text-faint)]", compact && "text-[11px]")}>
+            <span className="text-xs text-[var(--text-faint)]">
               In this sentence: {item.term}
             </span>
           )}
-          <span className={clsx("text-xs text-[var(--text-faint)]", compact && "text-[11px]")}>
+          <span className="text-xs text-[var(--text-faint)]">
             Sentence {item.segment_index + 1}
           </span>
-          <span className={clsx("text-xs text-[var(--text-muted)]", compact && "text-[11px] line-clamp-2")}>
+          <span className={clsx("text-xs text-[var(--text-muted)]", compact && "line-clamp-2")}>
             {item.sentence_context}
           </span>
           {item.learning_pattern && (
             <div>
-              <div className="text-[9px] font-bold uppercase tracking-widest text-[var(--text-faint)]">Pattern</div>
-              <span className={clsx("whitespace-pre-wrap text-xs text-[var(--text-muted)]", compact && "text-[11px]")}>
+              <div className="text-xs font-bold text-[var(--text-faint)]">Pattern</div>
+              <span className="whitespace-pre-wrap text-xs text-[var(--text-muted)]">
                 {item.learning_pattern}
               </span>
             </div>
           )}
           {item.note && (
-            <span className={clsx("whitespace-pre-wrap text-xs text-[var(--text-muted)]", compact && "text-[11px]")}>
-              📝 {item.note}
+            <span className="whitespace-pre-wrap text-xs text-[var(--text-muted)]">
+              <StickyNote size={12} aria-hidden="true" className="mr-1 inline-block align-[-1px]" />
+              <span className="sr-only">Note: </span>
+              {item.note}
             </span>
           )}
           {editingId === item.id && (

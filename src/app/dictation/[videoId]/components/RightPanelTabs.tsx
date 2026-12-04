@@ -48,7 +48,7 @@ export const TAB_CONFIG: Array<{ id: RightPanelTabValue; label: string; icon: Lu
 
 function CountBadge({ count }: { count: number }) {
   return (
-    <span className="flex h-[17px] min-w-[18px] shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] px-1 text-[10px] font-semibold leading-none text-[var(--accent)]">
+    <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] px-1 text-xs font-semibold leading-none text-[var(--accent)]">
       {count > 99 ? "99+" : count}
     </span>
   );

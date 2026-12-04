@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { clsx } from "clsx";
-import { Mic, Sparkles, Volume2, VolumeX, X } from "lucide-react";
+import { FileUp, Mic, Sparkles, Volume2, VolumeX, X } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { DICTATION_SHORTCUTS, GENERAL_SHORTCUTS, SHADOWING_SHORTCUTS } from "../constants";
 import { ModeSwitcher } from "./ModeSwitcher";
@@ -29,12 +29,12 @@ function formatCompactDuration(totalSeconds: number): string {
 function ShortcutGroup({ title, shortcuts }: { title: string; shortcuts: ShortcutEntry[] }) {
   return (
     <div>
-      <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--text-faint)]">{title}</p>
+      <p className="mb-1.5 text-xs font-semibold text-[var(--text-faint)]">{title}</p>
       <div className="flex flex-col gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] p-3">
         {shortcuts.map((shortcut) => (
           <div key={shortcut.keys + shortcut.label} className="flex items-center justify-between gap-3 text-xs">
             <span className="text-[var(--text-muted)]">{shortcut.label}</span>
-            <kbd className="shrink-0 rounded border border-[var(--border-strong)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--text-muted)]">
+            <kbd className="shrink-0 rounded border border-[var(--border-strong)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-xs font-semibold text-[var(--text-muted)]">
               {shortcut.keys}
             </kbd>
           </div>
@@ -232,7 +232,7 @@ export function SettingsDrawer({
             </div>
 
             <div>
-              <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--text-faint)]">Video size</p>
+              <p className="mb-1.5 text-xs font-semibold text-[var(--text-faint)]">Video size</p>
               <div className="flex items-center rounded-full border border-[var(--border)] bg-[var(--surface-2)] p-1 shadow-sm">
                 <button
                   onClick={() => setVideoSizeMode("standard")}
@@ -273,7 +273,7 @@ export function SettingsDrawer({
             </button>
 
             <div>
-              <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--text-faint)]">Practice mode</p>
+              <p className="mb-1.5 text-xs font-semibold text-[var(--text-faint)]">Practice mode</p>
               <div
                 className="flex items-center rounded-full border border-[var(--border)] bg-[var(--surface-2)] p-1 shadow-sm"
                 title="Easy mode always shows the sentence's word/letter shape. Hard mode hides it until you ask for a hint."
@@ -300,7 +300,7 @@ export function SettingsDrawer({
             </div>
 
             <div>
-              <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--text-faint)]">Script</p>
+              <p className="mb-1.5 text-xs font-semibold text-[var(--text-faint)]">Script</p>
               <div className="flex flex-col gap-2">
                 <button
                   onClick={regenerateTranslation}
@@ -332,7 +332,14 @@ export function SettingsDrawer({
                   title="Replace this video's script by loading a .srt or .vtt subtitle file"
                   className="rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-xs font-semibold text-[var(--text-muted)] hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {srtParsing ? "Loading…" : "📄 Load .srt/.vtt file"}
+                  {srtParsing ? (
+                    "Loading…"
+                  ) : (
+                    <>
+                      <FileUp size={14} aria-hidden="true" className="mr-1.5 inline-block align-[-2px]" />
+                      Load .srt/.vtt file
+                    </>
+                  )}
                 </button>
                 {onOpenScriptVersions && (
                   <button
@@ -363,7 +370,7 @@ export function SettingsDrawer({
             </div>
 
             <div>
-              <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--text-faint)]">Practice input mode</p>
+              <p className="mb-1.5 text-xs font-semibold text-[var(--text-faint)]">Practice input mode</p>
               <ModeSwitcher inputMode={inputMode} onSelectMode={onSelectInputMode} />
             </div>
 
@@ -399,7 +406,7 @@ export function SettingsDrawer({
                 </span>
                 <span>{autoWordMatch ? "On" : "Off"}</span>
               </button>
-              <p className="px-1 text-[11px] leading-snug text-[var(--text-faint)]">
+              <p className="px-1 text-xs leading-snug text-[var(--text-faint)]">
                 In Shadowing, automatically compares what your browser&apos;s speech recognition heard against the
                 script right after you record. Uses your browser&apos;s built-in (vendor) speech service — free, but
                 not available in every browser.
@@ -413,7 +420,7 @@ export function SettingsDrawer({
                   {formatCompactDuration(practiceQuota.usedSec)} / {formatCompactDuration(practiceQuota.limitSec)} this
                   month
                 </p>
-                <p className="text-[11px] leading-snug text-[var(--text-faint)]">
+                <p className="text-xs leading-snug text-[var(--text-faint)]">
                   Shared across everyone using this site, not tracked per person or device — the monthly free Azure
                   Pronunciation Assessment quota resets at the start of each calendar month.
                 </p>
@@ -421,7 +428,7 @@ export function SettingsDrawer({
             )}
 
             <div>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--text-faint)]">
+              <p className="mb-2 text-xs font-semibold text-[var(--text-faint)]">
                 Keyboard shortcuts
               </p>
               <div className="flex flex-col gap-4">

@@ -28,7 +28,7 @@ export function ReviewPreviousSentenceCard({
         data-selection-sentence-text={previousReview.expectedText}
         className="flex-1 rounded-lg border border-[var(--green)]/25 bg-[var(--green)]/[0.08] p-2 text-xs"
       >
-        <p className="text-[11px] font-semibold text-[var(--green)]">Correct sentence</p>
+        <p className="text-xs font-semibold text-[var(--green)]">Correct sentence</p>
         <ComparedSentenceText tokens={expectedTokens} tone="expected" />
       </div>
       <div
@@ -36,7 +36,7 @@ export function ReviewPreviousSentenceCard({
         data-selection-sentence-text={previousReview.expectedText}
         className="flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-2 text-xs"
       >
-        <p className="text-[11px] font-semibold text-[var(--text-faint)]">Your answer</p>
+        <p className="text-xs font-semibold text-[var(--text-faint)]">Your answer</p>
         <ComparedSentenceText tokens={userTokens} tone="user" emptyFallback="(No answer provided)" />
       </div>
     </div>

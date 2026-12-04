@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { clsx } from "clsx";
+import { StickyNote } from "lucide-react";
 import type { Bookmark } from "@/lib/types";
 
 export function BookmarksList({
@@ -61,7 +62,7 @@ export function BookmarksList({
             <div className="flex items-center gap-1.5">
               <button
                 onClick={() => beginEdit(item)}
-                className="h-5 px-1.5 rounded border border-[var(--border)] text-[10px] text-[var(--text-muted)] hover:border-[var(--accent-border)] hover:text-[var(--accent)]"
+                className="h-5 px-1.5 rounded border border-[var(--border)] text-xs text-[var(--text-muted)] hover:border-[var(--accent-border)] hover:text-[var(--accent)]"
                 title="Edit note"
                 aria-label={`Edit note for sentence ${item.segment_index + 1}`}
               >
@@ -92,12 +93,14 @@ export function BookmarksList({
               </button>
             </div>
           </div>
-          <span className={clsx("text-xs text-[var(--text-muted)]", compact && "text-[11px] line-clamp-2")}>
+          <span className={clsx("text-xs text-[var(--text-muted)]", compact && "line-clamp-2")}>
             {item.sentence_text}
           </span>
           {item.note && (
-            <span className={clsx("whitespace-pre-wrap text-xs text-[var(--text-muted)]", compact && "text-[11px]")}>
-              📝 {item.note}
+            <span className="whitespace-pre-wrap text-xs text-[var(--text-muted)]">
+              <StickyNote size={12} aria-hidden="true" className="mr-1 inline-block align-[-1px]" />
+              <span className="sr-only">Note: </span>
+              {item.note}
             </span>
           )}
           {editingId === item.id && (
@@ -108,7 +111,7 @@ export function BookmarksList({
                 placeholder="Optional note"
                 autoFocus
                 rows={2}
-                className="w-full min-w-0 resize-y rounded border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-[11px] text-[var(--text)] outline-none focus:border-[var(--accent-border)] focus:ring-2 focus:ring-[var(--accent-soft)]"
+                className="w-full min-w-0 resize-y rounded border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-xs text-[var(--text)] outline-none focus:border-[var(--accent-border)] focus:ring-2 focus:ring-[var(--accent-soft)]"
               />
               <div className="flex items-center gap-1.5">
                 <button
@@ -116,13 +119,13 @@ export function BookmarksList({
                     onUpdateNote(item.id, editingNote);
                     cancelEdit();
                   }}
-                  className="px-2 py-1 text-[11px] rounded border border-[var(--accent-border)] text-[var(--accent)] bg-[var(--accent-soft)]"
+                  className="px-2 py-1 text-xs rounded border border-[var(--accent-border)] text-[var(--accent)] bg-[var(--accent-soft)]"
                 >
                   Save
                 </button>
                 <button
                   onClick={cancelEdit}
-                  className="px-2 py-1 text-[11px] rounded border border-[var(--border)] text-[var(--text-muted)]"
+                  className="px-2 py-1 text-xs rounded border border-[var(--border)] text-[var(--text-muted)]"
                 >
                   Cancel
                 </button>

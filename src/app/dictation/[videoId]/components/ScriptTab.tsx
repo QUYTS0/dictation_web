@@ -182,7 +182,7 @@ export function ScriptTab({
                     className="absolute inset-0 z-10 flex items-center justify-center rounded-xl bg-black/40 backdrop-blur-[1px]"
                     aria-label={`Reveal sentence ${segment.segmentIndex + 1}`}
                   >
-                    <span className="flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1 text-[11px] font-semibold text-[var(--text-muted)] shadow-sm">
+                    <span className="flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1 text-xs font-semibold text-[var(--text-muted)] shadow-sm">
                       <Eye size={12} /> Tap to reveal
                     </span>
                   </button>
@@ -197,10 +197,10 @@ export function ScriptTab({
                         : "text-[var(--text-faint)]"
                     }`}
                   >
-                    <span className="flex items-center gap-1.5 uppercase tracking-widest text-[9px]">
+                    <span className="flex items-center gap-1.5 text-xs">
                       <span className="tabular-nums">{formatSegmentTimestamp(segment.start)}</span>
                       <span>·</span>
-                      <span>Sentence #{segment.segmentIndex + 1}</span>
+                      <span>Sentence {segment.segmentIndex + 1}</span>
                     </span>
                     {isCurrentScriptSentence && <div className="w-2 h-2 rounded-full bg-[var(--accent)] animate-pulse shrink-0" />}
                   </div>
@@ -243,7 +243,7 @@ export function ScriptTab({
                               // text in Selection.toString(), so it can't be
                               // relied on alone.
                               data-selection-ignore="true"
-                              className="sm:hidden ml-0.5 inline-flex h-4 w-4 select-none items-center justify-center align-super text-[10px] leading-none text-[var(--accent)] [-webkit-touch-callout:none]"
+                              className="sm:hidden ml-0.5 inline-flex h-4 w-4 select-none items-center justify-center align-super text-xs leading-none text-[var(--accent)] [-webkit-touch-callout:none]"
                             >
                               ⓘ
                             </button>

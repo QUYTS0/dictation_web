@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { AlertCircle, Check, ChevronDown, FileText, Loader2, Mic, RotateCcw } from "lucide-react";
+import { AlertCircle, Check, ChevronDown, FileText, Loader2, Mic, PartyPopper, RotateCcw } from "lucide-react";
 import { checkAnswer } from "@/lib/utils/text";
 import type { CheckResult } from "@/lib/types";
 import type { AudioRecorderStatus, RecordedClip } from "@/hooks/useAudioRecorder";
@@ -103,7 +103,7 @@ function TrueEvaluationWordRow({ word }: { word: TrueEvaluationWord }) {
         {word.phonemes && word.phonemes.length > 0 && (
           <div className="flex flex-wrap gap-1">
             {word.phonemes.map((p, i) => (
-              <span key={i} className="rounded bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[var(--text-muted)]">
+              <span key={i} className="rounded bg-[var(--surface)] px-1.5 py-0.5 tabular-nums text-[var(--text-muted)]">
                 {p.phoneme}
                 {p.accuracyScore !== null ? ` ${Math.round(p.accuracyScore)}` : ""}
               </span>
@@ -135,7 +135,7 @@ function PronunciationScoreCard({ result, stale }: { result: TrueEvaluationResul
   return (
     <div className="flex flex-col gap-2.5">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-semibold uppercase tracking-wide text-[var(--text-faint)]">
+        <p className="text-xs font-semibold text-[var(--text-faint)]">
           {stale ? "Previous score" : "Pronunciation"}
         </p>
         {!stale && <MetricInfoPopover />}
@@ -165,7 +165,7 @@ function PronunciationScoreCard({ result, stale }: { result: TrueEvaluationResul
 
       {!stale && focus && (
         <div className="flex flex-col gap-1 rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] p-2">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[var(--accent)]">Focus</p>
+          <p className="text-xs font-semibold text-[var(--accent)]">Focus</p>
           {focus.kind === "word" ? (
             <>
               <p className="text-sm font-semibold text-[var(--text)]">{focus.word}</p>
@@ -295,7 +295,7 @@ export function WordMatchCard({
     <div className="flex flex-col gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] p-2.5">
       <div className="flex items-center justify-between gap-2">
         <span className="flex items-center gap-1.5">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[var(--text-faint)]">Word Match</p>
+          <p className="text-xs font-semibold text-[var(--text-faint)]">Word Match</p>
           <WordMatchInfoPopover />
         </span>
         {!check ? (
@@ -446,7 +446,8 @@ export function EvaluationTab({
           role="status"
           className="rounded-xl border border-[var(--green)]/30 bg-[var(--green)]/15 p-2.5 text-xs font-semibold text-[var(--green)]"
         >
-          🎉 Round complete — every sentence of this lesson has been practiced.
+          <PartyPopper size={14} aria-hidden="true" className="mr-1.5 inline-block align-[-2px]" />
+          Round complete — every sentence of this lesson has been practiced.
         </div>
       )}
       {persistence?.loadError && <p className="text-xs text-amber-600">{persistence.loadError}</p>}
@@ -589,7 +590,7 @@ export function EvaluationTab({
                   that precede any score card. */}
               {evaluationUiState !== "success" && !(evaluationUiState === "error" && lastSuccessful) && (
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[var(--text-faint)]">
+                  <p className="text-xs font-semibold text-[var(--text-faint)]">
                     Pronunciation
                   </p>
                   <MetricInfoPopover />

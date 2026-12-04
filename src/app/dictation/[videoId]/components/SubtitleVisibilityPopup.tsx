@@ -20,7 +20,7 @@ function VisibilityRow({
 }) {
   return (
     <div>
-      <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--text-faint)]">{label}</p>
+      <p className="mb-1.5 text-xs font-semibold text-[var(--text-faint)]">{label}</p>
       <div className="flex items-center rounded-full border border-[var(--border)] bg-[var(--surface-2)] p-1">
         {OPTIONS.map((option) => (
           <button

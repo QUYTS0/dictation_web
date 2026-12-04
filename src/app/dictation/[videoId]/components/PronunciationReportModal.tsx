@@ -75,11 +75,11 @@ function WordAnalysisRow({ word }: { word: TrueEvaluationWord }) {
         )}
         {word.syllables && word.syllables.length > 0 && (
           <div>
-            <p className="mb-1 font-semibold uppercase tracking-wide text-[var(--text-faint)]">Syllables</p>
+            <p className="mb-1 font-semibold text-[var(--text-faint)]">Syllables</p>
             <div className="flex flex-col gap-1">
               {word.syllables.map((s, i) => (
                 <div key={i} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-                  <span className="font-mono text-[var(--text)]">
+                  <span className="text-[var(--text)]">
                     {s.grapheme ? `${s.grapheme} · ` : ""}/{s.syllable}/
                   </span>
                   {s.accuracyScore !== null && s.accuracyScore !== undefined && (
@@ -94,12 +94,12 @@ function WordAnalysisRow({ word }: { word: TrueEvaluationWord }) {
         )}
         {word.phonemes && word.phonemes.length > 0 && (
           <div>
-            <p className="mb-1 font-semibold uppercase tracking-wide text-[var(--text-faint)]">Phonemes</p>
+            <p className="mb-1 font-semibold text-[var(--text-faint)]">Phonemes</p>
             <div className="flex flex-col gap-1">
               {word.phonemes.map((p, i) => (
                 <div key={i} className="flex flex-col gap-0.5">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-                    <span className="font-mono text-[var(--text)]">/{p.phoneme}/</span>
+                    <span className="text-[var(--text)]">/{p.phoneme}/</span>
                     {p.accuracyScore !== null && p.accuracyScore !== undefined && (
                       <span className="font-semibold tabular-nums text-[var(--text-muted)]">
                         {Math.round(p.accuracyScore)}/100
@@ -113,7 +113,7 @@ function WordAnalysisRow({ word }: { word: TrueEvaluationWord }) {
                       </summary>
                       <p className="mt-1 pl-2 text-[var(--text-faint)]">
                         {p.nBestPhonemes.map((c, ci) => (
-                          <span key={ci} className="font-mono">
+                          <span key={ci}>
                             {ci + 1}. /{c.phoneme}/ {Math.round(c.score)}
                             {ci < p.nBestPhonemes!.length - 1 ? ", " : ""}
                           </span>
@@ -145,7 +145,7 @@ function WhatToImproveSection({ words }: { words: TrueEvaluationWord[] }) {
 
   return (
     <section className="flex flex-col gap-2">
-      <h3 className="text-xs font-semibold uppercase tracking-wide text-[var(--text-faint)]">What to improve</h3>
+      <h3 className="text-xs font-semibold text-[var(--text-faint)]">What to improve</h3>
       <ol className="flex flex-col gap-2">
         {problems.map((p, i) => {
           const wordObj = findWord(words, p.word);
@@ -181,7 +181,7 @@ function AdvancedDetailsSection({ words }: { words: TrueEvaluationWord[] }) {
 
   return (
     <section className="flex flex-col gap-2">
-      <h3 className="text-xs font-semibold uppercase tracking-wide text-[var(--text-faint)]">Advanced pronunciation details</h3>
+      <h3 className="text-xs font-semibold text-[var(--text-faint)]">Advanced pronunciation details</h3>
       <div className="flex flex-col gap-1.5">
         {flagged.map((w, i) => (
           <div key={i} className="rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-sm">
@@ -238,7 +238,7 @@ function RawResponseSection({ rawResult }: { rawResult: Record<string, unknown> 
         >
           <Copy size={12} /> {copied ? "Copied" : "Copy JSON"}
         </button>
-        <pre className="max-h-80 overflow-auto rounded-lg bg-[var(--surface)] p-2.5 font-mono text-[11px] leading-relaxed text-[var(--text-muted)]">
+        <pre className="max-h-80 overflow-auto rounded-lg bg-[var(--surface)] p-2.5 font-mono text-xs leading-relaxed text-[var(--text-muted)]">
           {json}
         </pre>
       </div>
@@ -277,7 +277,7 @@ export function PronunciationReportModal({
   return (
     <ReportDialogShell open={open} onClose={onClose} titleId="pronunciation-report-title" title="Detailed report">
       <section className="flex flex-col gap-2">
-        <h3 className="text-xs font-semibold uppercase tracking-wide text-[var(--text-faint)]">Overview</h3>
+        <h3 className="text-xs font-semibold text-[var(--text-faint)]">Overview</h3>
         {result.pronunciationScore !== undefined && (
           <p className="text-sm font-semibold text-[var(--text)]">
             {Math.round(result.pronunciationScore)}/100 ·{" "}
@@ -298,7 +298,7 @@ export function PronunciationReportModal({
 
       {words.length > 0 && (
         <section className="flex flex-col gap-2">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-[var(--text-faint)]">Word analysis</h3>
+          <h3 className="text-xs font-semibold text-[var(--text-faint)]">Word analysis</h3>
           <div className="flex flex-col gap-1.5">
             {words.map((w, i) => (
               <WordAnalysisRow key={`${w.word}-${i}`} word={w} />

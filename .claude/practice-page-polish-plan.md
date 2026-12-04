@@ -1,6 +1,6 @@
 # Practice page polish plan: `/dictation/[videoId]` (Dictation, Watch & listen, Shadowing)
 
-Status: **audit and plan, 2026-12-04; not approved yet (§10).** Brings the practice page up to the polish of the Dashboard and the tabs (`dashboard-polish-plan.md`, `tabs-polish-plan.md`) and keeps their rules: no text below 12px, no all-caps labels, text at least 4.5:1, placeholders with the real shape, touch areas of at least 40px, icons instead of emoji, monospace for numbers only. It keeps the page's **dark/amber player theme** (`player-theme.css`, from `dictation-player-redesign-plan.md`, phases 1–2) and its layout; Theater and Focus layouts (that plan's phase 3) stay out.
+Status: **approved 2026-12-04 (§11: D1–D4 as proposed); phase 1 built 2026-12-04 (results below it).** Brings the practice page up to the polish of the Dashboard and the tabs (`dashboard-polish-plan.md`, `tabs-polish-plan.md`) and keeps their rules: no text below 12px, no all-caps labels, text at least 4.5:1, placeholders with the real shape, touch areas of at least 40px, icons instead of emoji, monospace for numbers only. It keeps the page's **dark/amber player theme** (`player-theme.css`, from `dictation-player-redesign-plan.md`, phases 1–2) and its layout; Theater and Focus layouts (that plan's phase 3) stay out.
 
 `/listening/[videoId]` redirects to `/dictation/[videoId]?mode=listening`: one page, three modes, so this plan covers all three. Shadowing needs a microphone and wasn't driven in the browser; it gets the shared fixes (phase 1) and is checked by its tests.
 
@@ -62,6 +62,10 @@ Each phase is one commit and can ship alone.
 
 Check: text below 12px = 0, below 4.5:1 = 0, all-caps = 0 in every state walked (§1), both widths; the page lays out as before apart from the larger labels (measure the script list's row height before and after).
 
+**Results (2026-12-04).** In every state walked (ready, practising, a wrong and a correct answer, the hint, the three panel tabs, Settings) at 320, 390, 768, 1024 and 1440px: text below 12px 65–66 (+39–40 with Settings) → **0**; text below 4.5:1 50 (+12) → **0**; all-caps labels 61 (+10) → **0**; no page errors. `--text-faint` is #8a8a96 (4.9:1 on `--surface-2`, 5.3 on `--surface`, 5.8 on `--bg`). 66 text sizes of 9–11.5px → 12px and 34 all-caps labels → sentence case in 25 files ("0:21 · Sentence 6"; the panel's count bubbles 17 → 20px to fit); the badges that showed raw data in capitals (a saved item's type, a part of speech) now start with a capital. Emoji → lucide icons: ⏳ 🔄 ❌ 🔁 📋 📄 🎙 (loading, processing and failed states), 💡 (hint), 📝 (notes), ⚡ ("First try"), 🎉 (round complete); `StatusCard` takes an icon. Monospace stays for keyboard keys, the hint's and the input mask's letters and the raw score data; phonetics, phonemes and a word's pattern → sans. *Also:* "Exit Zen Mode (Esc)" was white at 30% on black (2.4:1), now 60%. The layout is unchanged apart from the larger labels: the page heights are the same at every width; the script list's rows grew with their labels (9 → 12px). Tests: `practice-type.test.ts` (no text below 12px, no all-caps, no emoji, monospace only where it stays, the theme's text colours ≥ 4.5:1 on every surface).
+
+*Found while measuring (for phase 4):* below 358px the control bar is wider than the screen; on a 320px phone "More" (Reset, subtitle visibility) is all but cut off. It was 356px wide before this phase (2px more now, from the 12px labels).
+
 ## 4. Phase 2: loading
 
 - **2a. A dark placeholder with the page's shape** for the transcript wait: the input area and the control bar as `Skeleton` shapes in the player's colours, replacing the light `StatusCard` here (a `tone="dark"` variant or a player-only placeholder; the light card stays for the other pages that use it). "Processing" and "failed" keep their messages, on a dark card.
@@ -81,6 +85,7 @@ Check: right, wrong, empty and retried answers each show the right verdict and n
 
 ## 6. Phase 4: header and controls on phones
 
+- **4a′. The control bar fits from 320px** (it's 358px wide; "More" is cut off below that).
 - **4a. Touch areas ≥ 40px** for the back arrow, round menu, Settings and split view (the `tap` class, which the player doesn't use yet), and the bar's buttons stay ≥ 40px.
 - **4b. In reach on a phone:** the More sheet gets **Bookmark this sentence** and **Practice mode** (Watch & listen / Shadowing / Dictation), at the top, above Reset.
 - **4c. The round menu shows its number** on a phone ("Round 2").

@@ -1,6 +1,7 @@
 "use client";
 
 import { clsx } from "clsx";
+import { Lightbulb } from "lucide-react";
 import { getHint } from "@/lib/utils/segment";
 import type { HintLevel } from "@/lib/types";
 
@@ -30,8 +31,9 @@ export default function HintDisplay({
   return (
     <div className="rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] p-4 flex flex-col gap-3">
       <div className="flex items-center justify-between">
-        <span className="text-[var(--accent)] font-semibold text-sm">
-          💡 {level === 0 ? "Need a hint?" : HINT_LABELS[level]}
+        <span className="flex items-center gap-1.5 text-[var(--accent)] font-semibold text-sm">
+          <Lightbulb size={16} aria-hidden="true" />
+          {level === 0 ? "Need a hint?" : HINT_LABELS[level]}
         </span>
         {level < 4 && (
           <button

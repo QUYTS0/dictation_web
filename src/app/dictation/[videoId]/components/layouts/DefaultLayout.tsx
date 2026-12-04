@@ -2,7 +2,7 @@
 
 import { clsx } from "clsx";
 import type { ReactNode, RefObject } from "react";
-import { Check } from "lucide-react";
+import { Check, Zap } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import HintDisplay from "@/components/HintDisplay";
 import type { AudioRecorderStatus, RecordedClip } from "@/hooks/useAudioRecorder";
@@ -304,9 +304,10 @@ export function DefaultLayout({
                     initial={{ opacity: 0, y: 4, scale: 0.8 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0 }}
-                    className="absolute -top-3 right-4 z-20 whitespace-nowrap rounded-full bg-[var(--accent)] px-2 py-0.5 text-[10px] font-bold text-[#1a1206] shadow"
+                    className="absolute -top-3 right-4 z-20 whitespace-nowrap rounded-full bg-[var(--accent)] px-2 py-0.5 text-xs font-bold text-[#1a1206] shadow"
                   >
-                    ⚡ First try
+                    <Zap size={12} aria-hidden="true" className="mr-0.5 inline-block fill-current align-[-2px]" />
+                    First try
                   </motion.span>
                 )}
               </AnimatePresence>

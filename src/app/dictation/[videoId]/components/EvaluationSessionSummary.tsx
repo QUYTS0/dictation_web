@@ -55,7 +55,7 @@ export function EvaluationSessionSummary({
         aria-controls="evaluation-session-summary-body"
         className="flex w-full min-h-[36px] items-center justify-between gap-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] rounded-lg"
       >
-        <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--text-faint)]">
+        <span className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-faint)]">
           <ChevronDown
             size={13}
             className={`shrink-0 transition-transform motion-reduce:transition-none ${collapsed ? "-rotate-90" : ""}`}

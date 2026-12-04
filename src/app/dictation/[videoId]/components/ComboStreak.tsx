@@ -346,7 +346,7 @@ export function ComboStreak({ combo }: ComboStreakProps) {
 
         {design === "infernoHalo" && <InfernoPulseGlints key={`glints-${combo}`} />}
       </div>
-      <span className="pointer-events-none absolute top-full mt-1 hidden whitespace-nowrap text-[10px] font-semibold text-[var(--text-faint)] sm:group-hover:block">
+      <span className="pointer-events-none absolute top-full mt-1 hidden whitespace-nowrap text-xs font-semibold text-[var(--text-faint)] sm:group-hover:block">
         Streak
       </span>
     </div>

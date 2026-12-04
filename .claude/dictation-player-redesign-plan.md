@@ -9,6 +9,8 @@ Scope: `src/app/dictation/[videoId]/`. Reworks the Dictation mode UI end to end;
 Watch & Listen mode (`src/app/listening/[videoId]/`) and other pages are untouched
 until Phase 3.
 
+**Later (2026-12-04):** the polish rules of the rest of the app now apply here too: see `practice-page-polish-plan.md`. Its phase 1 changed `--text-faint` to #8a8a96 (it was 3.2–3.8:1 as text), raised every label below 12px to 12px, dropped all-caps labels and replaced the emoji with lucide icons.
+
 ## Phase 1 — Structural reorg (DONE)
 
 Goal: consolidate scattered controls into the mockup's information architecture,

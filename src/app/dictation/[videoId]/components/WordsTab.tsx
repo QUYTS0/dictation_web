@@ -152,7 +152,7 @@ export function WordsTab({
             </button>
           ))}
           {isFiltering && (
-            <span className="ml-auto shrink-0 text-[11px] text-[var(--text-faint)]">
+            <span className="ml-auto shrink-0 text-xs text-[var(--text-faint)]">
               {filteredItems.length} of {items.length}
             </span>
           )}

@@ -56,20 +56,20 @@ export function KeyboardShortcutsButton() {
             aria-label="Dictation keyboard shortcuts"
             className="absolute right-0 top-full z-50 mt-2 w-[300px] max-w-[calc(100vw-2rem)] rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-4 shadow-2xl"
           >
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--text-faint)]">
+            <p className="mb-2 text-xs font-semibold text-[var(--text-faint)]">
               Dictation shortcuts
             </p>
             <div className="flex flex-col gap-1.5">
               {DICTATION_SHORTCUTS.map((shortcut) => (
                 <div key={shortcut.keys + shortcut.label} className="flex items-center justify-between gap-3 text-xs">
                   <span className="text-[var(--text-muted)]">{shortcut.label}</span>
-                  <kbd className="shrink-0 rounded border border-[var(--border-strong)] bg-[var(--surface-2)] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--text-muted)]">
+                  <kbd className="shrink-0 rounded border border-[var(--border-strong)] bg-[var(--surface-2)] px-1.5 py-0.5 font-mono text-xs font-semibold text-[var(--text-muted)]">
                     {shortcut.keys}
                   </kbd>
                 </div>
               ))}
             </div>
-            <p className="mt-3 text-[11px] text-[var(--text-faint)]">See Settings for the full shortcut list.</p>
+            <p className="mt-3 text-xs text-[var(--text-faint)]">See Settings for the full shortcut list.</p>
           </motion.div>
         )}
       </AnimatePresence>

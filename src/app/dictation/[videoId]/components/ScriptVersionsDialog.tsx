@@ -62,19 +62,19 @@ function VersionRow({
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-sm font-semibold text-[var(--text)]">Version {version.version}</span>
         {version.isCurrent && (
-          <span className="rounded-full bg-[var(--green)]/15 px-2 py-0.5 text-[11px] font-semibold text-[var(--green)]">Current</span>
+          <span className="rounded-full bg-[var(--green)]/15 px-2 py-0.5 text-xs font-semibold text-[var(--green)]">Current</span>
         )}
         {onScreen && (
-          <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent)]">Showing now</span>
+          <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-xs font-semibold text-[var(--accent)]">Showing now</span>
         )}
         {version.yourRound && (
-          <span className="rounded-full border border-[var(--border)] px-2 py-0.5 text-[11px] font-semibold text-[var(--text-muted)]">
+          <span className="rounded-full border border-[var(--border)] px-2 py-0.5 text-xs font-semibold text-[var(--text-muted)]">
             Used by your round {version.yourRound.roundNumber}
             {version.yourRound.status === "active" ? " (in progress)" : version.yourRound.status === "completed" ? " (completed)" : ""}
           </span>
         )}
         {version.status !== "ready" && (
-          <span className="rounded-full bg-[var(--red)]/15 px-2 py-0.5 text-[11px] font-semibold text-[var(--red)]">
+          <span className="rounded-full bg-[var(--red)]/15 px-2 py-0.5 text-xs font-semibold text-[var(--red)]">
             {version.status === "processing" ? "Generating" : "Failed"}
           </span>
         )}

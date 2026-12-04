@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { clsx } from "clsx";
 
 export function StatusCard({
@@ -9,7 +10,8 @@ export function StatusCard({
   onRetry,
   retryLabel = "Try again",
 }: {
-  icon: string;
+  /** A lucide icon (decorative). */
+  icon: ReactNode;
   title: string;
   description: string;
   pulse?: boolean;
@@ -28,7 +30,7 @@ export function StatusCard({
         pulse && "animate-pulse"
       )}
     >
-      <p className="text-2xl" aria-hidden="true">{icon}</p>
+      <span className="text-slate-500" aria-hidden="true">{icon}</span>
       <p className="font-semibold text-slate-800">{title}</p>
       <p className="text-sm text-slate-500">{description}</p>
       {onRetry && (

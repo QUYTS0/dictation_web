@@ -22,6 +22,13 @@ import {
   Maximize,
   Minimize,
   Columns2,
+  CircleX,
+  ClipboardPaste,
+  FileUp,
+  LoaderCircle,
+  Mic,
+  RefreshCw,
+  RotateCw,
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -1673,12 +1680,12 @@ export default function DictationPage({ params }: PageProps) {
             <>
 
             {uxState === "loading_transcript" && (
-              <StatusCard icon="⏳" title="Loading transcript…" description="Fetching transcript from the database." />
+              <StatusCard icon={<LoaderCircle size={24} className="animate-spin motion-reduce:animate-none" />} title="Loading transcript…" description="Fetching transcript from the database." />
             )}
 
             {uxState === "transcript_processing" && (
               <StatusCard
-                icon="🔄"
+                icon={<RefreshCw size={24} />}
                 title="Generating transcript…"
                 description="This may take a moment. The page will update automatically."
                 pulse
@@ -1688,7 +1695,7 @@ export default function DictationPage({ params }: PageProps) {
             {uxState === "transcript_failed" && (
               <div role="alert" className="rounded-xl border border-[var(--red)]/40 bg-[var(--red)]/10 backdrop-blur-md p-5 flex flex-col gap-3">
                 <div className="flex flex-col gap-2">
-                  <p className="text-2xl" aria-hidden="true">❌</p>
+                  <CircleX size={24} aria-hidden="true" className="text-[var(--red)]" />
                   <p className="font-semibold text-[var(--text)]">
                     {nextAutoRetryAt ? "Automatic transcript access is temporarily unavailable" : "Transcript unavailable"}
                   </p>
@@ -1703,20 +1710,35 @@ export default function DictationPage({ params }: PageProps) {
                     disabled={regenerating}
                     className="px-4 py-1.5 rounded-lg border border-[var(--border)] text-sm font-medium text-[var(--text)] hover:bg-[var(--surface)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    {regenerating ? "Trying…" : "🔁 Try again"}
+                    {regenerating ? (
+                      "Trying…"
+                    ) : (
+                      <>
+                        <RotateCw size={14} aria-hidden="true" className="mr-1.5 inline-block align-[-2px]" />
+                        Try again
+                      </>
+                    )}
                   </button>
                   <button
                     onClick={focusManualPasteTextarea}
                     className="px-4 py-1.5 rounded-lg border border-[var(--border)] text-sm font-medium text-[var(--text)] hover:bg-[var(--surface)] transition-colors"
                   >
-                    📋 Paste transcript
+                    <ClipboardPaste size={14} aria-hidden="true" className="mr-1.5 inline-block align-[-2px]" />
+                    Paste transcript
                   </button>
                   <button
                     onClick={handleLoadSrtClick}
                     disabled={srtParsing}
                     className="px-4 py-1.5 rounded-lg border border-[var(--border)] text-sm font-medium text-[var(--text)] hover:bg-[var(--surface)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    {srtParsing ? "Loading…" : "📄 Upload SRT or VTT"}
+                    {srtParsing ? (
+                      "Loading…"
+                    ) : (
+                      <>
+                        <FileUp size={14} aria-hidden="true" className="mr-1.5 inline-block align-[-2px]" />
+                        Upload SRT or VTT
+                      </>
+                    )}
                   </button>
                   <span className="text-xs text-[var(--text-muted)]">Keeps the file&apos;s real timing.</span>
                 </div>
@@ -1744,7 +1766,8 @@ export default function DictationPage({ params }: PageProps) {
                           onClick={startAutoTranscribe}
                           className="px-4 py-1.5 rounded-lg border border-[var(--border)] text-sm font-medium text-[var(--text)] hover:bg-[var(--surface)] transition-colors"
                         >
-                          🎙 Auto-transcribe (experimental)
+                          <Mic size={14} aria-hidden="true" className="mr-1.5 inline-block align-[-2px]" />
+                          Auto-transcribe (experimental)
                         </button>
                       )}
                       {autoTranscribeStatus === "listening" && (
@@ -1856,7 +1879,7 @@ export default function DictationPage({ params }: PageProps) {
                     <div className="w-12 h-12 rounded-full bg-white/10 border border-white/20 backdrop-blur-md flex items-center justify-center text-white/50 group-hover:text-white group-hover:bg-white/20 transition-all group-hover:scale-110">
                       <X size={24} />
                     </div>
-                    <span className="text-[10px] uppercase font-black tracking-widest text-white/30 group-hover:text-white/60 transition-colors">Exit Zen Mode (Esc)</span>
+                    <span className="text-xs font-semibold text-white/60 group-hover:text-white/85 transition-colors">Exit Zen Mode (Esc)</span>
                   </button>
                 </motion.div>
               )}
@@ -1994,7 +2017,7 @@ export default function DictationPage({ params }: PageProps) {
               aria-describedby="script-selection-actions-help"
             >
               {scriptPopoverSavedItem && (
-                <div className="flex w-full items-center gap-1 rounded-lg bg-[var(--green)]/15 px-2.5 py-1 text-[11px] font-medium text-[var(--green)]">
+                <div className="flex w-full items-center gap-1 rounded-lg bg-[var(--green)]/15 px-2.5 py-1 text-xs font-medium text-[var(--green)]">
                   <Check size={12} /> Already saved as {scriptPopoverSavedItem.type}
                 </div>
               )}
@@ -2008,7 +2031,7 @@ export default function DictationPage({ params }: PageProps) {
                 {canonicalFormDiffersFromSurface(scriptPopover.canonicalForm, scriptPopover.selectedText) && (
                   <div className="mb-1.5">
                     <div className="text-sm font-semibold text-[var(--text)]">{scriptPopover.canonicalForm}</div>
-                    <div className="text-[11px] text-[var(--text-faint)]">
+                    <div className="text-xs text-[var(--text-faint)]">
                       In this sentence: {scriptPopover.selectedText}
                     </div>
                   </div>
@@ -2048,8 +2071,8 @@ export default function DictationPage({ params }: PageProps) {
                           </button>
                         )}
                         {scriptPopoverPreview.wordDetails.partOfSpeech && (
-                          <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--accent)]">
-                            {scriptPopoverPreview.wordDetails.partOfSpeech}
+                          <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-xs font-semibold text-[var(--accent)]">
+                            {scriptPopoverPreview.wordDetails.partOfSpeech.charAt(0).toUpperCase() + scriptPopoverPreview.wordDetails.partOfSpeech.slice(1)}
                           </span>
                         )}
                       </div>
@@ -2068,7 +2091,7 @@ export default function DictationPage({ params }: PageProps) {
                           href={scriptPopoverPreview.image.sourceUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="truncate text-[10px] text-[var(--text-faint)] hover:text-[var(--text-muted)]"
+                          className="truncate text-xs text-[var(--text-faint)] hover:text-[var(--text-muted)]"
                         >
                           {scriptPopoverPreview.image.attribution}
                         </a>
@@ -2100,7 +2123,7 @@ export default function DictationPage({ params }: PageProps) {
                     placeholder) when this highlight has no reusable pattern. */}
                 {scriptPopover.learningPattern && (
                   <div className="mt-1.5 border-t border-[var(--border)]/60 pt-1.5">
-                    <div className="text-[9px] font-bold uppercase tracking-widest text-[var(--text-faint)]">
+                    <div className="text-xs font-bold text-[var(--text-faint)]">
                       Pattern
                     </div>
                     <p className="whitespace-pre-wrap break-words text-xs font-medium leading-snug text-[var(--text-muted)]">
@@ -2111,12 +2134,12 @@ export default function DictationPage({ params }: PageProps) {
               </div>
               <div className="flex items-center gap-1 rounded-xl bg-[var(--surface-2)] p-1">
                 {scriptPopoverSavedFeedback ? (
-                  <span className="flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-medium text-[var(--green)]">
+                  <span className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[var(--green)]">
                     <Check size={13} />
                     Saved
                   </span>
                 ) : learningSaving ? (
-                  <span className="flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-medium text-[var(--text-muted)]">
+                  <span className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[var(--text-muted)]">
                     <Loader2 size={13} className="animate-spin" />
                     Saving…
                   </span>
@@ -2126,7 +2149,7 @@ export default function DictationPage({ params }: PageProps) {
                       onClick={() => handleScriptPopoverAction("word")}
                       disabled={scriptPopover.selectedWordCount !== 1}
                       className={clsx(
-                        "flex items-center gap-1 rounded-lg px-3 py-2.5 sm:px-2.5 sm:py-1.5 text-[11px] font-medium transition-colors disabled:opacity-30 disabled:hover:bg-transparent hover:bg-white/10",
+                        "flex items-center gap-1 rounded-lg px-3 py-2.5 sm:px-2.5 sm:py-1.5 text-xs font-medium transition-colors disabled:opacity-30 disabled:hover:bg-transparent hover:bg-white/10",
                         scriptSelectedType === "word"
                           ? "bg-white/10 text-[var(--accent)] ring-1 ring-[var(--accent-border)]"
                           : "text-[var(--text-muted)] hover:text-[var(--accent)]"
@@ -2139,7 +2162,7 @@ export default function DictationPage({ params }: PageProps) {
                       onClick={() => handleScriptPopoverAction("phrase")}
                       disabled={scriptPopover.selectedWordCount < 2}
                       className={clsx(
-                        "flex items-center gap-1 rounded-lg px-3 py-2.5 sm:px-2.5 sm:py-1.5 text-[11px] font-medium transition-colors disabled:opacity-30 disabled:hover:bg-transparent hover:bg-white/10",
+                        "flex items-center gap-1 rounded-lg px-3 py-2.5 sm:px-2.5 sm:py-1.5 text-xs font-medium transition-colors disabled:opacity-30 disabled:hover:bg-transparent hover:bg-white/10",
                         scriptSelectedType === "phrase"
                           ? "bg-white/10 text-[var(--accent)] ring-1 ring-[var(--accent-border)]"
                           : "text-[var(--text-muted)] hover:text-[var(--accent)]"
@@ -2150,7 +2173,7 @@ export default function DictationPage({ params }: PageProps) {
                     </button>
                     <button
                       onClick={() => handleScriptPopoverAction("sentence")}
-                      className="flex items-center gap-1 rounded-lg px-3 py-2.5 sm:px-2.5 sm:py-1.5 text-[11px] font-medium text-[var(--text-muted)] transition-colors hover:bg-white/10 hover:text-[var(--accent)]"
+                      className="flex items-center gap-1 rounded-lg px-3 py-2.5 sm:px-2.5 sm:py-1.5 text-xs font-medium text-[var(--text-muted)] transition-colors hover:bg-white/10 hover:text-[var(--accent)]"
                       title="Save sentence (S)"
                     >
                       <AlignLeft size={13} /> Sentence
@@ -2168,7 +2191,7 @@ export default function DictationPage({ params }: PageProps) {
                   });
                 }}
                 className={clsx(
-                  "flex items-center gap-1 rounded-xl border px-3 py-2.5 sm:px-2.5 sm:py-1.5 text-[11px] font-medium transition-colors",
+                  "flex items-center gap-1 rounded-xl border px-3 py-2.5 sm:px-2.5 sm:py-1.5 text-xs font-medium transition-colors",
                   bookmarkedSegmentIndexes.has(scriptPopover.segmentIndex)
                     ? "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]"
                     : "border-[var(--border)] text-[var(--text-muted)] hover:bg-white/10"
@@ -2180,7 +2203,7 @@ export default function DictationPage({ params }: PageProps) {
 
               <button
                 onClick={() => handleScriptPopoverAction("note")}
-                className="flex items-center gap-1 rounded-xl border border-[var(--border)] px-3 py-2.5 sm:px-2.5 sm:py-1.5 text-[11px] font-medium text-[var(--text-muted)] transition-colors hover:bg-white/10"
+                className="flex items-center gap-1 rounded-xl border border-[var(--border)] px-3 py-2.5 sm:px-2.5 sm:py-1.5 text-xs font-medium text-[var(--text-muted)] transition-colors hover:bg-white/10"
               >
                 <StickyNote size={13} /> Note
               </button>
@@ -2202,11 +2225,11 @@ export default function DictationPage({ params }: PageProps) {
                     }}
                     placeholder="Optional note (Shift+Enter for new line)"
                     rows={2}
-                    className="min-w-0 flex-1 resize-none rounded-lg border border-[var(--border)] bg-white/5 px-2 py-1 text-[11px] leading-snug text-[var(--text)] outline-none focus:border-[var(--accent-border)] focus:ring-2 focus:ring-[var(--accent-soft)]"
+                    className="min-w-0 flex-1 resize-none rounded-lg border border-[var(--border)] bg-white/5 px-2 py-1 text-xs leading-snug text-[var(--text)] outline-none focus:border-[var(--accent-border)] focus:ring-2 focus:ring-[var(--accent-soft)]"
                   />
                   <button
                     onClick={() => setScriptPopoverNoteMode(false)}
-                    className="rounded-lg border border-[var(--border)] px-2 py-1 text-[11px] text-[var(--text-muted)]"
+                    className="rounded-lg border border-[var(--border)] px-2 py-1 text-xs text-[var(--text-muted)]"
                   >
                     <Check size={13} />
                   </button>
@@ -2234,7 +2257,7 @@ export default function DictationPage({ params }: PageProps) {
               {canonicalFormDiffersFromSurface(phraseHoverPreview.canonicalForm, phraseHoverPreview.text) ? (
                 <>
                   <div className="font-semibold text-[var(--text)]">{phraseHoverPreview.canonicalForm}</div>
-                  <div className="text-[10px] text-[var(--text-faint)]">In this sentence: {phraseHoverPreview.text}</div>
+                  <div className="text-xs text-[var(--text-faint)]">In this sentence: {phraseHoverPreview.text}</div>
                 </>
               ) : (
                 <div className="font-semibold text-[var(--text)]">{phraseHoverPreview.text}</div>
@@ -2257,7 +2280,7 @@ export default function DictationPage({ params }: PageProps) {
               )}
               {phraseHoverPreview.learningPattern && (
                 <div className="mt-1 border-t border-[var(--border)]/60 pt-1">
-                  <div className="text-[9px] font-bold uppercase tracking-widest text-[var(--text-faint)]">
+                  <div className="text-xs font-bold text-[var(--text-faint)]">
                     Pattern
                   </div>
                   <div className="break-words text-[var(--text-muted)]">{phraseHoverPreview.learningPattern}</div>
@@ -2280,7 +2303,7 @@ export default function DictationPage({ params }: PageProps) {
           >
             <span>
               Tip: press{" "}
-              <kbd className="rounded border border-[var(--border-strong)] bg-[var(--surface-2)] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--accent)]">
+              <kbd className="rounded border border-[var(--border-strong)] bg-[var(--surface-2)] px-1.5 py-0.5 font-mono text-xs font-semibold text-[var(--accent)]">
                 Shift + Space
               </kbd>{" "}
               to replay the sentence

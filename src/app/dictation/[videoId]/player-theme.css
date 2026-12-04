@@ -13,7 +13,8 @@
   --border-strong: rgba(255, 255, 255, 0.14);
   --text: #f4f4f6;
   --text-muted: #9a9aa6;
-  --text-faint: #6b6b76;
+  /* At least 4.9:1 on bg, surface and surface-2 (#6b6b76 was 3.18–3.76:1). */
+  --text-faint: #8a8a96;
   --accent: #f2a13d;
   --accent-strong: #d9860f;
   --accent-soft: rgba(242, 161, 61, 0.14);
