@@ -5,6 +5,7 @@ import type { ReactNode, RefObject } from "react";
 import { Check, Zap } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import HintDisplay from "@/components/HintDisplay";
+import { Skeleton, SkeletonLine } from "@/components/Skeleton";
 import type { AudioRecorderStatus, RecordedClip } from "@/hooks/useAudioRecorder";
 import type { EvaluationUiState } from "../../evaluationFeedback";
 import type { UXState, CheckAnswerResponse, HintLevel } from "@/lib/types";
@@ -27,6 +28,7 @@ export function DefaultLayout({
   showVideo,
   videoBlock,
   uxState,
+  practiceLoading = false,
   currentSegIdx,
   totalSegments,
   onReset,
@@ -58,6 +60,7 @@ export function DefaultLayout({
   handleReviewMouseUp,
   accuracy,
   translationText,
+  translationLoading = false,
   initialInputState,
   onRestoreConsumed,
   onInputStateChange,
@@ -90,6 +93,8 @@ export function DefaultLayout({
   showVideo: boolean;
   videoBlock: ReactNode;
   uxState: UXState;
+  /** Watch & listen / Shadowing while the transcript loads: the practice block's shape, in grey. */
+  practiceLoading?: boolean;
   currentSegIdx: number;
   totalSegments: number;
   onReset: () => void;
@@ -121,6 +126,8 @@ export function DefaultLayout({
   handleReviewMouseUp: (event: React.MouseEvent<HTMLDivElement>) => void;
   accuracy: number | null;
   translationText: string | undefined;
+  /** The translations are still on their way: the line keeps its place (2a). */
+  translationLoading?: boolean;
   initialInputState?: PersistedInputState | null;
   onRestoreConsumed?: () => void;
   onInputStateChange?: (state: PersistedInputState) => void;
@@ -163,6 +170,8 @@ export function DefaultLayout({
   const showMask = practiceMode === "easy" && subtitleVisibility.original !== "hide" && !!currentSegment;
   const maskBlurred = subtitleVisibility.original === "blur";
   const showTranslation = !!translationText && subtitleVisibility.translation !== "hide";
+  // Its line while the translation loads, so the sentence block doesn't grow when it arrives.
+  const holdTranslation = !translationText && translationLoading && subtitleVisibility.translation !== "hide";
 
   // Fits the English + Vietnamese pair inside the mobile transcript stage's
   // fixed height (shrinking font/gap, then falling back to internal scroll)
@@ -174,6 +183,7 @@ export function DefaultLayout({
     translationText,
     isDictationMode,
     showTranslation,
+    holdTranslation,
   ]);
 
   return (
@@ -208,6 +218,29 @@ export function DefaultLayout({
           </div>
         </div>
       </div>
+
+      {!isPracticing && practiceLoading && (
+        <>
+          {/* The practice block while the transcript loads: the same fixed-height
+              stage on a phone (the sentence and its translation as grey lines),
+              116px from md (the usual one-line sentence and translation), then
+              the coverage line (Watch & listen) and the control bar. */}
+          <div className="mobile-transcript-stage md:contents">
+            <div
+              aria-busy="true"
+              aria-label="Loading the transcript"
+              className="flex h-full flex-col items-center justify-center gap-2 md:h-[116px] md:pt-3.5"
+            >
+              <SkeletonLine dark height="h-9" width="w-4/5 max-w-xl" className="w-full justify-center" />
+              <SkeletonLine dark height="h-6" width="w-1/2 max-w-sm" className="w-full justify-center" />
+            </div>
+          </div>
+          <div className="mt-auto flex flex-col gap-2.5 pt-3">
+            {inputMode === "listening" && <SkeletonLine dark height="h-4" width="w-48" className="justify-center" />}
+            <Skeleton dark className="h-14 w-full shrink-0 rounded-[18px] md:h-[62px]" />
+          </div>
+        </>
+      )}
 
       {isPracticing && (
         <>
@@ -314,6 +347,7 @@ export function DefaultLayout({
             </div>
           </div>
 
+          {holdTranslation && <SkeletonLine dark height="h-6" width="w-1/2 max-w-sm" className="mx-auto mt-0 justify-center md:mt-1" />}
           {showTranslation && (
             <p
               className={clsx(

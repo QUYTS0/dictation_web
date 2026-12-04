@@ -142,6 +142,7 @@ export function RightPanelTabs({
   rightPanelTab,
   setRightPanelTab,
   scriptSegments,
+  scriptLoading = false,
   currentSegIdx,
   inputMode,
   onSeekToSegment,
@@ -185,6 +186,8 @@ export function RightPanelTabs({
   rightPanelTab: RightPanelTabValue;
   setRightPanelTab: (tab: RightPanelTabValue) => void;
   scriptSegments: TranscriptSegment[];
+  /** The transcript is still loading: the script list shows its placeholder. */
+  scriptLoading?: boolean;
   currentSegIdx: number;
   inputMode: InputMode;
   onSeekToSegment: (segmentIndex: number) => void;
@@ -333,6 +336,7 @@ export function RightPanelTabs({
         {rightPanelTab === "script" ? (
           <ScriptTab
             scriptSegments={scriptSegments}
+            scriptLoading={scriptLoading}
             currentSegIdx={currentSegIdx}
             inputMode={inputMode}
             onSeekToSegment={onSeekToSegment}

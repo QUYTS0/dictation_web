@@ -25,7 +25,6 @@ import {
   CircleX,
   ClipboardPaste,
   FileUp,
-  LoaderCircle,
   Mic,
   RefreshCw,
   RotateCw,
@@ -36,6 +35,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import YouTubePlayer from "@/components/YouTubePlayer";
 import UserButton from "@/components/UserButton";
 import { StatusCard } from "@/components/StatusCard";
+import { Skeleton, SkeletonLine } from "@/components/Skeleton";
 
 import { usePlayerStore } from "@/store/playerStore";
 import { useAuth, useRequireAuth } from "@/context/auth";
@@ -113,7 +113,7 @@ interface PageProps {
 
 export default function DictationPage({ params }: PageProps) {
   const { videoId } = use(params);
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const requireAuth = useRequireAuth();
 
   // Stores
@@ -224,6 +224,7 @@ export default function DictationPage({ params }: PageProps) {
   } = useDictationSession({
     videoId,
     user,
+    authLoading,
     autoEnterPaused: inputMode !== "dictation",
     inputMode,
     onServerLastMode: continuation ? undefined : applyServerMode,
@@ -1183,6 +1184,12 @@ export default function DictationPage({ params }: PageProps) {
   // to fill the column's remaining height.
   const isPracticing =
     uxState === "paused_waiting_input" || uxState === "checking_answer" || uxState === "playing";
+  // Watch & listen and Shadowing skip the ready card and land in practice,
+  // so while their transcript loads the practice block draws its own shape
+  // (.claude/practice-page-polish-plan.md, 2a); the layout around it is the
+  // practising one, so nothing moves when it arrives.
+  const practiceLoading = uxState === "loading_transcript" && inputMode !== "dictation";
+  const practiceShaped = isPracticing || practiceLoading;
 
   // One-time hint pointing new users at Shift+Space replay, shown the first
   // time the answer box appears in this browser (never again after that).
@@ -1316,6 +1323,8 @@ export default function DictationPage({ params }: PageProps) {
   }, [playbackRate, ytPlayerRef]);
 
   const workspaceTitle = transcriptTitle ?? `Video ${videoId}`;
+  /** In Dictation the ready card stands in for itself while the transcript loads (2a); the other modes skip it and go straight to practice. */
+  const readyCardLoading = uxState === "loading_transcript" && inputMode === "dictation";
 
   const isCheckingWorkspace = uxState === "checking_answer" && checkResult === null;
   const workspaceStatus: "idle" | "success" | "error" = checkResult
@@ -1381,7 +1390,16 @@ export default function DictationPage({ params }: PageProps) {
                   <ArrowLeft size={18} />
                 </Link>
                 <div className="min-w-0">
-                  <h1 className="truncate text-sm font-semibold leading-tight text-[var(--text)]">{workspaceTitle}</h1>
+                  <h1 className="truncate text-sm font-semibold leading-tight text-[var(--text)]">
+                    {uxState === "loading_transcript" && !transcriptTitle ? (
+                      <>
+                        <span className="sr-only">Loading the video…</span>
+                        <SkeletonLine dark height="h-[17.5px]" width="w-44 max-w-[40vw]" />
+                      </>
+                    ) : (
+                      workspaceTitle
+                    )}
+                  </h1>
                 </div>
               </div>
               <div className="flex shrink-0 items-center gap-2 sm:gap-3">
@@ -1494,7 +1512,7 @@ export default function DictationPage({ params }: PageProps) {
           transition={{ type: "tween", ease: "easeInOut", duration: 0.3 }}
           className={clsx(
             "flex flex-col md:min-h-0 md:overflow-y-auto md:overflow-x-hidden lg:h-full lg:min-w-0 lg:flex-1 lg:overflow-hidden",
-            (!isPracticing || reportOpen) && "md:flex-1",
+            (!practiceShaped || reportOpen) && "md:flex-1",
             isZenMode && "z-50"
           )}
         >
@@ -1558,7 +1576,7 @@ export default function DictationPage({ params }: PageProps) {
           <div
             className={clsx(
               "flex flex-col gap-2 pt-2 lg:pt-3",
-              isPracticing ? "lg:min-h-0 lg:flex-1" : "flex-shrink-0",
+              practiceShaped ? "lg:min-h-0 lg:flex-1" : "flex-shrink-0",
               (reportOpen || continuationIssue) && "hidden"
             )}
             data-testid="practice-area"
@@ -1569,6 +1587,7 @@ export default function DictationPage({ params }: PageProps) {
             showVideo={showVideo}
             videoBlock={videoBlock}
             uxState={uxState}
+            practiceLoading={practiceLoading}
             currentSegIdx={currentSegIdx}
             totalSegments={segments.length}
             onReset={() => {
@@ -1605,6 +1624,7 @@ export default function DictationPage({ params }: PageProps) {
             handleReviewMouseUp={handleReviewMouseUp}
             accuracy={sentenceAccuracy.percent}
             translationText={translationBySegmentIndex.get(currentSegIdx)}
+            translationLoading={scriptTranslationLoading}
             initialInputState={restoredInputState}
             onRestoreConsumed={consumeRestoredInputState}
             onInputStateChange={reportInputState}
@@ -1641,8 +1661,8 @@ export default function DictationPage({ params }: PageProps) {
           />
           </div>
 
-          {(!isPracticing || isZenMode || reportOpen) && (
-          <div className={clsx("py-3", (!isPracticing || reportOpen) && "lg:min-h-0 lg:flex-1 lg:overflow-y-auto")}>
+          {(!practiceShaped || isZenMode || reportOpen) && (
+          <div className={clsx("py-3", (!practiceShaped || reportOpen) && "lg:min-h-0 lg:flex-1 lg:overflow-y-auto")}>
           <div className="relative overflow-hidden bg-[var(--surface)] backdrop-blur-xl border border-[var(--border)] rounded-3xl p-4 flex flex-col gap-3 shadow-xl transition-all duration-300 ease-out text-[var(--text)]">
 
             {reportOpen && (
@@ -1678,10 +1698,6 @@ export default function DictationPage({ params }: PageProps) {
             )}
             {!reportOpen && (
             <>
-
-            {uxState === "loading_transcript" && (
-              <StatusCard icon={<LoaderCircle size={24} className="animate-spin motion-reduce:animate-none" />} title="Loading transcript…" description="Fetching transcript from the database." />
-            )}
 
             {uxState === "transcript_processing" && (
               <StatusCard
@@ -1805,9 +1821,29 @@ export default function DictationPage({ params }: PageProps) {
               </div>
             )}
 
-            {uxState === "transcript_ready" && segments.length > 0 && (
-              <div className="rounded-xl border border-[var(--green)]/40 bg-[var(--green)]/10 backdrop-blur-md p-4 flex flex-col gap-3 mb-4">
-                <p className="text-[var(--green)] font-semibold">Transcript ready - {segments.length} sentences</p>
+            {((uxState === "transcript_ready" && segments.length > 0) || readyCardLoading) && (
+              // While the transcript loads this card is its own placeholder
+              // (.claude/practice-page-polish-plan.md, 2a): the same text and
+              // layout, grey shapes for the count and the buttons, so nothing
+              // moves when it's ready. The buttons follow the resume check
+              // when it's in (it settles before the transcript is fetched);
+              // before that, a signed-in learner is assumed to be returning.
+              <div
+                aria-busy={readyCardLoading || undefined}
+                aria-label={readyCardLoading ? "Loading the transcript" : undefined}
+                className={clsx(
+                  "rounded-xl border backdrop-blur-md p-4 flex flex-col gap-3 mb-4 transition-colors",
+                  readyCardLoading ? "border-[var(--border)] bg-[var(--surface-glass)]" : "border-[var(--green)]/40 bg-[var(--green)]/10"
+                )}
+              >
+                {readyCardLoading ? (
+                  <SkeletonLine dark height="h-6" width="w-60 max-w-full" />
+                ) : (
+                  // Short enough for one line at 320px, as its placeholder is.
+                  <p className="text-[var(--green)] font-semibold">
+                    {segments.length} {segments.length === 1 ? "sentence" : "sentences"} ready
+                  </p>
+                )}
                 {resumeState?.status === "completed" ? (
                   <>
                     <p className="text-sm text-[var(--text-muted)]">
@@ -1815,46 +1851,59 @@ export default function DictationPage({ params }: PageProps) {
                         ? "You completed this round (it started before detailed tracking). Reopening it never restarts it — review it, practise more in it, or start a new round."
                         : "You completed this round. Reopening it never restarts it — review it, practice more in it, or start a new round."}
                     </p>
-                    <div className="mt-1 flex flex-wrap items-center gap-3">
+                    {readyCardLoading ? (
+                      <ReadyCardButtonsSkeleton count={3} />
+                    ) : (
+                    <div className={READY_BUTTONS}>
                       <button
                         onClick={handleOpenResultsFromPage}
-                        className="px-6 py-2 rounded-xl bg-[var(--accent)] text-[#1a1206] font-semibold text-sm hover:brightness-110 transition-colors"
+                        className="w-full sm:w-auto whitespace-nowrap px-6 py-2 rounded-xl bg-[var(--accent)] text-[#1a1206] font-semibold text-sm hover:brightness-110 transition-colors"
                       >
                         View round results
                       </button>
                       <button
                         onClick={() => reviewSegment(Math.min(Math.max(resumeState.currentSegmentIndex, 0), segments.length - 1))}
-                        className="px-4 py-2 rounded-xl border border-[var(--border)] text-[var(--text)] font-semibold text-sm hover:bg-white/10 transition-colors"
+                        className="w-full sm:w-auto whitespace-nowrap px-4 py-2 rounded-xl border border-[var(--border)] text-[var(--text)] font-semibold text-sm hover:bg-white/10 transition-colors"
                       >
                         Review sentences
                       </button>
-                      <button onClick={handlePracticeAgain} className="px-4 py-2 rounded-xl border border-[var(--border)] text-[var(--text)] font-semibold text-sm hover:bg-white/10 transition-colors">
+                      <button onClick={handlePracticeAgain} className="w-full sm:w-auto whitespace-nowrap px-4 py-2 rounded-xl border border-[var(--border)] text-[var(--text)] font-semibold text-sm hover:bg-white/10 transition-colors">
                         Practice again — new round
                       </button>
                     </div>
+                    )}
                   </>
                 ) : (
                   <>
                     <p className="text-sm text-[var(--text-muted)]">Press the button below to start. The video will play each sentence one at a time and pause so you can type what you heard.</p>
-                    <div className="flex items-center gap-3 mt-1">
+                    {readyCardLoading ? (
+                      <ReadyCardButtonsSkeleton count={resumeChecked ? (resumeState ? 2 : 1) : user || authLoading ? 2 : 1} />
+                    ) : (
+                    <div className={READY_BUTTONS}>
                       {resumeState ? (
                         <>
-                          <button onClick={handleResume} className="px-6 py-2 rounded-xl bg-[var(--accent)] text-[#1a1206] font-semibold text-sm hover:brightness-110 transition-colors">
+                          <button onClick={handleResume} className="w-full sm:w-auto whitespace-nowrap px-6 py-2 rounded-xl bg-[var(--accent)] text-[#1a1206] font-semibold text-sm hover:brightness-110 transition-colors">
                             Resume at sentence {resumeState.currentSegmentIndex + 1}
                           </button>
-                          <button onClick={handlePracticeAgain} className="px-4 py-2 rounded-xl border border-[var(--border)] text-[var(--text)] font-semibold text-sm hover:bg-white/10 transition-colors">
+                          <button onClick={handlePracticeAgain} className="w-full sm:w-auto whitespace-nowrap px-4 py-2 rounded-xl border border-[var(--border)] text-[var(--text)] font-semibold text-sm hover:bg-white/10 transition-colors">
                             Start new round
                           </button>
                         </>
                       ) : (
-                        <button onClick={handleStart} className="px-6 py-2 rounded-xl bg-[var(--accent)] text-[#1a1206] font-semibold text-sm hover:brightness-110 transition-colors">
+                        <button onClick={handleStart} className="w-full sm:w-auto whitespace-nowrap px-6 py-2 rounded-xl bg-[var(--accent)] text-[#1a1206] font-semibold text-sm hover:brightness-110 transition-colors">
                           Start Dictation
                         </button>
                       )}
                     </div>
+                    )}
                   </>
                 )}
-                {resumeLoading && <p className="text-xs text-[var(--text-muted)]">Checking for saved progress...</p>}
+                {resumeLoading && (
+                  // While the card is a placeholder its grey buttons already say it; a visible line would push the page down and back.
+                  <p role="status" className={readyCardLoading ? "sr-only" : "text-xs text-[var(--text-muted)]"}>
+                    Checking for saved progress…
+                  </p>
+                )}
                 {restartError && <p className="text-xs text-[var(--red)]" role="alert">{restartError}</p>}
               </div>
             )}
@@ -1932,6 +1981,7 @@ export default function DictationPage({ params }: PageProps) {
                   rightPanelTab={rightPanelTab}
                   setRightPanelTab={handleSelectRightPanelTab}
                   scriptSegments={segments}
+                  scriptLoading={uxState === "loading_transcript"}
                   currentSegIdx={currentSegIdx}
                   inputMode={inputMode}
                   onSeekToSegment={jumpToSegment}
@@ -2405,6 +2455,21 @@ export default function DictationPage({ params }: PageProps) {
           </motion.div>
         )}
       </AnimatePresence>
+    </div>
+  );
+}
+
+/** The ready card's buttons: one per row on a phone, a row from sm. */
+const READY_BUTTONS = "mt-1 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3";
+
+/** The ready card's buttons while the transcript loads, each the size of the real one. */
+function ReadyCardButtonsSkeleton({ count }: { count: number }) {
+  return (
+    <div className={READY_BUTTONS}>
+      {Array.from({ length: count }, (_, i) => (
+        // The first is the filled button (36px), the others are outlined (38px).
+        <Skeleton key={i} dark className={clsx("w-full rounded-xl", i === 0 ? "h-9 sm:w-48" : "h-[38px] sm:w-40")} />
+      ))}
     </div>
   );
 }

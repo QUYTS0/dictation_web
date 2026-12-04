@@ -90,6 +90,8 @@ export type RestartOutcome =
 interface UseDictationSessionOptions {
   videoId: string;
   user: User | null;
+  /** Sign-in is still being checked: until it settles, nobody is treated as a guest. */
+  authLoading?: boolean;
   /** When true, skip the "Start Dictation"/"Resume at sentence N" click-through
    *  screen entirely and land directly in a paused, ready-to-continue state as
    *  soon as the transcript is ready — used for Listening Mode entries, which
@@ -120,6 +122,7 @@ interface UseDictationSessionOptions {
 export function useDictationSession({
   videoId,
   user,
+  authLoading = false,
   autoEnterPaused = false,
   inputMode = "dictation",
   onServerLastMode,
@@ -1106,6 +1109,11 @@ export function useDictationSession({
   // sync effect above) happens to remember from this tab's last visit.
   useEffect(() => {
     if (resumeLoadedRef.current) return;
+    // Until sign-in settles, a signed-in learner looks like a guest: taking
+    // the guest path here fetched the current transcript, then the real
+    // resume check re-fetched the round's pinned revision (two loads, the
+    // page flickering between them). Wait instead.
+    if (authLoading) return;
     if (!user) {
       passiveSaveAllowedRef.current = true;
       resumeLoadedRef.current = true;
@@ -1178,7 +1186,7 @@ export function useDictationSession({
         setResumeChecked(true);
       });
     // requestedRoundId is fixed for the page's lifetime (read once from its URL).
-  }, [user, videoId, requestedRoundId]);
+  }, [user, authLoading, videoId, requestedRoundId]);
 
   // ---- Pause playback and autosave when the tab is hidden / page is being
   // closed. This must ONLY pause and persist — it must never call setUxState

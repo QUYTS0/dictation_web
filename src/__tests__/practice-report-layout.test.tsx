@@ -292,7 +292,8 @@ function route(path: string, method: string, body: unknown): Response {
 
 import DictationPage from "@/app/dictation/[videoId]/page";
 
-async function renderPage() {
+/** `waitForPlayer: false` for a page whose transcript is held back (the player comes with it). */
+async function renderPage({ waitForPlayer = true } = {}) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const params = Promise.resolve({ videoId: "vid1" });
   await act(async () => {
@@ -304,7 +305,7 @@ async function renderPage() {
       </QueryClientProvider>
     );
   });
-  await waitFor(() => expect(player()).toBeDefined());
+  if (waitForPlayer) await waitFor(() => expect(player()).toBeDefined());
   return qc;
 }
 
@@ -1048,5 +1049,54 @@ describe("Learning Reports P2 follow-up — the Round menu and the one new-round
     expect(reportView()).toBeInTheDocument();
     expect(window.confirm).not.toHaveBeenCalled();
     expect(writesTo("/api/session/restart")).toEqual([]);
+  });
+});
+
+describe("while the transcript loads (.claude/practice-page-polish-plan.md, 2a–2b)", () => {
+  /** Holds the transcript back until the test releases it. */
+  const holdTranscript = () => {
+    let release!: () => void;
+    const held = new Promise<Response>((resolve) => {
+      release = () => resolve(json({ status: "ready", segments: SEGMENTS, transcriptId: "rev-A", title: "Video one" }));
+    });
+    routeOverride = (path) => (path.startsWith("/api/transcript/vid1") ? held : null);
+    return () => act(async () => release());
+  };
+
+  it("Dictation: the ready card stands in for itself — no light card, no 'Video vid1', no 'not available' script", async () => {
+    resume = roundSession("active", "round-1");
+    const release = holdTranscript();
+    await renderPage({ waitForPlayer: false });
+
+    const card = await screen.findByLabelText("Loading the transcript");
+    expect(card).toHaveAttribute("aria-busy", "true");
+    expect(within(card).getByText(/Press the button below to start/)).toBeInTheDocument();
+    expect(screen.queryByText("Loading transcript…")).not.toBeInTheDocument();
+    expect(screen.queryByText("Video vid1")).not.toBeInTheDocument();
+    expect(screen.getByText("Loading the video…")).toHaveClass("sr-only");
+    expect(screen.getByLabelText("Loading the script")).toHaveAttribute("aria-busy", "true");
+    expect(screen.queryByText("Script is not available yet.")).not.toBeInTheDocument();
+
+    await release();
+    expect(await screen.findByText("4 sentences ready")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Resume at sentence 4" })).toBeInTheDocument();
+    expect(screen.queryByLabelText("Loading the transcript")).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Video one" })).toBeInTheDocument();
+  });
+
+  it("Watch & listen: the practice block's own shape (no ready card), then the sentence", async () => {
+    resume = roundSession("active", "round-1");
+    window.localStorage.setItem("dictation.input-mode.vid1", "listening");
+    const release = holdTranscript();
+    await renderPage({ waitForPlayer: false });
+
+    const placeholder = await within(practiceArea()).findByLabelText("Loading the transcript");
+    expect(placeholder).toHaveAttribute("aria-busy", "true");
+    expect(screen.queryByText(/Press the button below to start/)).not.toBeInTheDocument();
+    expect(screen.queryByText("Loading transcript…")).not.toBeInTheDocument();
+
+    await release();
+    await waitFor(() => expect(screen.queryByLabelText("Loading the transcript")).not.toBeInTheDocument());
+    expect(screen.queryByText(/Press the button below to start/)).not.toBeInTheDocument();
   });
 });

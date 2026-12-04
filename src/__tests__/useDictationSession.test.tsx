@@ -331,3 +331,41 @@ describe("useDictationSession — Resume/Start vs a concurrent transcript refetc
     expect(result.current.uxState).toBe("playing");
   });
 });
+
+type SessionProps = { videoId: string; user: User | null; authLoading: boolean };
+
+describe("useDictationSession — waits for sign-in before deciding who's a guest", () => {
+  it("while sign-in is checked nothing is fetched; then one resume check and one transcript load, pinned to the round", async () => {
+    apiMock.fetchResumeSession.mockResolvedValue(resumeWith({}));
+    apiMock.fetchTranscript.mockImplementation(async (_videoId, pinnedId) => readyResponse(pinnedId ?? "current"));
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const rendered = renderHook<ReturnType<typeof useDictationSession>, SessionProps>((props) => useDictationSession(props), {
+      wrapper: makeWrapper(queryClient),
+      initialProps: { videoId: "vid1", user: null, authLoading: true },
+    });
+    await act(async () => {});
+    // Before the fix a learner still signing in took the guest path: the current transcript, then the pinned one again.
+    expect(apiMock.fetchTranscript).not.toHaveBeenCalled();
+    expect(apiMock.fetchResumeSession).not.toHaveBeenCalled();
+    expect(rendered.result.current.uxState).toBe("loading_transcript");
+
+    rendered.rerender({ videoId: "vid1", user, authLoading: false });
+    await waitFor(() => expect(rendered.result.current.uxState).toBe("transcript_ready"));
+    expect(apiMock.fetchResumeSession).toHaveBeenCalledTimes(1);
+    expect(apiMock.fetchTranscript).toHaveBeenCalledTimes(1);
+    expect(apiMock.fetchTranscript.mock.calls[0][1]).toBe("rev-A");
+  });
+
+  it("a guest (sign-in settled, nobody signed in) still gets the current transcript without a resume check", async () => {
+    apiMock.fetchTranscript.mockImplementation(async (_videoId, pinnedId) => readyResponse(pinnedId ?? "current"));
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const rendered = renderHook<ReturnType<typeof useDictationSession>, SessionProps>((props) => useDictationSession(props), {
+      wrapper: makeWrapper(queryClient),
+      initialProps: { videoId: "vid1", user: null, authLoading: false },
+    });
+    await waitFor(() => expect(rendered.result.current.uxState).toBe("transcript_ready"));
+    expect(apiMock.fetchResumeSession).not.toHaveBeenCalled();
+    expect(apiMock.fetchTranscript).toHaveBeenCalledTimes(1);
+    expect(apiMock.fetchTranscript.mock.calls[0][1]).toBeUndefined();
+  });
+});

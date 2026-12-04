@@ -1,6 +1,6 @@
 # Practice page polish plan: `/dictation/[videoId]` (Dictation, Watch & listen, Shadowing)
 
-Status: **approved 2026-12-04 (§11: D1–D4 as proposed); phase 1 built 2026-12-04 (results below it).** Brings the practice page up to the polish of the Dashboard and the tabs (`dashboard-polish-plan.md`, `tabs-polish-plan.md`) and keeps their rules: no text below 12px, no all-caps labels, text at least 4.5:1, placeholders with the real shape, touch areas of at least 40px, icons instead of emoji, monospace for numbers only. It keeps the page's **dark/amber player theme** (`player-theme.css`, from `dictation-player-redesign-plan.md`, phases 1–2) and its layout; Theater and Focus layouts (that plan's phase 3) stay out.
+Status: **approved 2026-12-04 (§11: D1–D4 as proposed); phases 1 and 2 built 2026-12-04 (results below each).** Brings the practice page up to the polish of the Dashboard and the tabs (`dashboard-polish-plan.md`, `tabs-polish-plan.md`) and keeps their rules: no text below 12px, no all-caps labels, text at least 4.5:1, placeholders with the real shape, touch areas of at least 40px, icons instead of emoji, monospace for numbers only. It keeps the page's **dark/amber player theme** (`player-theme.css`, from `dictation-player-redesign-plan.md`, phases 1–2) and its layout; Theater and Focus layouts (that plan's phase 3) stay out.
 
 `/listening/[videoId]` redirects to `/dictation/[videoId]?mode=listening`: one page, three modes, so this plan covers all three. Shadowing needs a microphone and wasn't driven in the browser; it gets the shared fixes (phase 1) and is checked by its tests.
 
@@ -74,6 +74,14 @@ Check: text below 12px = 0, below 4.5:1 = 0, all-caps = 0 in every state walked 
 
 Check: layout shift while loading ≤ 0.006 at 320, 390, 768, 1024 and 1440px; no light card in any frame; "processing" and "failed" still say what's happening.
 
+**Results (2026-12-04).** Layout shift while loading (the tabs' simulated delays), each mode, 320 / 390 / 768 / 1024 / 1440px: **Dictation 0 / 0 / 0.005 / 0.003 / 0.001** (390px was 0.040); **Watch & listen 0 / 0 / 0.005 / 0.003 / 0.001** (was 0.047 / 0.055 / 0.132 at the first three); **Shadowing** the same (was 0.034 / 0.042 / 0.119). The same with reduced motion. No light box and no "Video vid0" in any frame.
+- **Dictation:** the ready card is its own placeholder: the same card and sentence, a grey bar for the count, grey buttons of the real ones' sizes (how many from the resume check when it's in, else two for a signed-in learner, one for a guest); it turns green when the transcript is in. Its buttons are one per row below 640px (full width, words on one line; before, "Resume at sentence 6" wrapped onto two lines beside "Start new round"), so the ready page is 24px taller at 390px. The title is "30 sentences ready" (was "Transcript ready - 30 sentences", two lines at 320px).
+- **Watch & listen and Shadowing** skip that card and land in practice, so their placeholder is the practice block's shape: the phone's fixed-height sentence area with grey lines, the coverage line (Watch & listen) and the control bar; the page around it is laid out as for practising.
+- **The title** is a grey line until the video's title arrives ("Loading the video…" for screen readers); **the script list** shows eight grey rows instead of "Script is not available yet."; **"Translating…"** above the list (it pushed the list down a line and back) is for screen readers only, each sentence's "…" already shows it; **the translation under the sentence** keeps its line with a grey bar until it arrives (it grew the block by 28px from 768px). **"Generating transcript…"** and the failed state are on dark cards (`StatusCard` now in the player's colours; it's only used here).
+- *Found and fixed while measuring:* **a signed-in learner's transcript loaded twice.** Before sign-in settled the page took the guest path and fetched the current transcript, then the resume check fetched the round's pinned revision again (the title and card flickered between the two). `useDictationSession` now waits for sign-in before deciding who's a guest: one resume check, one transcript load. The "Checking for saved progress…" line no longer appears and disappears under the placeholder (screen readers still hear it).
+
+Tests: `practice-report-layout.test.tsx` (Dictation: the card as its own placeholder, no "Video vid1", no "Script is not available yet.", then "4 sentences ready" and "Resume at sentence 4"; Watch & listen: the practice block's placeholder, no ready card), `useDictationSession.test.tsx` (nothing fetched while sign-in is checked, then one resume check and one pinned transcript load; a guest still gets the current transcript; the first fails without the fix).
+
 ## 5. Phase 3: answer feedback (the practice loop)
 
 - **3a. A verdict line under the input after Enter:** "Correct" (green, with a check) or "2 words to fix" (red), with the next step ("Press Enter for the next sentence" / "Fix the red words and press Enter, or use a hint"). It's read out to screen readers (`aria-live`). The red words in the input stay.
@@ -96,10 +104,12 @@ Check: every control in the header, the bar and the More sheet ≥ 40px at 320�
 
 ## 7. Phase 5: Settings
 
-- **Grouped:** **Practice** (mode: Watch & listen / Shadowing / Dictation, at the top; Easy / Hard; Auto-advance), **Display** (Audio mode and Zen mode as switches showing On/Off; video size), **Script** (load a file, versions, then the three Regenerate actions as quiet secondary buttons; "Regenerate script" and "Load a file", which replace the script and the session's progress, ask in the app's `ConfirmDialog` instead of the browser's plain `window.confirm()` they use today), **Keyboard shortcuts** (desktop only, closed until opened).
+- **Grouped:** **Practice** (mode: Watch & listen / Shadowing / Dictation, at the top; Easy / Hard; Auto-advance), **Display** (Hide video, a switch; video size), **Script** (load a file, versions, then the three Regenerate actions as quiet secondary buttons; "Regenerate script" and "Load a file", which replace the script and the session's progress, ask in the app's `ConfirmDialog` instead of the browser's plain `window.confirm()` they use today), **Keyboard shortcuts** (desktop only, closed until opened).
+- **Audio mode becomes "Hide video"** (D5): a switch showing On/Off, remembered per learner (today it resets on every visit), and the hidden video shrinks to a thin bar with the play position instead of a 16:9 dark cover, so a phone gains about 210px above the input. Why keep it: many videos have subtitles burned into the picture, and lips can be read; hiding the video makes the learner listen.
+- **Zen mode goes** (D5): Fullscreen (header), the Large video size and the panel toggle already do what it does. Removed: the Settings button, the Z shortcut and Esc to leave it (and their lines in the shortcut lists), the darkened backdrop, its exit button, `RoundMenu`'s "zen" style and the panel's Zen positions (about 38 places across `page.tsx`, `DefaultLayout`, `RoundMenu`, `SettingsDrawer`, `useKeyboardShortcuts`, `ProgressBar`); tests updated (`practice-report-layout`, `resumePlayback`, `roundMenu`). A learner who used it loses the one-key "everything out of the way": see D6.
 - Segments and switches 40px tall on touch screens; section labels per phase 1; the mode cards no longer a card inside the drawer.
 
-Check: every setting does what it did (tests per control); Settings fits a 390×844 phone without the mode switch being below the fold.
+Check: every setting does what it did (tests per control); Hide video is remembered across visits and its bar keeps the page from jumping; nothing refers to Zen mode any more (code, shortcut lists, tests); Settings fits a 390×844 phone without the mode switch being below the fold.
 
 ## 8. Phase 6: side panel
 
@@ -131,3 +141,5 @@ Check: the three tabs at 390 and 1440px: text, contrast, touch areas; jumping to
 | D2 | Hint: one tap shows the first letters (3c), or keep "Need a hint? → Show hint"? | **One tap** |
 | D3 | Back arrow: back to where you came from, or always the Dashboard? | **Where you came from** (My Learning when you started there), the Dashboard when opened directly |
 | D4 | Panel tabs: names with the icons, or icons only as now? | **Names** ("Script", "Words 5", "Sentences 2") |
+| D5 | Audio mode and Zen mode: worth keeping? | **Approved 2026-12-04:** keep Audio mode as a remembered "Hide video" switch that shrinks the video to a bar; remove Zen mode (duplicates Fullscreen, Large and the panel toggle) (§7) |
+| D6 | Should Fullscreen also hide the top bar (what Zen mode added)? | **Yes** (2026-12-04): one button clears the screen |

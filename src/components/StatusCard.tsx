@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { clsx } from "clsx";
 
+/** A status message on the practice page ("Generating transcript…"), in the player's dark colours. */
 export function StatusCard({
   icon,
   title,
@@ -23,21 +24,19 @@ export function StatusCard({
     <div
       role={error ? "alert" : pulse ? "status" : undefined}
       className={clsx(
-        "flex flex-col gap-2 rounded-xl border p-5 shadow-sm backdrop-blur-md",
-        error
-          ? "border-red-300/60 bg-red-50/50"
-          : "border-white/60 bg-white/50",
+        "flex flex-col gap-2 rounded-xl border p-5 backdrop-blur-md",
+        error ? "border-[var(--red)]/40 bg-[var(--red)]/10" : "border-[var(--border)] bg-[var(--surface-glass)]",
         pulse && "animate-pulse"
       )}
     >
-      <span className="text-slate-500" aria-hidden="true">{icon}</span>
-      <p className="font-semibold text-slate-800">{title}</p>
-      <p className="text-sm text-slate-500">{description}</p>
+      <span className={error ? "text-[var(--red)]" : "text-[var(--accent)]"} aria-hidden="true">{icon}</span>
+      <p className="font-semibold text-[var(--text)]">{title}</p>
+      <p className="text-sm text-[var(--text-muted)]">{description}</p>
       {onRetry && (
         <button
           type="button"
           onClick={onRetry}
-          className="self-start rounded-lg border border-red-300 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50 transition-colors"
+          className="self-start rounded-lg border border-[var(--red)]/40 px-3 py-1.5 text-xs font-semibold text-[var(--red)] hover:bg-[var(--red)]/10 transition-colors"
         >
           {retryLabel}
         </button>

@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { clsx } from "clsx";
 import { Eye } from "lucide-react";
+import { Skeleton, SkeletonLine } from "@/components/Skeleton";
 import type { TranscriptSegment, VocabHighlightPhrase } from "@/lib/types";
 import { buildScriptRenderItems, formatSegmentTimestamp } from "../helpers";
 import type { InputMode } from "../types";
@@ -24,6 +25,7 @@ function computeAnchoredScrollTop(container: HTMLElement, activeCard: HTMLElemen
 
 export function ScriptTab({
   scriptSegments,
+  scriptLoading = false,
   currentSegIdx,
   inputMode,
   onSeekToSegment,
@@ -42,6 +44,7 @@ export function ScriptTab({
   handlePhraseTap,
 }: {
   scriptSegments: TranscriptSegment[];
+  scriptLoading?: boolean;
   currentSegIdx: number;
   inputMode: InputMode;
   onSeekToSegment: (segmentIndex: number) => void;
@@ -132,7 +135,9 @@ export function ScriptTab({
   return (
     <>
       {scriptTranslationLoading && (
-        <p className="text-xs text-[var(--text-muted)]">Translating…</p>
+        <p role="status" className="sr-only">
+          Translating…
+        </p>
       )}
       {scriptTranslationError && (
         <p className="text-xs text-[var(--red)]">Couldn&apos;t load translation.</p>
@@ -140,7 +145,9 @@ export function ScriptTab({
       {vocabHighlightsError && (
         <p className="text-xs text-[var(--text-faint)]">Vocab highlighting is unavailable right now.</p>
       )}
-      {scriptSegments.length === 0 ? (
+      {scriptSegments.length === 0 && scriptLoading ? (
+        <ScriptListSkeleton />
+      ) : scriptSegments.length === 0 ? (
         <p className="text-xs text-[var(--text-muted)]">Script is not available yet.</p>
       ) : (
         <div
@@ -287,5 +294,25 @@ export function ScriptTab({
         </p>
       )}
     </>
+  );
+}
+
+/**
+ * The script list while the transcript loads (.claude/practice-page-polish-plan.md,
+ * 2a): rows of the real rows' padding and line heights, the label, a sentence
+ * of two lines and its translation.
+ */
+function ScriptListSkeleton() {
+  return (
+    <div aria-busy="true" aria-label="Loading the script" className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden pr-1">
+      {Array.from({ length: 8 }, (_, i) => (
+        <div key={i} className="rounded-xl border border-transparent p-2.5">
+          <SkeletonLine dark height="h-4" width="w-28" className="mb-0.5" />
+          <SkeletonLine dark height="h-[22px]" width="w-full" />
+          {i % 2 === 0 && <SkeletonLine dark height="h-[22px]" width="w-2/3" />}
+          <Skeleton dark className="mt-2.5 h-3 w-1/2" />
+        </div>
+      ))}
+    </div>
   );
 }
