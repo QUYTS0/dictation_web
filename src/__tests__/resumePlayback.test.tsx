@@ -206,8 +206,6 @@ function Harness({ videoId, user, mode }: { videoId: string; user: User | null; 
     onSkip: handleSkip,
     onTogglePlayback: handleTogglePlayback,
     isListeningMode: mode !== "dictation",
-    isZenMode: false,
-    onZenModeChange: () => {},
   });
   return (
     <>

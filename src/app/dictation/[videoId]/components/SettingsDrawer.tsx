@@ -1,13 +1,12 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { clsx } from "clsx";
-import { FileUp, Mic, Sparkles, Volume2, VolumeX, X } from "lucide-react";
+import { ChevronDown, FileText, FileUp, GraduationCap, History, Keyboard, Monitor, RefreshCw, X, type LucideIcon } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { DICTATION_SHORTCUTS, GENERAL_SHORTCUTS, SHADOWING_SHORTCUTS } from "../constants";
-import { ModeSwitcher } from "./ModeSwitcher";
 import type { PracticeQuotaState } from "../usePracticeEvaluation";
-import type { InputMode, ShortcutEntry } from "../types";
+import type { PracticeMode, ShortcutEntry, VideoSizeMode } from "../types";
 
 /** Compact "{h}h {m}m"/"{m}m {ss}s"/"{s}s" duration — mirrors the same
  *  formatter used in EvaluationTab so the two Azure-usage surfaces (the
@@ -26,6 +25,9 @@ function formatCompactDuration(totalSeconds: number): string {
   return remMinutes === 0 ? `${hours}h` : `${hours}h ${remMinutes}m`;
 }
 
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), textarea, input, select, summary, [tabindex]:not([tabindex="-1"])';
+
 function ShortcutGroup({ title, shortcuts }: { title: string; shortcuts: ShortcutEntry[] }) {
   return (
     <div>
@@ -43,35 +45,160 @@ function ShortcutGroup({ title, shortcuts }: { title: string; shortcuts: Shortcu
     </div>
   );
 }
-import type { PracticeMode, VideoSizeMode } from "../types";
 
-const FOCUSABLE_SELECTOR =
-  'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
+/** A group of settings: its heading (amber, with an icon) over the card that holds its rows. */
+function Section({ title, icon: Icon, children }: { title: string; icon: LucideIcon; children: React.ReactNode }) {
+  const id = useId();
+  return (
+    <section aria-labelledby={id} className="flex flex-col gap-2">
+      <h3 id={id} className={GROUP_HEADING}>
+        <Icon size={16} aria-hidden="true" className="shrink-0" />
+        {title}
+      </h3>
+      {children}
+    </section>
+  );
+}
+
+const GROUP_HEADING = "flex items-center gap-1.5 px-1 text-sm font-bold text-[var(--accent)]";
+
+/** A group's settings, one row each, a line between them. */
+function Card({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col divide-y divide-[var(--border)] overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface-2)]">
+      {children}
+    </div>
+  );
+}
+
+/** An on/off setting: its state shows in the track, and screen readers hear it as a switch. */
+function SettingSwitch({
+  label,
+  description,
+  checked,
+  onChange,
+}: {
+  label: string;
+  description?: string;
+  checked: boolean;
+  onChange: (value: boolean) => void;
+}) {
+  const id = useId();
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-labelledby={`${id}-label`}
+      aria-describedby={description ? `${id}-description` : undefined}
+      onClick={() => onChange(!checked)}
+      className="flex min-h-12 w-full items-center gap-3 px-3 py-2.5 text-left transition-colors hover:bg-white/5"
+    >
+      <span className="min-w-0 flex-1">
+        <span id={`${id}-label`} className="block text-sm font-semibold text-[var(--text)]">
+          {label}
+        </span>
+        {description && (
+          <span id={`${id}-description`} className="mt-0.5 block text-xs leading-snug text-[var(--text-muted)]">
+            {description}
+          </span>
+        )}
+      </span>
+      <span
+        aria-hidden="true"
+        className={clsx(
+          "relative h-6 w-10 shrink-0 rounded-full border transition-colors",
+          checked ? "border-[var(--accent)] bg-[var(--accent)]" : "border-[var(--border-strong)] bg-[var(--surface)]"
+        )}
+      >
+        <span
+          className={clsx(
+            "absolute left-0.5 top-0.5 h-[18px] w-[18px] rounded-full transition-transform",
+            checked ? "translate-x-4 bg-[#1a1206]" : "bg-[var(--text-muted)]"
+          )}
+        />
+      </span>
+    </button>
+  );
+}
+
+/** Two or three choices side by side, one of them chosen. */
+function Segmented<T extends string>({
+  label,
+  description,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  description?: string;
+  value: T;
+  options: { value: T; label: string }[];
+  onChange: (value: T) => void;
+}) {
+  const id = useId();
+  return (
+    <div className="flex flex-col gap-2 px-3 py-3">
+      <p id={`${id}-label`} className="text-sm font-semibold text-[var(--text)]">
+        {label}
+      </p>
+      <div
+        role="radiogroup"
+        aria-labelledby={`${id}-label`}
+        aria-describedby={description ? `${id}-description` : undefined}
+        className="flex items-center rounded-full border border-[var(--border)] bg-[var(--surface)] p-1"
+      >
+        {options.map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            role="radio"
+            aria-checked={value === option.value}
+            onClick={() => onChange(option.value)}
+            className={clsx(
+              "min-h-8 flex-1 rounded-full px-3 text-xs font-semibold transition-colors pointer-coarse:min-h-10",
+              value === option.value ? "bg-[var(--accent)] text-[#1a1206]" : "text-[var(--text-muted)] hover:bg-white/10"
+            )}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+      {description && (
+        <p id={`${id}-description`} className="text-xs leading-snug text-[var(--text-muted)]">
+          {description}
+        </p>
+      )}
+    </div>
+  );
+}
+
+const SCRIPT_ROW =
+  "flex min-h-12 w-full items-center gap-2.5 px-3 py-2.5 text-left text-sm font-semibold text-[var(--text)] transition-colors hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-50";
+const ROW_ICON = "shrink-0 text-[var(--text-muted)]";
 
 /**
- * Settings drawer consolidating controls that don't need to be one tap away:
- * Audio mode, Zen mode, video size, auto-advance, practice mode, input mode
- * (Dictation/Listening), and the sound-effect toggle. Playback speed lives
- * on the control bar itself instead — it's used often enough to want in one tap.
- * Renders as a floating right-side panel on desktop/tablet and (via the
- * same positioning classes, which collapse to a near-full-width card below
- * `md`) a full-width panel on mobile, where it's reached from the top nav's
- * Settings button.
+ * Settings (practice plan, phase 5): Practice (difficulty, auto-advance,
+ * sounds, Shadowing's word match; the mode is on the control bar, in More on
+ * a phone, and on the ready card), Display (Hide video, video size), Script
+ * (load a file, versions, then the regenerate actions, quiet because they
+ * cost AI calls and replace data) and, on wide screens, the keyboard
+ * shortcuts, closed until opened. Playback speed lives on the control bar
+ * instead: it's used often enough to want in one tap. A floating right-side
+ * panel; near full width below `md`.
  */
 export function SettingsDrawer({
   open,
   onClose,
-  showVideo,
-  onToggleAudioMode,
-  onActivateZenMode,
+  suspended = false,
+  hideVideo,
+  onHideVideoChange,
   videoSizeMode,
   setVideoSizeMode,
   autoAdvance,
   setAutoAdvance,
   practiceMode,
   setPracticeMode,
-  inputMode,
-  onSelectInputMode,
   soundEnabled,
   onToggleSound,
   autoWordMatch,
@@ -95,17 +222,16 @@ export function SettingsDrawer({
 }: {
   open: boolean;
   onClose: () => void;
-  showVideo: boolean;
-  onToggleAudioMode: () => void;
-  onActivateZenMode: () => void;
+  /** A confirmation opened from here is showing: Escape and Tab are its, not the drawer's. */
+  suspended?: boolean;
+  hideVideo: boolean;
+  onHideVideoChange: (value: boolean) => void;
   videoSizeMode: VideoSizeMode;
   setVideoSizeMode: (mode: VideoSizeMode) => void;
   autoAdvance: boolean;
   setAutoAdvance: (updater: (prev: boolean) => boolean) => void;
   practiceMode: PracticeMode;
   setPracticeMode: (mode: PracticeMode) => void;
-  inputMode: InputMode;
-  onSelectInputMode: (mode: InputMode) => void;
   soundEnabled: boolean;
   onToggleSound: () => void;
   autoWordMatch: boolean;
@@ -123,6 +249,7 @@ export function SettingsDrawer({
   regenerateVocabHighlights: () => void;
   regeneratingHighlights: boolean;
   regenerateHighlightsError: string | null;
+  /** Asks first (the page's confirmation): it replaces the script and the session's progress. */
   onRegenerateScript: () => void;
   regenerating: boolean;
   regenerateError: string | null;
@@ -131,6 +258,7 @@ export function SettingsDrawer({
    *  needed to pick it up. Null when there's nothing to report. */
   pendingRevisionNotice: string | null;
   onDismissPendingRevisionNotice: () => void;
+  /** Asks first when there's a script to replace. */
   onLoadSrtFile: () => void;
   srtParsing: boolean;
   srtUploadError: string | null;
@@ -140,6 +268,10 @@ export function SettingsDrawer({
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
   const previouslyFocusedRef = useRef<HTMLElement | null>(null);
+  const suspendedRef = useRef(suspended);
+  useEffect(() => {
+    suspendedRef.current = suspended;
+  }, [suspended]);
 
   useEffect(() => {
     if (!open) return;
@@ -148,6 +280,7 @@ export function SettingsDrawer({
     firstFocusable?.focus();
 
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (suspendedRef.current) return;
       if (e.key === "Escape") {
         e.preventDefault();
         onClose();
@@ -155,7 +288,9 @@ export function SettingsDrawer({
       }
       if (e.key !== "Tab" || !panelRef.current) return;
 
-      const focusable = Array.from(panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
+      const focusable = Array.from(panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+        (el) => el.getClientRects().length > 0
+      );
       if (focusable.length === 0) return;
 
       const first = focusable[0];
@@ -201,242 +336,170 @@ export function SettingsDrawer({
             className="fixed right-4 top-4 bottom-4 z-[75] flex w-[360px] max-w-[calc(100vw-2rem)] flex-col gap-5 overflow-y-auto rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-2xl backdrop-blur-xl text-[var(--text)]"
           >
             <div className="flex items-center justify-between">
-              <h2 id="settings-drawer-title" className="text-sm font-semibold text-[var(--text)]">
+              <h2 id="settings-drawer-title" className="text-base font-semibold text-[var(--text)]">
                 Settings
               </h2>
               <button
                 type="button"
                 onClick={onClose}
-                className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-white/10"
+                className="tap flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-white/10"
                 aria-label="Close settings"
               >
                 <X size={16} />
               </button>
             </div>
 
-            <div className="flex flex-col gap-2">
-              <button
-                onClick={onToggleAudioMode}
-                className="flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-glass)] px-3 py-2 text-xs font-bold text-[var(--text-muted)] hover:bg-white/10 transition-colors"
-              >
-                <Sparkles size={14} className="text-[var(--accent)]" />
-                {showVideo ? "Audio Mode" : "Exit Audio Mode"}
-              </button>
-              <button
-                onClick={onActivateZenMode}
-                className="flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-glass)] px-3 py-2 text-xs font-bold text-[var(--text-muted)] hover:bg-white/10 transition-colors"
-              >
-                <Sparkles size={14} className="text-[var(--accent)]" />
-                Zen Mode
-              </button>
-            </div>
-
-            <div>
-              <p className="mb-1.5 text-xs font-semibold text-[var(--text-faint)]">Video size</p>
-              <div className="flex items-center rounded-full border border-[var(--border)] bg-[var(--surface-2)] p-1 shadow-sm">
-                <button
-                  onClick={() => setVideoSizeMode("standard")}
-                  className={clsx(
-                    "flex-1 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors",
-                    videoSizeMode === "standard" ? "bg-[var(--accent)] text-[#1a1206]" : "text-[var(--text-muted)] hover:bg-white/10"
-                  )}
-                >
-                  Standard
-                </button>
-                <button
-                  onClick={() => setVideoSizeMode("large")}
-                  className={clsx(
-                    "flex-1 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors",
-                    videoSizeMode === "large" ? "bg-[var(--accent)] text-[#1a1206]" : "text-[var(--text-muted)] hover:bg-white/10"
-                  )}
-                >
-                  Large
-                </button>
-              </div>
-            </div>
-
-            <button
-              onClick={() => setAutoAdvance((v) => !v)}
-              title="Auto-submit as soon as your typed text matches the sentence"
-              className={clsx(
-                "flex items-center justify-between rounded-xl border px-4 py-3 text-sm font-semibold transition-colors",
-                autoAdvance
-                  ? "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]"
-                  : "border-[var(--border)] bg-[var(--surface-glass)] text-[var(--text-muted)]"
+            <Section title="Practice" icon={GraduationCap}>
+              <Card>
+              <Segmented
+                label="Difficulty"
+                description="Easy shows each word's shape as you type; Hard hides it until you ask for a hint."
+                value={practiceMode}
+                options={[
+                  { value: "easy", label: "Easy" },
+                  { value: "hard", label: "Hard" },
+                ]}
+                onChange={setPracticeMode}
+              />
+                <SettingSwitch
+                  label="Auto-advance"
+                  description="Check the answer as soon as what you type matches the sentence."
+                  checked={autoAdvance}
+                  onChange={(value) => setAutoAdvance(() => value)}
+                />
+                <SettingSwitch label="Sound effects" checked={soundEnabled} onChange={onToggleSound} />
+                <SettingSwitch
+                  label="Auto Word Match"
+                  description="In Shadowing, compare what you said with the script right after you record. Uses your browser's speech recognition: free, but not in every browser."
+                  checked={autoWordMatch}
+                  onChange={onToggleAutoWordMatch}
+                />
+              {practiceQuota?.engineConfigured && (
+                <div className="flex flex-col gap-1 px-3 py-3">
+                  <p className="text-xs font-semibold text-[var(--text)]">Pronunciation evaluation usage</p>
+                  <p className="text-sm font-semibold text-[var(--text)] tabular-nums">
+                    {formatCompactDuration(practiceQuota.usedSec)} / {formatCompactDuration(practiceQuota.limitSec)} this
+                    month
+                  </p>
+                  <p className="text-xs leading-snug text-[var(--text-muted)]">
+                    Shared across everyone using this site, not tracked per person or device — the monthly free Azure
+                    Pronunciation Assessment quota resets at the start of each calendar month.
+                  </p>
+                </div>
               )}
-            >
-              <span className="flex items-center gap-2">
-                <Sparkles size={16} className="text-[var(--accent)]" />
-                Auto-advance
-              </span>
-              <span>{autoAdvance ? "On" : "Off"}</span>
-            </button>
+              </Card>
+            </Section>
 
-            <div>
-              <p className="mb-1.5 text-xs font-semibold text-[var(--text-faint)]">Practice mode</p>
-              <div
-                className="flex items-center rounded-full border border-[var(--border)] bg-[var(--surface-2)] p-1 shadow-sm"
-                title="Easy mode always shows the sentence's word/letter shape. Hard mode hides it until you ask for a hint."
-              >
-                <button
-                  onClick={() => setPracticeMode("easy")}
-                  className={clsx(
-                    "flex-1 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors",
-                    practiceMode === "easy" ? "bg-[var(--accent)] text-[#1a1206]" : "text-[var(--text-muted)] hover:bg-white/10"
-                  )}
-                >
-                  Easy
-                </button>
-                <button
-                  onClick={() => setPracticeMode("hard")}
-                  className={clsx(
-                    "flex-1 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors",
-                    practiceMode === "hard" ? "bg-[var(--accent)] text-[#1a1206]" : "text-[var(--text-muted)] hover:bg-white/10"
-                  )}
-                >
-                  Hard
-                </button>
-              </div>
-            </div>
+            <Section title="Display" icon={Monitor}>
+              <Card>
+              <SettingSwitch
+                label="Hide video"
+                description="Listen without the picture (no subtitles or lips to read). The video is covered and plays on."
+                checked={hideVideo}
+                onChange={onHideVideoChange}
+              />
+              <Segmented
+                label="Video size"
+                value={videoSizeMode}
+                options={[
+                  { value: "standard", label: "Standard" },
+                  { value: "large", label: "Large" },
+                ]}
+                onChange={setVideoSizeMode}
+              />
+              </Card>
+            </Section>
 
-            <div>
-              <p className="mb-1.5 text-xs font-semibold text-[var(--text-faint)]">Script</p>
-              <div className="flex flex-col gap-2">
+            <Section title="Script" icon={FileText}>
+              <Card>
                 <button
-                  onClick={regenerateTranslation}
-                  disabled={regeneratingTranslation}
-                  title="Re-translate this video's script if the Vietnamese doesn't match the English"
-                  className="rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-2 text-xs font-semibold text-[var(--accent)] hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {regeneratingTranslation ? "Regenerating translation…" : "Regenerate translation"}
-                </button>
-                <button
-                  onClick={regenerateVocabHighlights}
-                  disabled={regeneratingHighlights}
-                  title="Re-run difficult-word highlighting for this video's script"
-                  className="rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-2 text-xs font-semibold text-[var(--accent)] hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {regeneratingHighlights ? "Regenerating highlights…" : "Regenerate vocabulary highlights"}
-                </button>
-                <button
-                  onClick={onRegenerateScript}
-                  disabled={regenerating}
-                  title="Re-fetch this video's script from YouTube's captions if it doesn't match the audio"
-                  className="rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-2 text-xs font-semibold text-[var(--accent)] hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {regenerating ? "Regenerating…" : "Regenerate script"}
-                </button>
-                <button
+                  type="button"
                   onClick={onLoadSrtFile}
                   disabled={srtParsing}
                   title="Replace this video's script by loading a .srt or .vtt subtitle file"
-                  className="rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-xs font-semibold text-[var(--text-muted)] hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50"
+                  className={SCRIPT_ROW}
                 >
-                  {srtParsing ? (
-                    "Loading…"
-                  ) : (
-                    <>
-                      <FileUp size={14} aria-hidden="true" className="mr-1.5 inline-block align-[-2px]" />
-                      Load .srt/.vtt file
-                    </>
-                  )}
+                  <FileUp size={14} aria-hidden="true" className={ROW_ICON} />
+                  {srtParsing ? "Loading…" : "Load a .srt or .vtt file"}
                 </button>
                 {onOpenScriptVersions && (
                   <button
+                    type="button"
                     onClick={onOpenScriptVersions}
                     title="See every version of this video's script, what uses each one, and preview them"
-                    className="rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-xs font-semibold text-[var(--text-muted)] hover:bg-white/10"
+                    className={SCRIPT_ROW}
                   >
+                    <History size={14} aria-hidden="true" className={ROW_ICON} />
                     Script versions
                   </button>
                 )}
-                {regenerateError && <p className="text-xs text-[var(--red)]">{regenerateError}</p>}
-                {pendingRevisionNotice && (
-                  <p className="flex items-center justify-between gap-2 text-xs text-[var(--accent)]">
-                    <span>{pendingRevisionNotice}</span>
-                    <button
-                      type="button"
-                      onClick={onDismissPendingRevisionNotice}
-                      className="shrink-0 text-[var(--text-muted)] hover:text-[var(--text)]"
-                    >
-                      Dismiss
-                    </button>
-                  </p>
-                )}
-                {srtUploadError && <p className="text-xs text-[var(--red)]">{srtUploadError}</p>}
-                {regenerateTranslationError && <p className="text-xs text-[var(--red)]">{regenerateTranslationError}</p>}
-                {regenerateHighlightsError && <p className="text-xs text-[var(--red)]">{regenerateHighlightsError}</p>}
-              </div>
-            </div>
-
-            <div>
-              <p className="mb-1.5 text-xs font-semibold text-[var(--text-faint)]">Practice input mode</p>
-              <ModeSwitcher inputMode={inputMode} onSelectMode={onSelectInputMode} />
-            </div>
-
-            <button
-              onClick={onToggleSound}
-              className={clsx(
-                "flex items-center justify-between rounded-xl border px-4 py-3 text-sm font-semibold transition-colors",
-                soundEnabled
-                  ? "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]"
-                  : "border-[var(--border)] bg-[var(--surface-glass)] text-[var(--text-muted)]"
+              </Card>
+              <p className="mt-1 px-1 text-xs leading-snug text-[var(--text-muted)]">
+                If the script, its translation or its highlighted words look wrong, make them again:
+              </p>
+              <Card>
+                <button
+                  type="button"
+                  onClick={regenerateTranslation}
+                  disabled={regeneratingTranslation}
+                  title="Re-translate this video's script if the Vietnamese doesn't match the English"
+                  className={SCRIPT_ROW}
+                >
+                  <RefreshCw size={14} aria-hidden="true" className={ROW_ICON} />
+                  {regeneratingTranslation ? "Regenerating translation…" : "Regenerate translation"}
+                </button>
+                <button
+                  type="button"
+                  onClick={regenerateVocabHighlights}
+                  disabled={regeneratingHighlights}
+                  title="Re-run difficult-word highlighting for this video's script"
+                  className={SCRIPT_ROW}
+                >
+                  <RefreshCw size={14} aria-hidden="true" className={ROW_ICON} />
+                  {regeneratingHighlights ? "Regenerating highlights…" : "Regenerate vocabulary highlights"}
+                </button>
+                <button
+                  type="button"
+                  onClick={onRegenerateScript}
+                  disabled={regenerating}
+                  title="Re-fetch this video's script from YouTube's captions if it doesn't match the audio"
+                  className={SCRIPT_ROW}
+                >
+                  <RefreshCw size={14} aria-hidden="true" className={ROW_ICON} />
+                  {regenerating ? "Regenerating…" : "Regenerate script"}
+                </button>
+              </Card>
+              {regenerateError && <p className="text-xs text-[var(--red)]">{regenerateError}</p>}
+              {pendingRevisionNotice && (
+                <p className="flex items-center justify-between gap-2 text-xs text-[var(--accent)]">
+                  <span>{pendingRevisionNotice}</span>
+                  <button
+                    type="button"
+                    onClick={onDismissPendingRevisionNotice}
+                    className="tap shrink-0 text-[var(--text-muted)] hover:text-[var(--text)]"
+                  >
+                    Dismiss
+                  </button>
+                </p>
               )}
-            >
-              <span className="flex items-center gap-2">
-                {soundEnabled ? <Volume2 size={16} className="text-[var(--accent)]" /> : <VolumeX size={16} />}
-                Sound effects
-              </span>
-              <span>{soundEnabled ? "On" : "Off"}</span>
-            </button>
+              {srtUploadError && <p className="text-xs text-[var(--red)]">{srtUploadError}</p>}
+              {regenerateTranslationError && <p className="text-xs text-[var(--red)]">{regenerateTranslationError}</p>}
+              {regenerateHighlightsError && <p className="text-xs text-[var(--red)]">{regenerateHighlightsError}</p>}
+            </Section>
 
-            <div className="flex flex-col gap-1.5">
-              <button
-                onClick={onToggleAutoWordMatch}
-                className={clsx(
-                  "flex items-center justify-between rounded-xl border px-4 py-3 text-sm font-semibold transition-colors",
-                  autoWordMatch
-                    ? "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]"
-                    : "border-[var(--border)] bg-[var(--surface-glass)] text-[var(--text-muted)]"
-                )}
-              >
-                <span className="flex items-center gap-2">
-                  <Mic size={16} className={autoWordMatch ? "text-[var(--accent)]" : undefined} />
-                  Auto Word Match
-                </span>
-                <span>{autoWordMatch ? "On" : "Off"}</span>
-              </button>
-              <p className="px-1 text-xs leading-snug text-[var(--text-faint)]">
-                In Shadowing, automatically compares what your browser&apos;s speech recognition heard against the
-                script right after you record. Uses your browser&apos;s built-in (vendor) speech service — free, but
-                not available in every browser.
-              </p>
-            </div>
-
-            {practiceQuota?.engineConfigured && (
-              <div className="flex flex-col gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-4 py-3">
-                <p className="text-xs font-semibold text-[var(--text)]">Pronunciation evaluation usage</p>
-                <p className="text-sm font-semibold text-[var(--text)] tabular-nums">
-                  {formatCompactDuration(practiceQuota.usedSec)} / {formatCompactDuration(practiceQuota.limitSec)} this
-                  month
-                </p>
-                <p className="text-xs leading-snug text-[var(--text-faint)]">
-                  Shared across everyone using this site, not tracked per person or device — the monthly free Azure
-                  Pronunciation Assessment quota resets at the start of each calendar month.
-                </p>
-              </div>
-            )}
-
-            <div>
-              <p className="mb-2 text-xs font-semibold text-[var(--text-faint)]">
+            {/* Keyboards are for wide screens; closed until opened. */}
+            <details className="group hidden md:block">
+              <summary className={clsx(GROUP_HEADING, "cursor-pointer list-none rounded-lg py-1 hover:bg-white/5 [&::-webkit-details-marker]:hidden")}>
+                <Keyboard size={16} aria-hidden="true" className="shrink-0" />
                 Keyboard shortcuts
-              </p>
-              <div className="flex flex-col gap-4">
+                <ChevronDown size={16} aria-hidden="true" className="ml-auto text-[var(--text-muted)] transition-transform group-open:rotate-180" />
+              </summary>
+              <div className="mt-3 flex flex-col gap-4">
                 <ShortcutGroup title="Dictation" shortcuts={DICTATION_SHORTCUTS} />
                 <ShortcutGroup title="Shadowing" shortcuts={SHADOWING_SHORTCUTS} />
                 <ShortcutGroup title="General" shortcuts={GENERAL_SHORTCUTS} />
               </div>
-            </div>
+            </details>
           </motion.div>
         </>
       )}

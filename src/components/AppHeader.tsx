@@ -36,7 +36,7 @@ interface AppHeaderProps {
  * root layout (AppChrome) and kept mounted across page changes: brand, primary nav,
  * and — for a signed-in learner — "New video", the streak pill, the XP pill
  * (from xl; hidden while XP is unavailable) and the account menu. The dictation/listening workspace uses its own compact
- * title-bar header instead (back button + progress label, zen-mode aware).
+ * title-bar header instead (back button + progress label; it slides away in fullscreen).
  *
  * Layout by width (measured, not guessed: the six tabs need ~510px in the
  * one-row header, ~630px at 2xl's larger text):

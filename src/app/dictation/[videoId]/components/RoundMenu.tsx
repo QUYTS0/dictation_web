@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { clsx } from "clsx";
 import { ChevronDown, FileText, RotateCcw, ArrowRight } from "lucide-react";
 import type { RoundMenuItem, RoundMenuItemKind, RoundMenuModel } from "@/lib/practice/roundMenu";
 
@@ -17,8 +16,6 @@ export interface RoundMenuProps {
   onNewRound: () => void;
   /** Where "Go to current round" leads (a full page load of the video). */
   currentRoundHref: string;
-  /** "bar": the top bar (compact "Round" below sm); "zen": the Zen controls. */
-  variant?: "bar" | "zen";
 }
 
 /**
@@ -31,9 +28,9 @@ export interface RoundMenuProps {
  *
  * Keyboard: Enter/Space/↓ open and focus the first item, ↑/↓/Home/End move,
  * Escape closes and returns focus to the trigger. Key events inside the
- * menu are kept from the practice page's own shortcuts (Space/Replay/Zen).
+ * menu are kept from the practice page's own shortcuts (Space/Replay).
  */
-export function RoundMenu({ model, onViewReport, onNewRound, currentRoundHref, variant = "bar" }: RoundMenuProps) {
+export function RoundMenu({ model, onViewReport, onNewRound, currentRoundHref }: RoundMenuProps) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -58,7 +55,7 @@ export function RoundMenu({ model, onViewReport, onNewRound, currentRoundHref, v
   const handleMenuKeyDown = useCallback(
     (event: React.KeyboardEvent) => {
       // The page's global shortcuts listen on window: nothing typed in the
-      // menu reaches them (no Zen exit on Escape, no play/pause on Space).
+      // menu reaches them (no play/pause on Space).
       event.stopPropagation();
       const items = itemRefs.current.filter((el): el is HTMLElement => el !== null);
       const index = items.indexOf(document.activeElement as HTMLElement);
@@ -95,7 +92,7 @@ export function RoundMenu({ model, onViewReport, onNewRound, currentRoundHref, v
     "flex w-full items-start gap-2.5 rounded-xl px-2.5 py-2 text-left text-sm text-[var(--text)] transition-colors hover:bg-white/10 focus:bg-white/10 focus:outline-none aria-disabled:cursor-not-allowed aria-disabled:opacity-60 aria-disabled:hover:bg-transparent";
 
   return (
-    <div ref={containerRef} className="relative" data-testid={`round-menu-${variant}`}>
+    <div ref={containerRef} className="relative" data-testid="round-menu-bar">
       <button
         ref={triggerRef}
         type="button"
@@ -118,28 +115,19 @@ export function RoundMenu({ model, onViewReport, onNewRound, currentRoundHref, v
         aria-controls={open ? menuId : undefined}
         aria-label={model.accessibleName}
         title={model.accessibleName}
-        className={clsx(
-          "inline-flex items-center gap-1 rounded-lg border text-xs font-semibold transition-colors",
-          variant === "bar"
-            ? "tap h-8 shrink-0 whitespace-nowrap border-[var(--border)] bg-[var(--surface-glass)] px-2 text-[var(--text-muted)] hover:bg-white/10"
-            : "h-10 border-white/20 bg-white/10 px-3 text-white/70 backdrop-blur-md hover:bg-white/20 hover:text-white"
-        )}
+        className="tap inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-[var(--border)] bg-[var(--surface-glass)] px-2 text-xs font-semibold text-[var(--text-muted)] transition-colors hover:bg-white/10"
       >
-        {variant === "bar" ? (
-          // Below 360px "Round 2" shows as "#2", so the video's title keeps some room (the word is still read out).
-          <span data-testid="round-menu-label">
-            {/^Round \d+$/.test(model.label) ? (
-              <>
-                <span className="max-[359px]:sr-only">Round </span>
-                <span className="max-[359px]:before:content-['#']">{model.label.slice(6)}</span>
-              </>
-            ) : (
-              model.label
-            )}
-          </span>
-        ) : (
-          <span data-testid="round-menu-label">{model.label}</span>
-        )}
+        {/* Below 360px "Round 2" shows as "#2", so the video's title keeps some room (the word is still read out). */}
+        <span data-testid="round-menu-label">
+          {/^Round \d+$/.test(model.label) ? (
+            <>
+              <span className="max-[359px]:sr-only">Round </span>
+              <span className="max-[359px]:before:content-['#']">{model.label.slice(6)}</span>
+            </>
+          ) : (
+            model.label
+          )}
+        </span>
         <ChevronDown size={14} aria-hidden="true" />
       </button>
 
@@ -149,10 +137,7 @@ export function RoundMenu({ model, onViewReport, onNewRound, currentRoundHref, v
           role="menu"
           aria-label="Round"
           onKeyDown={handleMenuKeyDown}
-          className={clsx(
-            "absolute z-[70] mt-2 w-[260px] max-w-[calc(100vw-2rem)] rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-1.5 text-left shadow-2xl",
-            variant === "bar" ? "right-0 top-full" : "bottom-full left-1/2 mb-2 -translate-x-1/2"
-          )}
+          className="absolute right-0 top-full z-[70] mt-2 w-[260px] max-w-[calc(100vw-2rem)] rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-1.5 text-left shadow-2xl"
         >
           {model.note && <p className="px-2.5 pb-1.5 pt-1 text-xs leading-snug text-[var(--text-muted)]">{model.note}</p>}
           {model.items.map((item, i) => {

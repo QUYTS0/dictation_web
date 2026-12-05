@@ -14,6 +14,7 @@ export const AUTO_ADVANCE_STORAGE_KEY = "dictation.auto-advance";
 export const PRACTICE_MODE_STORAGE_KEY = "dictation.practice-mode";
 export const SUBTITLE_VISIBILITY_STORAGE_KEY = "dictation.subtitle-visibility";
 export const AUTO_WORD_MATCH_STORAGE_KEY = "dictation.auto-word-match";
+export const HIDE_VIDEO_STORAGE_KEY = "dictation.hide-video";
 export const REPLAY_HINT_SEEN_KEY = "dictation.seen-replay-hint";
 export const EVALUATION_SUMMARY_COLLAPSED_STORAGE_KEY = "dictation.shadowing-summary-collapsed";
 // Versioned (unlike REPLAY_HINT_SEEN_KEY above) so a future copy/behavior
@@ -73,8 +74,6 @@ export const SHADOWING_SHORTCUTS: ShortcutEntry[] = [
 
 // General page/app-level shortcuts, unrelated to answering the current sentence.
 export const GENERAL_SHORTCUTS: ShortcutEntry[] = [
-  { keys: "Z", label: "Toggle Zen Mode" },
-  { keys: "Esc", label: "Exit Zen Mode" },
   { keys: "W", label: "Save selected text as a word (while the selection popover is open)" },
   { keys: "P", label: "Save selected text as a phrase (while the selection popover is open)" },
   { keys: "S", label: "Save selected text as a sentence (while the selection popover is open)" },

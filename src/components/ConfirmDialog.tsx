@@ -17,6 +17,8 @@ export interface ConfirmDialogProps {
   isConfirming?: boolean;
   /** Confirm label while `isConfirming` (default "Deleting…"). */
   busyLabel?: string;
+  /** "dark": on the practice page's dark player theme (its colour variables). */
+  tone?: "light" | "dark";
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -41,6 +43,7 @@ export function ConfirmDialog({
   destructive = true,
   isConfirming = false,
   busyLabel = "Deleting…",
+  tone = "light",
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
@@ -97,13 +100,16 @@ export function ConfirmDialog({
         aria-modal="true"
         aria-labelledby="confirm-dialog-title"
         aria-describedby="confirm-dialog-body"
-        className="animate-dialog-in flex w-full max-w-sm flex-col gap-4 rounded-2xl bg-white p-6 shadow-xl"
+        className={clsx(
+          "animate-dialog-in flex w-full max-w-sm flex-col gap-4 rounded-2xl p-6 shadow-xl",
+          tone === "dark" ? "border border-[var(--border-strong)] bg-[var(--surface)]" : "bg-white"
+        )}
       >
         <div>
-          <h2 id="confirm-dialog-title" className="text-lg font-bold text-slate-800">
+          <h2 id="confirm-dialog-title" className={clsx("text-lg font-bold", tone === "dark" ? "text-[var(--text)]" : "text-slate-800")}>
             {title}
           </h2>
-          <p id="confirm-dialog-body" className="mt-2 text-sm text-slate-500">
+          <p id="confirm-dialog-body" className={clsx("mt-2 text-sm", tone === "dark" ? "text-[var(--text-muted)]" : "text-slate-500")}>
             {body}
           </p>
         </div>
@@ -113,7 +119,12 @@ export function ConfirmDialog({
             type="button"
             onClick={onCancel}
             disabled={isConfirming}
-            className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+            className={clsx(
+              "rounded-xl border px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60",
+              tone === "dark"
+                ? "border-[var(--border-strong)] text-[var(--text)] hover:bg-white/10"
+                : "border-slate-300 text-slate-700 hover:bg-slate-50"
+            )}
           >
             {cancelLabel}
           </button>

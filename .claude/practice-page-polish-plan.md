@@ -1,6 +1,6 @@
 # Practice page polish plan: `/dictation/[videoId]` (Dictation, Watch & listen, Shadowing)
 
-Status: **approved 2026-12-04 (§11: D1–D4 as proposed); phases 1–3 built 2026-12-04, phase 4 2026-12-05 (results below each).** Brings the practice page up to the polish of the Dashboard and the tabs (`dashboard-polish-plan.md`, `tabs-polish-plan.md`) and keeps their rules: no text below 12px, no all-caps labels, text at least 4.5:1, placeholders with the real shape, touch areas of at least 40px, icons instead of emoji, monospace for numbers only. It keeps the page's **dark/amber player theme** (`player-theme.css`, from `dictation-player-redesign-plan.md`, phases 1–2) and its layout; Theater and Focus layouts (that plan's phase 3) stay out.
+Status: **approved 2026-12-04 (§11: D1–D4 as proposed); phases 1–3 built 2026-12-04, phases 4–5 2026-12-05 (results below each).** Brings the practice page up to the polish of the Dashboard and the tabs (`dashboard-polish-plan.md`, `tabs-polish-plan.md`) and keeps their rules: no text below 12px, no all-caps labels, text at least 4.5:1, placeholders with the real shape, touch areas of at least 40px, icons instead of emoji, monospace for numbers only. It keeps the page's **dark/amber player theme** (`player-theme.css`, from `dictation-player-redesign-plan.md`, phases 1–2) and its layout; Theater and Focus layouts (that plan's phase 3) stay out.
 
 `/listening/[videoId]` redirects to `/dictation/[videoId]?mode=listening`: one page, three modes, so this plan covers all three. Shadowing needs a microphone and wasn't driven in the browser; it gets the shared fixes (phase 1) and is checked by its tests.
 
@@ -136,6 +136,37 @@ Tests: `practice-phone-controls.test.tsx` (where the learner came from; the back
 
 Check: every setting does what it did (tests per control); Hide video is remembered across visits and its bar keeps the page from jumping; nothing refers to Zen mode any more (code, shortcut lists, tests); Settings fits a 390×844 phone without the mode switch being below the fold.
 
+**Results (2026-12-05).**
+- **Grouped.** Settings reads Practice, Display, Script, then Keyboard shortcuts. Each group's heading is amber and bold with an icon (a cap, a screen, a page, a keyboard), and its settings sit in a card, one row each with a line between them, so a heading can't be taken for a setting (D11; at first the headings were white like the settings' names).
+  - **Practice:** Difficulty (Easy / Hard); then Auto-advance, Sound effects and Auto Word Match as switches; Shadowing's usage box when it applies. No mode switch (D9, below).
+  - **Display:** Hide video, then Video size.
+  - **Script:** Load a .srt or .vtt file and Script versions first; then a line ("If the script, its translation or its highlighted words look wrong, make them again:") and the three Regenerate actions as quiet rows with an icon in their own card (they were amber, like the main actions).
+  - **Keyboard shortcuts:** from 768px only, closed until opened.
+  - The "card inside the drawer" is gone.
+- **The mode is no longer in Settings** (D9, the same day). The control bar has it: the mode button on wide screens, and Practice mode in More on a phone (4b). Before practice starts in Dictation there's no control bar yet, so the ready card has a line, "Or switch to: Listening · Shadowing", with two outlined buttons that stay together. On a narrow card the label goes on the line above them. They're 40px to touch on a phone, and the card doesn't jump while it loads (0–0.001).
+- **Switches show their state.** On/off settings are switches with a track (amber and to the right when on) that screen readers hear as on or off. Before, Audio and Zen mode were plain buttons with a sparkle, and Auto-advance said "On"/"Off" as text.
+- **Asking first.** "Regenerate script" and "Load a .srt or .vtt file" (when there's a script to replace) ask in the app's dialog, dark on this page ("Regenerate the script?", "Replace the script with a file?"), not the browser's `confirm()`. Escape closes only the question; Settings stays open. `ConfirmDialog` has a `tone="dark"` for this.
+- **Hide video** (D5) is a switch in Display, remembered across visits (`dictation.hide-video`).
+  - It covers the video as Audio mode did. The box keeps its 16:9 size, so nothing on the page moves when it's switched (D10). The cover's box now says "Video hidden · 00:25 / 02:10" and has a "Show video" button; it said "Audio focus mode is enabled. Video is hidden." The player plays on, unseen.
+  - First built as a 48px bar, which moved the input up 132–420px. That moved too much when switched, so it went back to the cover (D10). With the cover, the early script in a route `layout.tsx` that kept the bar from jumping on load wasn't needed any more, and it's gone; opening the page with it on doesn't jump (0–0.002).
+- **Zen mode is gone** (D5): the Settings button, Z and Esc (and their lines in the shortcut lists), the dark backdrop, the exit button and the Zen round menu, the panel's Zen position and the second panel button. Also gone: `ProgressBar`'s "zen" tone, and the video's larger Zen height (72vh).
+- **Fullscreen hides the top bar** (D6). It slides up out of view. It comes back when the pointer reaches the top edge (it stays while the pointer is on it) or a key moves focus into it, then leaves again. The Fullscreen button's tooltip says so. Esc leaves fullscreen as before, and the bar is back in place.
+- **Touch.** Every setting is at least 40px to touch on a phone: switches, the choices, the Script buttons, Close and Dismiss.
+- **Checked:**
+  - **Browser** (`p5practice`) at 320, 390, 768 and 1440px:
+    - Settings has no text below 12px, nothing below 4.5:1 and no all caps; that includes the bar, the question and the open shortcuts.
+    - Nothing in Settings scrolls sideways, and Z does nothing.
+    - Fullscreen was checked at 1440px.
+  - **Tests:** six new tests in `practice-report-layout`:
+    - the groups;
+    - Hide video (the cover, nothing moves, remembered, Show video);
+    - remembered on the next visit;
+    - Regenerate asks in the app's dialog;
+    - Load a file asks first;
+    - Z does nothing.
+
+  The Zen round-menu test became "Z does nothing".
+
 ## 8. Phase 6: side panel
 
 - **Script:** "0:21 · Sentence 6" at 12px, readable colour (phases 1a–c); the current sentence's highlight unchanged.
@@ -170,3 +201,6 @@ Check: the three tabs at 390 and 1440px: text, contrast, touch areas; jumping to
 | D6 | Should Fullscreen also hide the top bar (what Zen mode added)? | **Yes** (2026-12-04): one button clears the screen |
 | D7 | Keep the last sentence's cards (Correct sentence / Your answer)? | **Keep, only after a first answer with mistakes; one line on a phone, tap to open** (2026-12-05) (§6, 4f) |
 | D8 | The streak on a phone: the same animation as desktop? | **Yes** (2026-12-05): the animated tile on the input box's corner, the number alone everywhere, its meaning on hover, the count in the verdict line |
+| D9 | Keep the mode switch in Settings, now that the control bar has it? | **No** (2026-12-05): out of Settings; the Dictation ready card, which comes before the control bar, gets "Or switch to: Listening · Shadowing" |
+| D10 | Hide video: a 48px bar (the input moves up) or the 16:9 cover? | **The cover** (2026-12-05): the bar moved the page too much when switched |
+| D11 | Settings' group headings looked like settings | **Keep the names**, make them amber with an icon and put each group's settings in a card (2026-12-05) |

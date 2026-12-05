@@ -5,7 +5,6 @@ import { use, useState, useCallback, useEffect, useRef, useMemo } from "react";
 import Link from "next/link";
 import { clsx } from "clsx";
 import {
-  PanelRightOpen,
   Check,
   X,
   Bookmark,
@@ -34,6 +33,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import YouTubePlayer from "@/components/YouTubePlayer";
 import UserButton from "@/components/UserButton";
 import { StatusCard } from "@/components/StatusCard";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { PracticeBackLink } from "./components/PracticeBackLink";
 import { Skeleton, SkeletonLine } from "@/components/Skeleton";
 
@@ -43,6 +43,7 @@ import { useManualTranscriptPaste } from "./useManualTranscriptPaste";
 import { useSrtTranscriptUpload } from "./useSrtTranscriptUpload";
 import { useAutoTranscribeSpeech } from "./useAutoTranscribeSpeech";
 import { useVideoSizeMode } from "./useVideoSizeMode";
+import { useHideVideoPreference } from "./useHideVideoPreference";
 import { useSoundPreference } from "./useSoundPreference";
 import { usePlaybackRatePreference } from "./usePlaybackRatePreference";
 import { useAutoAdvancePreference } from "./useAutoAdvancePreference";
@@ -80,6 +81,8 @@ import {
   COMBO_MILESTONE_INTERVAL,
   REPLAY_HINT_SEEN_KEY,
   SHADOWING_HINT_SEEN_KEY,
+  INPUT_MODE_LABELS,
+  MODE_ICONS,
 } from "./constants";
 import { checkAnswer as evaluateAutoAdvanceAnswer } from "@/lib/utils/text";
 import { canonicalFormDiffersFromSurface } from "@/lib/utils/vocabulary";
@@ -121,9 +124,7 @@ export default function DictationPage({ params }: PageProps) {
   // Local state
   const [showLearningPanel, setShowLearningPanel] = useState(true);
   const [rightPanelTab, setRightPanelTab] = useState<RightPanelTab>("script");
-  const [showVideo, setShowVideo] = useState(true);
   const [workspaceInputValue, setWorkspaceInputValue] = useState("");
-  const [isZenMode, setIsZenMode] = useState(false);
   const [showHintPanel, setShowHintPanel] = useState(false);
   const [bookmarkDeletingId, setBookmarkDeletingId] = useState<string | null>(null);
   const [showSettingsDrawer, setShowSettingsDrawer] = useState(false);
@@ -158,6 +159,10 @@ export default function DictationPage({ params }: PageProps) {
   }, [continuation]);
 
   const { videoSizeMode, setVideoSizeMode } = useVideoSizeMode();
+  const { hideVideo, setHideVideo } = useHideVideoPreference();
+  const showVideo = !hideVideo;
+  /** Replacing the script asks first, in the app's dialog (not the browser's confirm()). */
+  const [scriptConfirm, setScriptConfirm] = useState<null | "regenerate" | "load">(null);
   const { soundEnabled, setSoundEnabled } = useSoundPreference();
   const { playbackRate, setPlaybackRate } = usePlaybackRatePreference();
   const { autoAdvance, setAutoAdvance } = useAutoAdvancePreference();
@@ -878,12 +883,8 @@ export default function DictationPage({ params }: PageProps) {
 
   const handleRegenerateClick = useCallback(() => {
     if (regenerating) return;
-    const confirmed = window.confirm(
-      "Regenerate this video's script from YouTube's captions? The current script and your progress in this session will be replaced."
-    );
-    if (!confirmed) return;
-    void handleRegenerateTranscript();
-  }, [regenerating, handleRegenerateTranscript]);
+    setScriptConfirm("regenerate");
+  }, [regenerating]);
 
   // "Try again" from the transcript_failed screen — unlike the Settings-drawer
   // regenerate above, there's no working script to lose (that's exactly why
@@ -1050,8 +1051,6 @@ export default function DictationPage({ params }: PageProps) {
     onSkip: handleSkip,
     onTogglePlayback: handleTogglePlayback,
     isListeningMode: inputMode !== "dictation",
-    isZenMode,
-    onZenModeChange: setIsZenMode,
     isShadowingMode,
     onToggleRecording: () => (recorder.status === "recording" ? handleStopRecording() : handleStartRecording()),
     onToggleMyRecordingPlayback: toggleMyRecordingPlayback,
@@ -1097,10 +1096,8 @@ export default function DictationPage({ params }: PageProps) {
 
   const handleLoadSrtClick = useCallback(() => {
     if (segments.length > 0) {
-      const confirmed = window.confirm(
-        "Load a .srt file to replace this video's script? The current script and your progress in this session will be replaced."
-      );
-      if (!confirmed) return;
+      setScriptConfirm("load");
+      return;
     }
     openSrtFilePicker();
   }, [segments.length, openSrtFilePicker]);
@@ -1226,11 +1223,8 @@ export default function DictationPage({ params }: PageProps) {
   const shouldRenderVideoPlayer =
     uxState !== "loading_transcript" &&
     uxState !== "transcript_processing";
-  // Zen mode is meant to be immersive, so it always shows the video at its
-  // largest size regardless of the user's saved Standard/Large preference.
-  const effectiveVideoSizeMode = isZenMode ? "large" : videoSizeMode;
   const videoBlock = shouldRenderVideoPlayer && (
-    <div className={clsx("mx-auto flex h-full w-full max-md:!max-w-none transition-all duration-300", VIDEO_SIZE_MODE_CLASS[effectiveVideoSizeMode])}>
+    <div className={clsx("mx-auto flex h-full w-full max-md:!max-w-none transition-all duration-300", VIDEO_SIZE_MODE_CLASS[videoSizeMode])}>
       <div className="h-full w-full">
         <YouTubePlayer
           ref={ytPlayerRef}
@@ -1358,6 +1352,25 @@ export default function DictationPage({ params }: PageProps) {
         onChange={handleSrtFileInputChange}
         className="hidden"
       />
+      {scriptConfirm && (
+        <ConfirmDialog
+          tone="dark"
+          title={scriptConfirm === "regenerate" ? "Regenerate the script?" : "Replace the script with a file?"}
+          body={
+            scriptConfirm === "regenerate"
+              ? "It will be made again from YouTube's captions. The current script and your progress in this session will be replaced."
+              : "Choose a .srt or .vtt subtitle file. The current script and your progress in this session will be replaced."
+          }
+          confirmLabel={scriptConfirm === "regenerate" ? "Regenerate" : "Choose a file"}
+          onConfirm={() => {
+            const which = scriptConfirm;
+            setScriptConfirm(null);
+            if (which === "regenerate") void handleRegenerateTranscript();
+            else openSrtFilePicker();
+          }}
+          onCancel={() => setScriptConfirm(null)}
+        />
+      )}
       {newRoundFlow.open && (
         <NewRoundDialog
           flow={newRoundFlow}
@@ -1366,120 +1379,108 @@ export default function DictationPage({ params }: PageProps) {
           onRetryUnsaved={retryUnsavedRecordings}
         />
       )}
-      <AnimatePresence>
-        {isZenMode && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3, ease: "easeOut" }}
-            className="absolute inset-0 bg-black/70 backdrop-blur-2xl z-0 pointer-events-none"
-          />
+      {/* Fullscreen clears the screen (D6): the top bar slides away and comes back
+          when the pointer reaches the top edge, or a key moves focus into it. */}
+      {isFullscreen && <div aria-hidden="true" data-testid="fullscreen-top-edge" className="peer fixed inset-x-0 top-0 z-30 h-3" />}
+      <header
+        className={clsx(
+          "top-0 w-full border-b border-[var(--border)] px-4 py-1 backdrop-blur-md",
+          isFullscreen
+            ? "fixed inset-x-0 z-40 -translate-y-full bg-[var(--surface)] shadow-xl transition-transform duration-200 ease-out hover:translate-y-0 focus-within:translate-y-0 peer-hover:translate-y-0"
+            : "sticky z-10 bg-[var(--surface)]/80"
         )}
-      </AnimatePresence>
-
-      <AnimatePresence mode="popLayout">
-        {!isZenMode && (
-          <motion.header
-            initial={{ y: -64, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: -64, opacity: 0 }}
-            transition={{ duration: 0.3, ease: "easeInOut" }}
-            className="sticky top-0 z-10 w-full border-b border-[var(--border)] bg-[var(--surface)]/80 px-4 py-1 backdrop-blur-md"
-          >
-            <div className="mx-auto flex w-full max-w-none items-center justify-between">
-              <div className="flex min-w-0 items-center gap-4">
-                <PracticeBackLink pathname={`/dictation/${videoId}`} />
-                <div className="min-w-0">
-                  <h1 className="truncate text-sm font-semibold leading-tight text-[var(--text)]">
-                    {uxState === "loading_transcript" && !transcriptTitle ? (
-                      <>
-                        <span className="sr-only">Loading the video…</span>
-                        <SkeletonLine dark height="h-[17.5px]" width="w-44 max-w-[40vw]" />
-                      </>
-                    ) : (
-                      workspaceTitle
-                    )}
-                  </h1>
-                </div>
-              </div>
-              <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-                {user && streakDays > 0 && (
-                  <div className="hidden items-center gap-1 rounded-lg bg-[var(--accent-soft)] border border-[var(--accent-border)] px-2 py-1 text-[var(--accent)] md:flex sm:gap-1.5 sm:px-2.5">
-                    <Flame size={14} className="fill-[var(--accent)]/30" />
-                    <span className="text-xs font-semibold sm:hidden">{streakDays}</span>
-                    <span className="hidden text-xs font-semibold sm:inline">{streakDays} day streak</span>
-                  </div>
+      >
+        <div className="mx-auto flex w-full max-w-none items-center justify-between">
+          <div className="flex min-w-0 items-center gap-4">
+            <PracticeBackLink pathname={`/dictation/${videoId}`} />
+            <div className="min-w-0">
+              <h1 className="truncate text-sm font-semibold leading-tight text-[var(--text)]">
+                {uxState === "loading_transcript" && !transcriptTitle ? (
+                  <>
+                    <span className="sr-only">Loading the video…</span>
+                    <SkeletonLine dark height="h-[17.5px]" width="w-44 max-w-[40vw]" />
+                  </>
+                ) : (
+                  workspaceTitle
                 )}
-                <div className="hidden h-6 w-px bg-[var(--border)] md:block" />
-                <div className="hidden md:block">
-                  <TranscriptDownloadMenu
-                    segments={segments}
-                    videoId={videoId}
-                    title={transcriptTitle}
-                    version={transcriptVersion}
-                  />
-                </div>
-                <button
-                  onClick={handleToggleCurrentBookmark}
-                  disabled={!currentSegment}
-                  className={clsx(
-                    "tap hidden h-8 w-8 items-center justify-center rounded-lg border transition-colors disabled:cursor-not-allowed disabled:opacity-40 md:flex",
-                    currentSegment && bookmarkedSegmentIndexes.has(currentSegIdx)
-                      ? "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]"
-                      : "border-[var(--border)] bg-[var(--surface-glass)] text-[var(--text-muted)] hover:bg-white/10"
-                  )}
-                  title="Bookmark this sentence"
-                  aria-label="Bookmark this sentence"
-                >
-                  <Bookmark size={15} className={currentSegment && bookmarkedSegmentIndexes.has(currentSegIdx) ? "fill-[var(--accent)]" : undefined} />
-                </button>
-                <div className="hidden md:block">
-                  <KeyboardShortcutsButton />
-                </div>
-                <RoundMenu
-                  model={roundMenu}
-                  onViewReport={handleViewRoundReport}
-                  onNewRound={handlePracticeAgain}
-                  currentRoundHref={currentRoundHref}
-                />
-                <button
-                  onClick={() => setShowSettingsDrawer(true)}
-                  className="tap flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-glass)] text-[var(--text-muted)] transition-colors hover:bg-white/10"
-                  title="Settings"
-                  aria-label="Open settings"
-                >
-                  <Settings size={15} />
-                </button>
-                <button
-                  onClick={handleToggleFullscreen}
-                  className="tap hidden h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-glass)] text-[var(--text-muted)] transition-colors hover:bg-white/10 md:flex"
-                  title={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
-                  aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
-                >
-                  {isFullscreen ? <Minimize size={15} /> : <Maximize size={15} />}
-                </button>
-                <button
-                  onClick={() => setShowLearningPanel((prev) => !prev)}
-                  aria-expanded={showLearningPanel}
-                  aria-controls="lesson-panel"
-                  className={clsx(
-                    "tap flex h-8 w-8 items-center justify-center rounded-lg border transition-colors",
-                    showLearningPanel
-                      ? "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]"
-                      : "border-[var(--border)] bg-[var(--surface-glass)] text-[var(--text-muted)] hover:bg-white/10"
-                  )}
-                  title="Toggle split view"
-                  aria-label="Toggle lesson panel split view"
-                >
-                  <Columns2 size={15} />
-                </button>
-                <UserButton />
-              </div>
+              </h1>
             </div>
-          </motion.header>
-        )}
-      </AnimatePresence>
+          </div>
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+            {user && streakDays > 0 && (
+              <div className="hidden items-center gap-1 rounded-lg bg-[var(--accent-soft)] border border-[var(--accent-border)] px-2 py-1 text-[var(--accent)] md:flex sm:gap-1.5 sm:px-2.5">
+                <Flame size={14} className="fill-[var(--accent)]/30" />
+                <span className="text-xs font-semibold sm:hidden">{streakDays}</span>
+                <span className="hidden text-xs font-semibold sm:inline">{streakDays} day streak</span>
+              </div>
+            )}
+            <div className="hidden h-6 w-px bg-[var(--border)] md:block" />
+            <div className="hidden md:block">
+              <TranscriptDownloadMenu
+                segments={segments}
+                videoId={videoId}
+                title={transcriptTitle}
+                version={transcriptVersion}
+              />
+            </div>
+            <button
+              onClick={handleToggleCurrentBookmark}
+              disabled={!currentSegment}
+              className={clsx(
+                "tap hidden h-8 w-8 items-center justify-center rounded-lg border transition-colors disabled:cursor-not-allowed disabled:opacity-40 md:flex",
+                currentSegment && bookmarkedSegmentIndexes.has(currentSegIdx)
+                  ? "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]"
+                  : "border-[var(--border)] bg-[var(--surface-glass)] text-[var(--text-muted)] hover:bg-white/10"
+              )}
+              title="Bookmark this sentence"
+              aria-label="Bookmark this sentence"
+            >
+              <Bookmark size={15} className={currentSegment && bookmarkedSegmentIndexes.has(currentSegIdx) ? "fill-[var(--accent)]" : undefined} />
+            </button>
+            <div className="hidden md:block">
+              <KeyboardShortcutsButton />
+            </div>
+            <RoundMenu
+              model={roundMenu}
+              onViewReport={handleViewRoundReport}
+              onNewRound={handlePracticeAgain}
+              currentRoundHref={currentRoundHref}
+            />
+            <button
+              onClick={() => setShowSettingsDrawer(true)}
+              className="tap flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-glass)] text-[var(--text-muted)] transition-colors hover:bg-white/10"
+              title="Settings"
+              aria-label="Open settings"
+            >
+              <Settings size={15} />
+            </button>
+            <button
+              onClick={handleToggleFullscreen}
+              className="tap hidden h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-glass)] text-[var(--text-muted)] transition-colors hover:bg-white/10 md:flex"
+              title={isFullscreen ? "Exit fullscreen (Esc)" : "Fullscreen: hides the top bar too"}
+              aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+            >
+              {isFullscreen ? <Minimize size={15} /> : <Maximize size={15} />}
+            </button>
+            <button
+              onClick={() => setShowLearningPanel((prev) => !prev)}
+              aria-expanded={showLearningPanel}
+              aria-controls="lesson-panel"
+              className={clsx(
+                "tap flex h-8 w-8 items-center justify-center rounded-lg border transition-colors",
+                showLearningPanel
+                  ? "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]"
+                  : "border-[var(--border)] bg-[var(--surface-glass)] text-[var(--text-muted)] hover:bg-white/10"
+              )}
+              title="Toggle split view"
+              aria-label="Toggle lesson panel split view"
+            >
+              <Columns2 size={15} />
+            </button>
+            <UserButton />
+          </div>
+        </div>
+      </header>
 
       <main className="mx-auto flex w-full flex-col gap-4 px-4 pb-[calc(16px+env(safe-area-inset-bottom))] md:flex-1 md:min-h-0 md:overflow-hidden lg:flex-row">
         {continuationIssue && (
@@ -1513,27 +1514,21 @@ export default function DictationPage({ params }: PageProps) {
           transition={{ type: "tween", ease: "easeInOut", duration: 0.3 }}
           className={clsx(
             "flex flex-col md:min-h-0 md:overflow-y-auto md:overflow-x-hidden lg:h-full lg:min-w-0 lg:flex-1 lg:overflow-hidden",
-            (!practiceShaped || reportOpen) && "md:flex-1",
-            isZenMode && "z-50"
+            (!practiceShaped || reportOpen) && "md:flex-1"
           )}
         >
           <SettingsDrawer
             open={showSettingsDrawer}
             onClose={() => setShowSettingsDrawer(false)}
-            showVideo={showVideo}
-            onToggleAudioMode={() => setShowVideo((v) => !v)}
-            onActivateZenMode={() => {
-              setIsZenMode(true);
-              setShowSettingsDrawer(false);
-            }}
+            suspended={scriptConfirm !== null}
+            hideVideo={hideVideo}
+            onHideVideoChange={setHideVideo}
             videoSizeMode={videoSizeMode}
             setVideoSizeMode={setVideoSizeMode}
             autoAdvance={autoAdvance}
             setAutoAdvance={setAutoAdvance}
             practiceMode={practiceMode}
             setPracticeMode={setPracticeMode}
-            inputMode={inputMode}
-            onSelectInputMode={handleSelectInputMode}
             soundEnabled={soundEnabled}
             onToggleSound={() => setSoundEnabled(!soundEnabled)}
             autoWordMatch={autoWordMatch}
@@ -1584,8 +1579,8 @@ export default function DictationPage({ params }: PageProps) {
             aria-hidden={reportOpen || !!continuationIssue || undefined}
           >
           <DefaultLayout
-            isZenMode={isZenMode}
             showVideo={showVideo}
+            onShowVideo={() => setHideVideo(false)}
             videoBlock={videoBlock}
             uxState={uxState}
             practiceLoading={practiceLoading}
@@ -1669,7 +1664,7 @@ export default function DictationPage({ params }: PageProps) {
           />
           </div>
 
-          {(!practiceShaped || isZenMode || reportOpen) && (
+          {(!practiceShaped || reportOpen) && (
           <div className={clsx("py-3", (!practiceShaped || reportOpen) && "lg:min-h-0 lg:flex-1 lg:overflow-y-auto")}>
           <div className="relative overflow-hidden bg-[var(--surface)] backdrop-blur-xl border border-[var(--border)] rounded-3xl p-4 flex flex-col gap-3 shadow-xl transition-all duration-300 ease-out text-[var(--text)]">
 
@@ -1906,6 +1901,27 @@ export default function DictationPage({ params }: PageProps) {
                     )}
                   </>
                 )}
+                {/* The other modes, before practice starts (the control bar, which has the mode, comes with practice). */}
+                <p data-testid="ready-other-modes" className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-[var(--text-muted)]">
+                  Or switch to:
+                  {/* The two stay together: on a narrow card the label goes above them. */}
+                  <span className="inline-flex items-center gap-1">
+                    {(["listening", "shadowing"] as const).map((mode) => {
+                      const Icon = MODE_ICONS[mode];
+                      return (
+                        <button
+                          key={mode}
+                          type="button"
+                          onClick={() => handleSelectInputMode(mode)}
+                          className="tap inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-2 py-1 font-semibold text-[var(--text)] transition-colors hover:bg-white/10"
+                        >
+                          <Icon size={15} aria-hidden="true" className="text-[var(--text-muted)]" />
+                          {INPUT_MODE_LABELS[mode]}
+                        </button>
+                      );
+                    })}
+                  </span>
+                </p>
                 {resumeLoading && (
                   // While the card is a placeholder its grey buttons already say it; a visible line would push the page down and back.
                   <p role="status" className={readyCardLoading ? "sr-only" : "text-xs text-[var(--text-muted)]"}>
@@ -1915,32 +1931,6 @@ export default function DictationPage({ params }: PageProps) {
                 {restartError && <p className="text-xs text-[var(--red)]" role="alert">{restartError}</p>}
               </div>
             )}
-
-            <AnimatePresence>
-              {isZenMode && (
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 20 }}
-                  transition={{ duration: 0.3, delay: 0.15, ease: "easeOut" }}
-                  className="mt-8 flex flex-wrap items-start justify-center gap-6"
-                >
-                  <RoundMenu
-                    variant="zen"
-                    model={roundMenu}
-                    onViewReport={handleViewRoundReport}
-                    onNewRound={handlePracticeAgain}
-                    currentRoundHref={currentRoundHref}
-                  />
-                  <button onClick={() => setIsZenMode(false)} className="group flex flex-col items-center gap-2">
-                    <div className="w-12 h-12 rounded-full bg-white/10 border border-white/20 backdrop-blur-md flex items-center justify-center text-white/50 group-hover:text-white group-hover:bg-white/20 transition-all group-hover:scale-110">
-                      <X size={24} />
-                    </div>
-                    <span className="text-xs font-semibold text-white/60 group-hover:text-white/85 transition-colors">Exit Zen Mode (Esc)</span>
-                  </button>
-                </motion.div>
-              )}
-            </AnimatePresence>
 
             {uxState === "session_completed" && (
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] p-4">
@@ -1972,16 +1962,14 @@ export default function DictationPage({ params }: PageProps) {
               role="region"
               aria-label="Lesson panel"
               tabIndex={-1}
-              initial={isZenMode ? { opacity: 0, x: 24 } : { opacity: 0, x: 16 }}
+              initial={{ opacity: 0, x: 16 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={isZenMode ? { opacity: 0, x: 24 } : { opacity: 0, x: 16 }}
+              exit={{ opacity: 0, x: 16 }}
               transition={{ duration: 0.3, ease: "easeInOut" }}
               className={clsx(
                 "flex h-[min(100svh,750px)] min-h-[360px] w-full flex-col overflow-hidden pb-[env(safe-area-inset-bottom)]",
                 "md:h-auto md:min-h-0 md:flex-1 md:pb-0 lg:flex-none",
-                isZenMode
-                  ? "md:fixed md:top-4 md:right-4 md:bottom-4 md:z-[60] md:w-[360px] md:max-w-[calc(100vw-2rem)]"
-                  : "lg:h-full lg:pt-3 lg:w-[clamp(340px,24vw,400px)]"
+                "lg:h-full lg:pt-3 lg:w-[clamp(340px,24vw,400px)]"
               )}
             >
                 <div className="w-full h-full min-h-0 flex flex-col bg-[var(--surface)] backdrop-blur-xl border border-[var(--border-strong)] rounded-3xl shadow-lg overflow-hidden text-[var(--text)]">
@@ -2039,24 +2027,6 @@ export default function DictationPage({ params }: PageProps) {
               </motion.div>
             )}
           </AnimatePresence>
-
-        {/* Outside Zen mode the top bar's toggle is the only panel control —
-            no second button competes for space when the panel is closed. Zen
-            mode hides the top bar, so it keeps this one. */}
-        {!showLearningPanel && isZenMode && (
-          <div className="fixed inset-x-0 bottom-4 z-[60] flex justify-center md:inset-x-auto md:top-4 md:right-4 md:bottom-auto">
-            <button
-              onClick={() => setShowLearningPanel(true)}
-              aria-expanded={false}
-              aria-controls="lesson-panel"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white/60 shadow-sm backdrop-blur-md transition-colors hover:bg-white/20 hover:text-white"
-              aria-label="Show lesson panel"
-              title="Show lesson panel"
-            >
-              <PanelRightOpen size={16} />
-            </button>
-          </div>
-        )}
 
         <AnimatePresence>
           {scriptPopover && (

@@ -322,7 +322,7 @@ const expectReportLayout = async () => {
   // The side panel starts collapsed (it leaves after its 0.3 s exit animation).
   await waitFor(() => expect(sidePanel()).not.toBeInTheDocument());
   // One panel control (the top bar's toggle), its state exposed; no second
-  // floating button outside Zen mode.
+  // floating button.
   expect(screen.getByRole("button", { name: "Toggle lesson panel split view" })).toHaveAttribute("aria-expanded", "false");
   expect(screen.queryByRole("button", { name: "Show lesson panel" })).not.toBeInTheDocument();
 };
@@ -631,10 +631,9 @@ describe("Learning Reports P2 follow-up — the Round menu and the one new-round
   const PROGRESS = REPORT("x").progress;
   afterEach(() => window.history.pushState({}, "", "/"));
 
-  const menuTrigger = (variant: "bar" | "zen" = "bar") =>
-    within(screen.getByTestId(`round-menu-${variant}`)).getByRole("button", { name: /^Round menu/ });
-  const openMenu = async (variant: "bar" | "zen" = "bar") => {
-    fireEvent.click(menuTrigger(variant));
+  const menuTrigger = () => within(screen.getByTestId("round-menu-bar")).getByRole("button", { name: /^Round menu/ });
+  const openMenu = async () => {
+    fireEvent.click(menuTrigger());
     return screen.findByRole("menu", { name: "Round" });
   };
   const menuItem = (name: RegExp) => within(screen.getByRole("menu", { name: "Round" })).getByRole("menuitem", { name });
@@ -1020,16 +1019,10 @@ describe("Learning Reports P2 follow-up — the Round menu and the one new-round
     expect(trigger).toHaveFocus();
     expect(player().calls.slice(before)).toEqual([]);
 
-    // Zen: the same menu in the Zen controls; Escape in it closes the menu, not Zen.
+    // Z no longer does anything (Zen mode is gone, practice plan phase 5): the top bar's menu stays.
     fireEvent.keyDown(document.body, { key: "z" });
-    await waitFor(() => expect(screen.getByTestId("round-menu-zen")).toBeInTheDocument());
-    await waitFor(() => expect(screen.queryByTestId("round-menu-bar")).toBeNull());
-    const zenMenu = await openMenu("zen");
-    expect(within(zenMenu).getAllByRole("menuitem").map((i) => i.textContent)).toEqual(["View round report", "Practice again — new round"]);
-    fireEvent.keyDown(zenMenu, { key: "Escape" });
-    expect(screen.queryByRole("menu")).toBeNull();
-    expect(screen.getByText("Exit Zen Mode (Esc)")).toBeInTheDocument(); // still in Zen
-    await openMenu("zen");
+    expect(screen.getByTestId("round-menu-bar")).toBeInTheDocument();
+    await openMenu();
     fireEvent.click(menuItem(/^Practice again — new round/));
     expect(await screen.findByRole("alertdialog", { name: "End this round and start a new one?" })).toBeInTheDocument();
   });
@@ -1153,5 +1146,109 @@ describe("phones (.claude/practice-page-polish-plan.md, phase 4)", () => {
     const tabs = await screen.findByRole("tablist", { name: "Right panel sections" });
     expect(within(tabs).getAllByRole("tab").map((t) => t.getAttribute("aria-label"))).toEqual(["Script", "Words", "Sentences"]);
     for (const tab of within(tabs).getAllByRole("tab")) expect(tab).toHaveTextContent(tab.getAttribute("aria-label")!);
+  });
+});
+
+describe("Settings (.claude/practice-page-polish-plan.md, phase 5)", () => {
+  const openSettings = async () => {
+    fireEvent.click(await screen.findByRole("button", { name: "Open settings" }));
+    return screen.findByRole("dialog", { name: "Settings" });
+  };
+
+  it("is grouped: Practice, Display, Script, then the keyboard shortcuts, closed; no mode switch, no Zen or Audio mode", async () => {
+    resume = roundSession("active", "round-1");
+    await renderPage();
+    const settings = await openSettings();
+    expect(within(settings).getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(["Practice", "Display", "Script"]);
+    const practice = within(settings).getByRole("region", { name: "Practice" });
+    // The mode is on the control bar (in More on a phone) and on the ready card, not here.
+    expect(within(settings).queryByRole("radiogroup", { name: "Practice mode" })).not.toBeInTheDocument();
+    expect(within(settings).queryByRole("radio", { name: "Listening" })).not.toBeInTheDocument();
+    expect(within(practice).getAllByRole("radiogroup")[0]).toHaveAccessibleName("Difficulty");
+    // On/off settings are switches that show their state.
+    for (const name of ["Auto-advance", "Sound effects", "Auto Word Match"]) expect(within(practice).getByRole("switch", { name })).toHaveAttribute("aria-checked");
+    expect(within(settings).getByRole("switch", { name: "Hide video" })).toHaveAttribute("aria-checked", "false");
+    const shortcuts = settings.querySelector("details")!;
+    expect(shortcuts).not.toHaveAttribute("open");
+    expect(shortcuts).toHaveTextContent(/^Keyboard shortcuts/);
+    expect(settings).not.toHaveTextContent(/Zen|Audio Mode/i);
+  });
+
+  it("the ready card offers the other modes, before the control bar is there", async () => {
+    resume = roundSession("active", "round-1");
+    await renderPage();
+    await screen.findByRole("button", { name: "Resume at sentence 4" });
+    const line = screen.getByTestId("ready-other-modes");
+    expect(line).toHaveTextContent(/^Or switch to:ListeningShadowing$/);
+    fireEvent.click(within(line).getByRole("button", { name: "Listening" }));
+    await waitFor(() => expect(window.localStorage.getItem("dictation.input-mode.vid1")).toBe("listening"));
+  });
+
+  it("Hide video covers the video without moving anything, is remembered, and the cover's Show video brings it back", async () => {
+    resume = roundSession("active", "round-1");
+    await renderPage();
+    expect(screen.getByTestId("video-box")).toHaveClass("aspect-video");
+    const settings = await openSettings();
+    fireEvent.click(within(settings).getByRole("switch", { name: "Hide video" }));
+    expect(within(settings).getByRole("switch", { name: "Hide video" })).toHaveAttribute("aria-checked", "true");
+    expect(window.localStorage.getItem("dictation.hide-video")).toBe("true");
+    // The box keeps its 16:9 size: nothing on the page moves.
+    expect(screen.getByTestId("video-box")).toHaveClass("aspect-video");
+    // The player stays mounted (it plays on, unseen).
+    expect(player()).toBeDefined();
+    fireEvent.keyDown(window, { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Settings" })).not.toBeInTheDocument());
+    const bar = screen.getByTestId("hidden-video-cover");
+    expect(bar).toHaveTextContent(/^Video hidden · \d\d:\d\d/);
+    fireEvent.click(within(bar).getByRole("button", { name: "Show video" }));
+    expect(screen.queryByTestId("hidden-video-cover")).not.toBeInTheDocument();
+    expect(window.localStorage.getItem("dictation.hide-video")).toBe("false");
+  });
+
+  it("Hide video is remembered across visits", async () => {
+    window.localStorage.setItem("dictation.hide-video", "true");
+    resume = roundSession("active", "round-1");
+    await renderPage();
+    expect(await screen.findByTestId("hidden-video-cover")).toBeInTheDocument();
+  });
+
+  it("Regenerate script asks in the app's dialog, not the browser's; Escape closes only the question", async () => {
+    resume = roundSession("active", "round-1");
+    await renderPage();
+    const settings = await openSettings();
+    fireEvent.click(within(settings).getByRole("button", { name: "Regenerate script" }));
+    let question = await screen.findByRole("alertdialog", { name: "Regenerate the script?" });
+    expect(window.confirm).not.toHaveBeenCalled();
+    fireEvent.keyDown(window, { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
+    expect(screen.getByRole("dialog", { name: "Settings" })).toBeInTheDocument();
+    expect(calls.some((c) => c.path === "/api/transcript/generate")).toBe(false);
+
+    fireEvent.click(within(settings).getByRole("button", { name: "Regenerate script" }));
+    question = await screen.findByRole("alertdialog", { name: "Regenerate the script?" });
+    fireEvent.click(within(question).getByRole("button", { name: "Regenerate" }));
+    await waitFor(() => expect(calls.some((c) => c.method === "POST" && c.path === "/api/transcript/generate")).toBe(true));
+  });
+
+  it("Load a file asks first when there's a script to replace", async () => {
+    resume = roundSession("active", "round-1");
+    await renderPage();
+    const settings = await openSettings();
+    const picker = document.querySelector<HTMLInputElement>("input[type=file]")!;
+    const pick = jest.spyOn(picker, "click").mockImplementation(() => {});
+    fireEvent.click(within(settings).getByRole("button", { name: "Load a .srt or .vtt file" }));
+    const question = await screen.findByRole("alertdialog", { name: "Replace the script with a file?" });
+    expect(pick).not.toHaveBeenCalled();
+    fireEvent.click(within(question).getByRole("button", { name: "Choose a file" }));
+    expect(pick).toHaveBeenCalledTimes(1);
+    expect(window.confirm).not.toHaveBeenCalled();
+  });
+
+  it("Z does nothing now (Zen mode is gone)", async () => {
+    resume = roundSession("active", "round-1");
+    await renderPage();
+    fireEvent.keyDown(document.body, { key: "z" });
+    expect(screen.getByRole("banner")).toBeInTheDocument();
+    expect(screen.queryByText(/Zen/)).not.toBeInTheDocument();
   });
 });

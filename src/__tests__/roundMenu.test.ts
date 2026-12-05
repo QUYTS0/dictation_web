@@ -1,6 +1,6 @@
 /**
  * Learning Reports P2 follow-up — the Round menu's rules and the new-round
- * confirmation, as pure functions (the page, its Zen controls and the cards
+ * confirmation, as pure functions (the page, its top bar and the cards
  * render exactly these).
  */
 import { NO_PENDING_WORK, newRoundConfirmation, roundMenuModel, type RoundMenuInput } from "@/lib/practice/roundMenu";

@@ -12,6 +12,7 @@ import type { UXState, CheckAnswerResponse, HintLevel } from "@/lib/types";
 import type { CompletedSentenceReview } from "../../types";
 import { ControlBar } from "../ControlBar";
 import { ComboStreak } from "../ComboStreak";
+import { HiddenVideoCover } from "../HiddenVideoCover";
 import { ReviewPreviousSentenceCard } from "../ReviewPreviousSentenceCard";
 import { SentenceWordInput } from "../SentenceWordInput";
 import { ListeningTranscript } from "../ListeningTranscript";
@@ -25,8 +26,8 @@ interface CurrentSegment {
 }
 
 export function DefaultLayout({
-  isZenMode,
   showVideo,
+  onShowVideo,
   videoBlock,
   uxState,
   practiceLoading = false,
@@ -92,8 +93,9 @@ export function DefaultLayout({
   listeningStatus,
   practiceProgress,
 }: {
-  isZenMode: boolean;
   showVideo: boolean;
+  /** "Show video" on the cover over a hidden video. */
+  onShowVideo?: () => void;
   videoBlock: ReactNode;
   uxState: UXState;
   /** Watch & listen / Shadowing while the transcript loads: the practice block's shape, in grey. */
@@ -196,6 +198,7 @@ export function DefaultLayout({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div
+        data-testid="video-box"
         className={clsx(
           "relative aspect-video shrink-0 overflow-hidden bg-black transition-all duration-300 ease-out",
           // Mobile: edge-to-edge, no card chrome — breaks out of `main`'s
@@ -203,27 +206,17 @@ export function DefaultLayout({
           // mobile YouTube embed. Neutralized at `md` and up, where the
           // original bordered/rounded/shadowed card is restored unchanged.
           "-mx-4 w-[calc(100%+2rem)] rounded-none border-0 shadow-none",
-          "md:mx-0 md:w-full md:rounded-3xl md:border md:border-[var(--border-strong)] md:shadow-xl",
-          isZenMode ? "md:max-h-[72vh]" : "md:max-h-[52vh]"
+          "md:mx-0 md:w-full md:rounded-3xl md:border md:border-[var(--border-strong)] md:shadow-xl md:max-h-[52vh]"
         )}
       >
+        {/* Hide video: the box keeps its size (nothing on the page moves) and the player plays on under a cover. */}
         <div
-          className={clsx("absolute inset-0 transition-opacity duration-300 ease-out", !showVideo && "opacity-0 pointer-events-none")}
+          className={clsx("absolute inset-0 transition-opacity duration-300 ease-out", !showVideo && "pointer-events-none opacity-0")}
           aria-hidden={!showVideo}
         >
           {videoBlock}
         </div>
-        <div
-          className={clsx(
-            "absolute inset-0 flex items-center justify-center bg-black/80 backdrop-blur-sm transition-opacity duration-300 ease-out",
-            showVideo ? "opacity-0 pointer-events-none" : "opacity-100"
-          )}
-          aria-hidden={showVideo}
-        >
-          <div className="rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-center text-xs text-white/85">
-            Audio focus mode is enabled. Video is hidden.
-          </div>
-        </div>
+        {!showVideo && <HiddenVideoCover onShowVideo={onShowVideo} />}
       </div>
 
       {!isPracticing && practiceLoading && (
@@ -281,7 +274,7 @@ export function DefaultLayout({
                     ? "border-[var(--green)] bg-[var(--green)]/10"
                     : workspaceStatus === "error"
                     ? "border-[var(--red)] bg-[var(--red)]/10"
-                    : `border-transparent bg-transparent focus-within:border-[var(--accent-border)] focus-within:bg-[var(--surface)] focus-within:ring-4 focus-within:ring-[var(--accent-soft)] ${isZenMode ? "focus-within:shadow-2xl" : ""}`
+                    : `border-transparent bg-transparent focus-within:border-[var(--accent-border)] focus-within:bg-[var(--surface)] focus-within:ring-4 focus-within:ring-[var(--accent-soft)]`
                 }`}
               >
                 <SentenceWordInput

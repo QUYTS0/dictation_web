@@ -11,8 +11,6 @@ interface UseKeyboardShortcutsOptions {
    *  Space still toggles the video itself, which stays independently useful
    *  there. */
   isListeningMode: boolean;
-  isZenMode: boolean;
-  onZenModeChange: (value: boolean | ((prev: boolean) => boolean)) => void;
   /** Shadowing-only shortcuts (Record, Play my recording, Evaluate, Open
    *  evaluation details) — all optional and all gated on isShadowingMode so
    *  passing nothing is safe for Dictation/Listening callers. See
@@ -23,8 +21,7 @@ interface UseKeyboardShortcutsOptions {
   onEvaluate?: () => void;
   onOpenEvaluationDetails?: () => void;
   /** The practice view is hidden (round report open) or a confirmation is
-   *  showing: no practice shortcut may act on the hidden player/recorder.
-   *  Escape still leaves Zen mode. */
+   *  showing: no practice shortcut may act on the hidden player/recorder. */
   suspended?: boolean;
 }
 
@@ -35,7 +32,7 @@ const inMenuOrDialog = (target: EventTarget | null) =>
 /**
  * Wires the dictation page's global keyboard shortcuts (Space play/pause in
  * Listening Mode, Shift+Space replay, Shift+Arrow prev/next, "/" to focus the
- * answer input, "Z" to toggle Zen mode, Escape to exit it, and — in Shadowing
+ * answer input, and — in Shadowing
  * — R / Shift+P / Shift+E / Shift+D for Record / Play my recording / Evaluate
  * / Open evaluation details). Returns a signal that increments each time "/"
  * is pressed, so the page can focus its input.
@@ -46,8 +43,6 @@ export function useKeyboardShortcuts({
   onSkip,
   onTogglePlayback,
   isListeningMode,
-  isZenMode,
-  onZenModeChange,
   isShadowingMode = false,
   onToggleRecording,
   onToggleMyRecordingPlayback,
@@ -66,12 +61,6 @@ export function useKeyboardShortcuts({
         (target instanceof HTMLElement && target.isContentEditable);
 
       if (inMenuOrDialog(target)) return;
-
-      if (e.key === "Escape" && isZenMode) {
-        e.preventDefault();
-        onZenModeChange(false);
-        return;
-      }
 
       if (suspended) return;
 
@@ -122,23 +111,9 @@ export function useKeyboardShortcuts({
         return;
       }
 
-      if (
-        !isTypingTarget &&
-        !e.shiftKey &&
-        !e.ctrlKey &&
-        !e.metaKey &&
-        !e.altKey &&
-        e.key.toLowerCase() === "z"
-      ) {
-        e.preventDefault();
-        onZenModeChange((prev) => !prev);
-        return;
-      }
-
       if (isShadowingMode && !isTypingTarget && !e.repeat) {
         // Record/Stop — bare "R", distinct from any Shift-chord shortcut
-        // since it's a lower-stakes, frequently-used action (mirrors the
-        // existing bare "Z" convention for Zen mode).
+        // since it's a lower-stakes, frequently-used action.
         if (!e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === "r" && onToggleRecording) {
           e.preventDefault();
           onToggleRecording();
@@ -177,8 +152,6 @@ export function useKeyboardShortcuts({
     onPrevious,
     onTogglePlayback,
     isListeningMode,
-    isZenMode,
-    onZenModeChange,
     isShadowingMode,
     onToggleRecording,
     onToggleMyRecordingPlayback,

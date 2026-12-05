@@ -1,7 +1,7 @@
 /**
  * The practice page's Round menu and its "new round" confirmation (Learning
  * Reports P2 follow-up) — pure rules, shared by the top bar, the compact
- * mobile trigger, the Zen controls, the completed-round card and the report
+ * mobile trigger, the completed-round card and the report
  * actions, so every entry point offers the same actions with the same
  * guards.
  *
