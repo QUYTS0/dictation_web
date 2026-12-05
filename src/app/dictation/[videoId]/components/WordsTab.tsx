@@ -95,7 +95,7 @@ export function WordsTab({
               <button
                 type="button"
                 onClick={() => learningErrorRetry()}
-                className="font-semibold underline text-[var(--red)] hover:brightness-110"
+                className="tap font-semibold underline text-[var(--red)] hover:brightness-110"
               >
                 Retry
               </button>
@@ -128,7 +128,7 @@ export function WordsTab({
               type="button"
               onClick={() => onQueryChange("")}
               aria-label="Clear search query"
-              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-[var(--text-faint)] hover:text-[var(--text)]"
+              className="tap absolute right-1.5 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-[var(--text-faint)] hover:text-[var(--text)]"
             >
               <X size={14} />
             </button>
@@ -142,7 +142,8 @@ export function WordsTab({
               onClick={() => onTypeFilterChange(filter.id)}
               aria-pressed={typeFilter === filter.id}
               className={clsx(
-                "rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors",
+                // 40px to touch on a phone (.claude/practice-page-polish-plan.md, phase 6).
+                "tap rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors",
                 typeFilter === filter.id
                   ? "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]"
                   : "border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]"
@@ -173,7 +174,7 @@ export function WordsTab({
               onQueryChange("");
               onTypeFilterChange("all");
             }}
-            className="text-xs font-semibold text-[var(--accent)] underline hover:brightness-110"
+            className="tap text-xs font-semibold text-[var(--accent)] underline hover:brightness-110"
           >
             {hasQuery ? "Clear search" : "Show all vocabulary"}
           </button>
@@ -204,7 +205,7 @@ export function WordsTab({
             <button
               type="button"
               onClick={() => learningErrorRetry()}
-              className="font-semibold underline text-[var(--red)] hover:brightness-110"
+              className="tap font-semibold underline text-[var(--red)] hover:brightness-110"
             >
               Retry
             </button>

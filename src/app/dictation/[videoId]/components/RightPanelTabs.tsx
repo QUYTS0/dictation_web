@@ -114,14 +114,16 @@ function TabButton({
     >
       <span className="flex min-w-0 max-w-full items-center justify-center gap-1.5">
         {/* Every tab names itself (D4; it was icons only). A narrow tab puts
-            the name under its icon and count, a wider one beside them. */}
-        <span className="flex min-w-0 max-w-full flex-col items-center gap-0.5 @[7.5rem]:flex-row @[7.5rem]:gap-1.5">
+            the name under its icon and count, a wider one beside them: from
+            152px, where "Sentences" and its count fit without being cut off
+            (practice plan, phase 6). */}
+        <span className="flex min-w-0 max-w-full flex-col items-center gap-0.5 @[9.5rem]:flex-row @[9.5rem]:gap-1.5">
           <span className="flex items-center gap-1">
             <Icon size={18} strokeWidth={1.8} className="shrink-0" />
-            {count > 0 && <span className="@[7.5rem]:hidden"><CountBadge count={count} /></span>}
+            {count > 0 && <span className="@[9.5rem]:hidden"><CountBadge count={count} /></span>}
           </span>
-          <span className="max-w-full truncate text-xs font-semibold @[7.5rem]:text-sm">{label}</span>
-          {count > 0 && <span className="hidden @[7.5rem]:inline-flex"><CountBadge count={count} /></span>}
+          <span className="max-w-full truncate text-xs font-semibold @[9.5rem]:text-sm">{label}</span>
+          {count > 0 && <span className="hidden @[9.5rem]:inline-flex"><CountBadge count={count} /></span>}
         </span>
       </span>
       {hasUnread && (
@@ -324,7 +326,7 @@ export function RightPanelTabs({
         aria-labelledby={`rightpanel-tab-${rightPanelTab}`}
         tabIndex={-1}
         className={clsx(
-          "flex min-h-0 flex-1 flex-col gap-3 overflow-x-hidden px-2 pb-2 pt-0.5 outline-none",
+          "flex min-h-0 flex-1 flex-col gap-3 overflow-x-hidden px-2 pb-2 pt-2 outline-none",
           // The Vocabulary tab owns its own internal scroll region (search/
           // filters stay fixed, only the list scrolls) — letting this outer
           // panel scroll too would nest two scrollbars over the same list.

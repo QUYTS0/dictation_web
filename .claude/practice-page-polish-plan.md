@@ -1,6 +1,6 @@
 # Practice page polish plan: `/dictation/[videoId]` (Dictation, Watch & listen, Shadowing)
 
-Status: **approved 2026-12-04 (§11: D1–D4 as proposed); phases 1–3 built 2026-12-04, phases 4–5 2026-12-05 (results below each).** Brings the practice page up to the polish of the Dashboard and the tabs (`dashboard-polish-plan.md`, `tabs-polish-plan.md`) and keeps their rules: no text below 12px, no all-caps labels, text at least 4.5:1, placeholders with the real shape, touch areas of at least 40px, icons instead of emoji, monospace for numbers only. It keeps the page's **dark/amber player theme** (`player-theme.css`, from `dictation-player-redesign-plan.md`, phases 1–2) and its layout; Theater and Focus layouts (that plan's phase 3) stay out.
+Status: **approved 2026-12-04 (§11: D1–D4 as proposed); phases 1–3 built 2026-12-04, phases 4–6 2026-12-05 (results below each).** Brings the practice page up to the polish of the Dashboard and the tabs (`dashboard-polish-plan.md`, `tabs-polish-plan.md`) and keeps their rules: no text below 12px, no all-caps labels, text at least 4.5:1, placeholders with the real shape, touch areas of at least 40px, icons instead of emoji, monospace for numbers only. It keeps the page's **dark/amber player theme** (`player-theme.css`, from `dictation-player-redesign-plan.md`, phases 1–2) and its layout; Theater and Focus layouts (that plan's phase 3) stay out.
 
 `/listening/[videoId]` redirects to `/dictation/[videoId]?mode=listening`: one page, three modes, so this plan covers all three. Shadowing needs a microphone and wasn't driven in the browser; it gets the shared fixes (phase 1) and is checked by its tests.
 
@@ -174,6 +174,27 @@ Check: every setting does what it did (tests per control); Hide video is remembe
 - **Sentences:** "Saved to Vocabulary" and "Bookmarks" as the two headings (sentence case); a bookmark row like the Bookmarks page's card (note icon, "Jump to this spot", touch areas for Edit and Remove).
 
 Check: the three tabs at 390 and 1440px: text, contrast, touch areas; jumping to a bookmark still seeks the video.
+
+**Results (2026-12-05).**
+- **Script:** unchanged; phase 1 had already made its labels "0:21 · Sentence 6" at 12px in a readable colour.
+- **The tabs:** the open tab no longer cuts its name off on a phone. At 390px it put the icon beside the name from 120px wide and showed "Sentenc…"; now it does that only from 152px, so on a phone, and in the desktop panel, every tab stacks its icon over its name, as the desktop already did. The tab's content starts 8px below the tabs (it touched them).
+- **Words:**
+  - Only a phrase has a badge, "Phrase", in a quiet outline. Before, every row had an amber "Word" or "Phrase".
+  - The translation is muted grey, not amber; the sentence under it is the fainter grey, at 12px.
+  - The All / Words / Phrases chips are 30px tall and 40px to touch on a phone (26px before), and so are the search's clear button and "Clear search".
+- **Sentences:**
+  - Two named lists, each with an icon, a count and a line saying what it holds: **Saved to Vocabulary** ("Sentences you saved to review on the Vocabulary page.", a book) and **Bookmarks** ("Spots in this video to come back to.", a bookmark). Before: "Saved sentences" and "Bookmarks", small grey labels.
+  - **One card for both,** like the Bookmarks page's in the dark theme (`PanelCard.tsx`): "Sentence 4" and a Remove button (a bin, 32px, 40px to touch) on top, the sentence at 14px, then "Jump to this spot". Before, a bookmark's only way back was its amber "Sentence 4" link (16px tall), with a 20px "Edit" and a 20×20 "×".
+  - **A bookmark's note** shows with a note icon; tapping it edits it, and a bookmark without one says "Add note" (the 20px Edit button is gone).
+  - **A saved sentence** shows once: it was shown twice, as the term and as its sentence. It has no "Sentence" badge (the list's name says it), shows its translation and note, and gets "Jump to this spot" too.
+  - The lists no longer scroll inside the tab (each was capped at 208px with its own scrollbar); the tab scrolls as one.
+  - Empty lists say how to fill them: "Select words in the script, then choose Sentence." and "Use the bookmark button to save a sentence for later."
+- **Checked:**
+  - **Browser** (`p6panel`, sample data plus a phrase, a saved sentence and notes) at 320, 390, 768 and 1440px:
+    - each tab, and a bookmark's note being edited: no text below 12px, nothing below 4.5:1, no all caps; everything 40px to touch on a phone;
+    - no tab name cut off with any tab open;
+    - jumping to a bookmark moves the practice to its sentence ("10/30").
+  - **Tests:** `sentencesTab.test.tsx` (new, 7 tests): the two lists' names, counts and lines; a saved sentence once; Jump; Remove; editing and adding a note; no emoji; the empty lists. `vocabularyPanel`: only a phrase has a badge.
 
 ## 9. Not in this plan
 

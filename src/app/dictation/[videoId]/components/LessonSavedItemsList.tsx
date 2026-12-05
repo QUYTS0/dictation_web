@@ -1,22 +1,26 @@
 import { useState } from "react";
-import { clsx } from "clsx";
 import { StickyNote } from "lucide-react";
 import { VocabularyEditForm } from "@/components/VocabularyEditForm";
 import { canonicalFormDiffersFromSurface } from "@/lib/utils/vocabulary";
 import type { LessonSavedItem } from "../types";
+import { JumpToSpotButton, PANEL_CARD, PANEL_SMALL_BUTTON, PanelCardHeader, PanelRemoveButton } from "./PanelCard";
+
+/**
+ * Items saved to Vocabulary from this video, as the Sentences tab's cards
+ * (saved sentences; a word or phrase gets its term, details and Edit too).
+ * A sentence shows once: its term is the sentence
+ * (.claude/practice-page-polish-plan.md, phase 6).
+ */
 
 export function LessonSavedItemsList({
   items,
-  compact = false,
-  scrollClassName,
   deletingId,
   updatingId,
   onDelete,
   onUpdate,
+  onJump,
 }: {
   items: LessonSavedItem[];
-  compact?: boolean;
-  scrollClassName?: string;
   deletingId: string | null;
   updatingId: string | null;
   onDelete: (itemId: string) => void;
@@ -32,6 +36,8 @@ export function LessonSavedItemsList({
       definition: string;
     }
   ) => void;
+  /** Seeks the video to the item's sentence. */
+  onJump?: (segmentIndex: number) => void;
 }) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingTerm, setEditingTerm] = useState("");
@@ -65,139 +71,79 @@ export function LessonSavedItemsList({
   };
 
   return (
-    <div
-      className={clsx(
-        "momentum-scroll flex flex-col gap-2 overflow-y-auto overscroll-contain pr-1",
-        compact && "pr-0",
-        scrollClassName ?? "max-h-52"
-      )}
-    >
-      {items.map((item) => (
-        <div
-          key={item.id}
-          className={clsx(
-            "rounded-lg border border-[var(--border)] bg-[var(--surface-2)] backdrop-blur-md p-3 flex flex-col gap-1",
-            compact && "p-2 rounded-md"
-          )}
-        >
-          <div className="flex items-center justify-between gap-2">
+    <div className="flex flex-col gap-2">
+      {items.map((item) => {
+        const isSentence = item.type === "sentence";
+        const busy = deletingId === item.id || updatingId === item.id;
+        return (
+        <div key={item.id} className={PANEL_CARD}>
+          <PanelCardHeader segmentIndex={item.segment_index}>
+            {item.type === "phrase" && (
+              <span className="rounded-full border border-[var(--border)] px-1.5 py-0.5 text-xs font-semibold text-[var(--text-muted)]">
+                Phrase
+              </span>
+            )}
+            {item.type === "word" && (
+              <button
+                type="button"
+                onClick={() => beginEdit(item)}
+                disabled={busy}
+                className={PANEL_SMALL_BUTTON}
+                title="Edit saved word"
+                aria-label={`Edit saved word ${item.term}`}
+              >
+                Edit
+              </button>
+            )}
+            <PanelRemoveButton
+              label={`Remove saved item ${item.term}`}
+              removingLabel={`Removing saved item ${item.term}`}
+              removing={deletingId === item.id}
+              disabled={updatingId === item.id}
+              onClick={() => onDelete(item.id)}
+            />
+          </PanelCardHeader>
+          {!isSentence && (
             <div className="flex min-w-0 items-center gap-1.5">
               {item.image_thumbnail_url && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={item.image_thumbnail_url}
-                  alt=""
-                  className="h-6 w-6 shrink-0 rounded object-cover"
-                />
+                <img src={item.image_thumbnail_url} alt="" className="h-6 w-6 shrink-0 rounded object-cover" />
               )}
-              <span className={clsx("truncate text-sm text-[var(--text)]", compact && "text-xs font-semibold")}>
-                {item.canonical_form ?? item.term}
-              </span>
+              <span className="truncate text-sm font-semibold text-[var(--text)]">{item.canonical_form ?? item.term}</span>
             </div>
-            <div className="flex items-center gap-1.5">
-              <span className="text-xs rounded-full bg-[var(--accent-soft)] text-[var(--accent)] px-2 py-0.5">
-                {item.type.charAt(0).toUpperCase() + item.type.slice(1)}
-              </span>
-              {item.type === "word" && (
-                <button
-                  onClick={() => beginEdit(item)}
-                  disabled={updatingId === item.id || deletingId === item.id}
-                  className="h-5 px-1.5 rounded border border-[var(--border)] text-xs text-[var(--text-muted)] hover:border-[var(--accent-border)] hover:text-[var(--accent)] disabled:opacity-40"
-                  title="Edit saved word"
-                  aria-label={`Edit saved word ${item.term}`}
-                >
-                  Edit
-                </button>
-              )}
-              <button
-                onClick={() => onDelete(item.id)}
-                disabled={deletingId === item.id || updatingId === item.id}
-                className="h-5 w-5 rounded-full border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--red)] hover:border-[var(--red)] focus:text-[var(--red)] focus:border-[var(--red)] focus:outline-none focus:ring-2 focus:ring-[var(--red)]/30 disabled:opacity-40"
-                aria-label={
-                  deletingId === item.id
-                    ? `Removing saved item ${item.term}`
-                    : `Remove saved item ${item.term}`
-                }
-                aria-live="polite"
-                title="Remove saved item"
-              >
-                {deletingId === item.id ? (
-                  <svg
-                    viewBox="0 0 20 20"
-                    aria-hidden="true"
-                    className="h-3.5 w-3.5 mx-auto animate-spin"
-                  >
-                    <circle
-                      cx="10"
-                      cy="10"
-                      r="7"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeOpacity="0.25"
-                      strokeWidth="2"
-                    />
-                    <path d="M10 3a7 7 0 0 1 7 7" fill="none" stroke="currentColor" strokeWidth="2" />
-                  </svg>
-                ) : (
-                  <svg viewBox="0 0 20 20" aria-hidden="true" className="h-3.5 w-3.5 mx-auto">
-                    <path
-                      d="M6 6l8 8M14 6l-8 8"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                )}
-              </button>
-            </div>
-          </div>
-          {(item.phonetic || item.part_of_speech) && (
+          )}
+          {!isSentence && (item.phonetic || item.part_of_speech) && (
             <div className="flex flex-wrap items-center gap-1.5">
-              {item.phonetic && (
-                <span className="text-xs text-[var(--text-muted)]">{item.phonetic}</span>
-              )}
+              {item.phonetic && <span className="text-xs text-[var(--text-muted)]">{item.phonetic}</span>}
               {item.part_of_speech && (
-                <span className="rounded-full bg-[var(--accent-soft)] px-1.5 py-0.5 text-xs font-semibold text-[var(--accent)]">
+                <span className="rounded-full border border-[var(--border)] px-1.5 py-0.5 text-xs font-semibold text-[var(--text-muted)]">
                   {item.part_of_speech.charAt(0).toUpperCase() + item.part_of_speech.slice(1)}
                 </span>
               )}
             </div>
           )}
-          {item.definition && (
-            <span className={clsx("text-xs text-[var(--text-muted)]", compact && "line-clamp-2")}>
-              {item.definition}
-            </span>
+          {!isSentence && item.definition && (
+            <p className="line-clamp-2 text-xs text-[var(--text-muted)]">{item.definition}</p>
           )}
-          {item.translation && (
-            <span className={clsx("text-sm font-medium text-[var(--accent)]", compact && "text-xs")}>
-              {item.translation}
-            </span>
+          {!isSentence && canonicalFormDiffersFromSurface(item.canonical_form, item.term) && (
+            <p className="text-xs text-[var(--text-faint)]">In this sentence: {item.term}</p>
           )}
-          {canonicalFormDiffersFromSurface(item.canonical_form, item.term) && (
-            <span className="text-xs text-[var(--text-faint)]">
-              In this sentence: {item.term}
-            </span>
-          )}
-          <span className="text-xs text-[var(--text-faint)]">
-            Sentence {item.segment_index + 1}
-          </span>
-          <span className={clsx("text-xs text-[var(--text-muted)]", compact && "line-clamp-2")}>
+          <p className={isSentence ? "line-clamp-3 text-sm leading-relaxed text-[var(--text)]" : "line-clamp-2 text-xs text-[var(--text-muted)]"}>
             {item.sentence_context}
-          </span>
+          </p>
+          {item.translation && <p className="text-xs text-[var(--text-muted)]">{item.translation}</p>}
           {item.learning_pattern && (
             <div>
-              <div className="text-xs font-bold text-[var(--text-faint)]">Pattern</div>
-              <span className="whitespace-pre-wrap text-xs text-[var(--text-muted)]">
-                {item.learning_pattern}
-              </span>
+              <p className="text-xs font-semibold text-[var(--text-muted)]">Pattern</p>
+              <p className="whitespace-pre-wrap text-xs text-[var(--text-muted)]">{item.learning_pattern}</p>
             </div>
           )}
           {item.note && (
-            <span className="whitespace-pre-wrap text-xs text-[var(--text-muted)]">
-              <StickyNote size={12} aria-hidden="true" className="mr-1 inline-block align-[-1px]" />
+            <p className="flex items-start gap-1.5 whitespace-pre-wrap text-xs text-[var(--text-muted)]">
+              <StickyNote size={14} aria-hidden="true" className="mt-px shrink-0" />
               <span className="sr-only">Note: </span>
-              {item.note}
-            </span>
+              <span className="min-w-0">{item.note}</span>
+            </p>
           )}
           {editingId === item.id && (
             <div className="mt-1">
@@ -234,8 +180,10 @@ export function LessonSavedItemsList({
               />
             </div>
           )}
+          {onJump && <JumpToSpotButton segmentIndex={item.segment_index} onJump={onJump} />}
         </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

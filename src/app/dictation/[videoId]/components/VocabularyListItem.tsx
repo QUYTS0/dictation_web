@@ -69,22 +69,22 @@ export function VocabularyListItem({
           <span className="min-w-0 line-clamp-2 break-words text-[15px] font-semibold leading-snug text-[var(--text)]">
             {item.term}
           </span>
-          <span
-            className={clsx(
-              "shrink-0 rounded-full px-1.5 py-0.5 text-xs font-semibold",
-              "bg-[var(--accent-soft)] text-[var(--accent)]"
-            )}
-          >
-            {item.type === "word" ? "Word" : "Phrase"}
-          </span>
+          {/* Most entries are words, so only a phrase says what it is
+              (.claude/practice-page-polish-plan.md, phase 6). */}
+          {item.type === "phrase" && (
+            <span className="shrink-0 rounded-full border border-[var(--border)] px-1.5 py-0.5 text-xs font-semibold text-[var(--text-muted)]">
+              Phrase
+            </span>
+          )}
         </div>
+        {/* The translation in a quiet colour: amber is for actions and the current sentence. */}
         {item.translation && (
-          <p className="mt-0.5 line-clamp-2 break-words text-sm font-medium text-[var(--accent)]">
+          <p className="mt-0.5 line-clamp-2 break-words text-sm text-[var(--text-muted)]">
             {item.translation}
           </p>
         )}
         {item.sentence_context && (
-          <p className="mt-0.5 line-clamp-1 break-words text-[12px] text-[var(--text-muted)]">
+          <p className="mt-0.5 line-clamp-1 break-words text-xs text-[var(--text-faint)]">
             {item.sentence_context}
           </p>
         )}

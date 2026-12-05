@@ -255,6 +255,16 @@ describe("WordsTab row interaction", () => {
   });
 });
 
+describe("WordsTab row badges (.claude/practice-page-polish-plan.md, phase 6)", () => {
+  it("marks only phrases; a word has no badge, since most entries are words", () => {
+    render(<Harness items={[REIMBURSE, GO_A_LONG_WAY]} />);
+    const wordRow = screen.getByRole("button", { name: /reimburse/i });
+    const phraseRow = screen.getByRole("button", { name: /go a long way toward/i });
+    expect(within(wordRow).queryByText("Word")).not.toBeInTheDocument();
+    expect(within(phraseRow).getByText("Phrase")).toBeInTheDocument();
+  });
+});
+
 describe("WordsTab row thumbnail sizing", () => {
   // Regression coverage for the row-overflow fix: a reserved-but-empty
   // thumbnail slot used to sit in every row regardless of whether the item

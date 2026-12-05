@@ -1,8 +1,47 @@
-import { AlignLeft, MapPin } from "lucide-react";
+import { useId, type ReactNode } from "react";
+import { BookOpen, Bookmark as BookmarkIcon, type LucideIcon } from "lucide-react";
 import type { Bookmark } from "@/lib/types";
 import { LessonSavedItemsList } from "./LessonSavedItemsList";
 import { BookmarksList } from "./BookmarksList";
 import type { LessonSavedItem } from "../types";
+
+/**
+ * One of the tab's two lists: its name, how many, and a line saying what it
+ * holds, so "saved" and "bookmarked" can't be confused
+ * (.claude/practice-page-polish-plan.md, phase 6).
+ */
+function ListSection({
+  title,
+  icon: Icon,
+  count,
+  description,
+  children,
+}: {
+  title: string;
+  icon: LucideIcon;
+  count: number | null;
+  description: string;
+  children: ReactNode;
+}) {
+  const id = useId();
+  return (
+    <section aria-labelledby={id} className="flex flex-col gap-2">
+      <div className="flex flex-col gap-0.5 px-0.5">
+        <h3 id={id} className="flex items-center gap-1.5 text-sm font-semibold text-[var(--text)]">
+          <Icon size={15} aria-hidden="true" className="shrink-0 text-[var(--text-muted)]" />
+          {title}
+          {count !== null && count > 0 && (
+            <span className="text-xs font-medium tabular-nums text-[var(--text-muted)]">{count}</span>
+          )}
+        </h3>
+        <p className="text-xs text-[var(--text-muted)]">{description}</p>
+      </div>
+      {children}
+    </section>
+  );
+}
+
+const RETRY = "tap font-semibold underline text-[var(--red)] hover:brightness-110";
 
 export function SentencesTab({
   sentenceItems,
@@ -50,27 +89,34 @@ export function SentencesTab({
 }) {
   return (
     <div className="momentum-scroll flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overflow-x-hidden overscroll-contain">
-      <div className="flex flex-col gap-2">
-        <p className="text-xs font-semibold text-[var(--text-faint)]">Saved sentences</p>
+      <ListSection
+        title="Saved to Vocabulary"
+        icon={BookOpen}
+        count={sentenceItems.length}
+        description="Sentences you saved to review on the Vocabulary page."
+      >
         {sentenceItems.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-6 text-center px-4">
-            <AlignLeft size={28} className="text-[var(--text-faint)] mb-2" />
-            <p className="text-[var(--text-muted)] text-xs font-medium">No saved sentences yet.</p>
-          </div>
+          <p className="rounded-xl border border-dashed border-[var(--border)] px-3 py-4 text-center text-xs text-[var(--text-muted)]">
+            No sentences saved yet. Select words in the script, then choose Sentence.
+          </p>
         ) : (
           <LessonSavedItemsList
             items={sentenceItems}
-            compact
             deletingId={deletingId}
             updatingId={updatingId}
             onDelete={onDelete}
             onUpdate={onUpdate}
+            onJump={onJumpBookmark}
           />
         )}
-      </div>
+      </ListSection>
 
-      <div className="flex flex-col gap-2">
-        <p className="text-xs font-semibold text-[var(--text-faint)]">Bookmarks</p>
+      <ListSection
+        title="Bookmarks"
+        icon={BookmarkIcon}
+        count={bookmarksLoading || bookmarksError ? null : bookmarks.length}
+        description="Spots in this video to come back to."
+      >
         {bookmarksError ? (
           <p role="alert" className="flex items-center gap-2 text-xs text-[var(--red)]">
             {bookmarksError}
@@ -78,7 +124,7 @@ export function SentencesTab({
               <button
                 type="button"
                 onClick={() => bookmarksErrorRetry()}
-                className="font-semibold underline text-[var(--red)] hover:brightness-110"
+                className={RETRY}
               >
                 Retry
               </button>
@@ -87,23 +133,19 @@ export function SentencesTab({
         ) : bookmarksLoading ? (
           <p className="text-xs text-[var(--text-muted)]">Loading bookmarks…</p>
         ) : bookmarks.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-6 text-center px-4">
-            <MapPin size={28} className="text-[var(--text-faint)] mb-2" />
-            <p className="text-[var(--text-muted)] text-xs font-medium">
-              No bookmarks yet. Use the bookmark button to save a sentence for later.
-            </p>
-          </div>
+          <p className="rounded-xl border border-dashed border-[var(--border)] px-3 py-4 text-center text-xs text-[var(--text-muted)]">
+            No bookmarks yet. Use the bookmark button to save a sentence for later.
+          </p>
         ) : (
           <BookmarksList
             items={bookmarks}
-            compact
             deletingId={bookmarkDeletingId}
             onDelete={onDeleteBookmark}
             onUpdateNote={onUpdateBookmarkNote}
             onJump={onJumpBookmark}
           />
         )}
-      </div>
+      </ListSection>
 
       {learningError && (
         <p role="alert" className="flex items-center gap-2 text-xs text-[var(--red)]">
@@ -112,7 +154,7 @@ export function SentencesTab({
             <button
               type="button"
               onClick={() => learningErrorRetry()}
-              className="font-semibold underline text-[var(--red)] hover:brightness-110"
+              className={RETRY}
             >
               Retry
             </button>
