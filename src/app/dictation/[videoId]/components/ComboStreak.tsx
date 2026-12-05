@@ -8,8 +8,8 @@ interface ComboStreakProps {
   combo: number;
   /** Keep its place while it's hidden (a row whose other buttons mustn't move); otherwise it's gone. */
   reserveSpace?: boolean;
-  /** "in a row" beside the tile (where there's room). */
-  showLabel?: boolean;
+  /** "sm": the phone's tile on the input box (36px); "md": the control bar's (40–48px). */
+  size?: "sm" | "md";
 }
 
 type Level = 0 | 1 | 2 | 3 | 4 | 5 | 6;
@@ -308,7 +308,7 @@ const IDLE_TILE = { initial: false as const, animate: { scale: 1 }, transition: 
  * escalating further, and its box color cycles through the same palette as
  * the halo around it instead of sitting on one flat color.
  */
-export function ComboStreak({ combo, reserveSpace = false, showLabel = false }: ComboStreakProps) {
+export function ComboStreak({ combo, reserveSpace = false, size = "md" }: ComboStreakProps) {
   const level = getLevel(combo);
   const isActive = level >= 2;
   const color = isActive ? LEVEL_COLOR[level as ActiveLevel] : null;
@@ -323,13 +323,12 @@ export function ComboStreak({ combo, reserveSpace = false, showLabel = false }: 
 
   return (
     <div
-      className={clsx("relative flex items-center justify-center gap-2 group shrink-0", !visible && "invisible")}
+      className={clsx("relative flex items-center justify-center group shrink-0", !visible && "invisible")}
       aria-hidden={!visible || undefined}
       role={visible ? "img" : undefined}
       aria-label={visible ? `${combo} correct answers in a row` : undefined}
-      title={visible ? `${combo} correct answers in a row` : undefined}
     >
-      <div className="relative h-10 w-10 sm:h-12 sm:w-12">
+      <div className={size === "sm" ? "relative h-9 w-9" : "relative h-10 w-10 sm:h-12 sm:w-12"}>
         {Effect && color && <Effect key={`fx-${combo}`} color={color} />}
 
         <motion.div
@@ -353,7 +352,7 @@ export function ComboStreak({ combo, reserveSpace = false, showLabel = false }: 
           <span
             className={clsx(
               "font-black tabular-nums leading-none",
-              color ? color.numberSize : "text-sm",
+              color ? (size === "sm" ? (level >= 4 ? "text-base" : "text-sm") : color.numberSize) : "text-sm",
               color ? color.ink : level === 1 ? "text-[var(--accent)]" : "text-[var(--text-faint)]"
             )}
           >
@@ -363,7 +362,15 @@ export function ComboStreak({ combo, reserveSpace = false, showLabel = false }: 
 
         {design === "infernoHalo" && <InfernoPulseGlints key={`glints-${combo}`} />}
       </div>
-      {showLabel && <span className="whitespace-nowrap text-xs font-semibold text-[var(--text-muted)]">in a row</span>}
+      {/* The number alone on the tile; what it means on hover (a phone has the verdict line). */}
+      {visible && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-full left-1/2 z-30 mb-2 hidden -translate-x-1/2 whitespace-nowrap rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-2 py-1 text-xs font-semibold text-[var(--text)] shadow-lg group-hover:block"
+        >
+          {combo} correct answers in a row
+        </span>
+      )}
     </div>
   );
 }

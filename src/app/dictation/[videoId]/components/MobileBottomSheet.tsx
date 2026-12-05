@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { motion, AnimatePresence } from "motion/react";
+import { X } from "lucide-react";
 
 /**
  * A phone-only (sm:hidden) sheet that slides up from the bottom, used for
@@ -47,10 +48,10 @@ export function MobileBottomSheet({
               <button
                 type="button"
                 onClick={onClose}
-                className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-white/10"
+                className="tap flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-white/10"
                 aria-label="Close"
               >
-                ✕
+                <X size={16} aria-hidden="true" />
               </button>
             </div>
             {children}

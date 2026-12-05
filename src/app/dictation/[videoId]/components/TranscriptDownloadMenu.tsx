@@ -151,7 +151,7 @@ export function TranscriptDownloadMenu({ segments, videoId, title, version }: Tr
         ref={triggerRef}
         onClick={() => setOpen((v) => !v)}
         disabled={!hasTranscript}
-        className="hidden h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-glass)] text-[var(--text-muted)] transition-colors hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40 md:flex"
+        className="tap hidden h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-glass)] text-[var(--text-muted)] transition-colors hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40 md:flex"
         title="Download transcript"
         aria-label="Download transcript"
         aria-haspopup="menu"

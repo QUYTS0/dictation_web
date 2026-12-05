@@ -314,7 +314,7 @@ const reportView = () => screen.queryByTestId("practice-report-view");
 const sidePanel = () => screen.queryByRole("tablist", { name: "Right panel sections" });
 /** Hidden at every width by a `hidden` class (Tailwind display:none) on it or an ancestor. */
 const hiddenByClass = (el: Element | null): boolean =>
-  !!el && (el.classList.contains("hidden") || hiddenByClass(el.parentElement));
+  !!el && ((el.classList.contains("hidden") && ![...el.classList].some((c) => c.startsWith("@["))) || hiddenByClass(el.parentElement));
 const expectReportLayout = async () => {
   expect(reportView()).toBeInTheDocument();
   expect(practiceArea()).toHaveClass("hidden"); // the large player and practice controls
@@ -999,8 +999,9 @@ describe("Learning Reports P2 follow-up — the Round menu and the one new-round
     await renderPage();
     await waitFor(() => expect(useSessionStore.getState().sessionId).toBe("round-1"));
     const trigger = menuTrigger();
-    // One trigger for every width: the full label from sm up, a compact "Round" below.
-    expect(within(trigger).getByText("Round", { selector: "span.sm\\:hidden" })).toBeInTheDocument();
+    // One trigger and one label at every width: the round's number shows on a phone too (practice plan 4c).
+    expect(within(trigger).getByTestId("round-menu-label")).toHaveTextContent(/^Round( \d+)?$/);
+    expect(trigger.querySelector(".sm\\:hidden")).toBeNull();
     trigger.focus();
     fireEvent.keyDown(trigger, { key: "ArrowDown" });
     await screen.findByRole("menu", { name: "Round" });
@@ -1117,5 +1118,40 @@ describe("the hint (.claude/practice-page-polish-plan.md, 3c)", () => {
     fireEvent.click(hint);
     fireEvent.click(hint);
     expect(await screen.findByText("Word count")).toBeInTheDocument();
+  });
+});
+
+describe("phones (.claude/practice-page-polish-plan.md, phase 4)", () => {
+  it("the More sheet: bookmark this sentence, practice mode and speed, above Reset", async () => {
+    resume = roundSession("active", "round-1");
+    routeOverride = (path, method, body) => {
+      if (method !== "POST" || !path.startsWith("/api/bookmarks")) return null;
+      const { segmentIndex, startSec, sentenceText } = body as { segmentIndex: number; startSec: number; sentenceText: string };
+      return json({ item: { id: "bm-1", user_id: "user-1", video_id: "vid1", segment_index: segmentIndex, start_sec: startSec, sentence_text: sentenceText, note: null, created_at: "2026-12-05T00:00:00Z" } });
+    };
+    await renderPage();
+    fireEvent.click(await screen.findByRole("button", { name: "Resume at sentence 4" }));
+    fireEvent.click(await screen.findByRole("button", { name: "More" }));
+    const sheet = await screen.findByRole("dialog", { name: "More controls" });
+
+    fireEvent.click(within(sheet).getByRole("button", { name: "Bookmark this sentence" }));
+    await waitFor(() => expect(calls.some((c) => c.method === "POST" && c.path === "/api/bookmarks")).toBe(true));
+
+    fireEvent.click(within(sheet).getByRole("radio", { name: "1.25×" }));
+    expect(within(sheet).getByRole("radio", { name: "1.25×" })).toHaveAttribute("aria-checked", "true");
+
+    const order = [...sheet.querySelectorAll("button, [role=radiogroup]")].map((el) => el.getAttribute("aria-label") || el.textContent?.trim());
+    expect(order.indexOf("Practice mode")).toBeLessThan(order.findIndex((t) => /Reset this sentence/.test(t ?? "")));
+    expect(within(sheet).getByRole("radio", { name: "Dictation" })).toHaveAttribute("aria-checked", "true");
+    fireEvent.click(within(sheet).getByRole("radio", { name: "Listening" }));
+    await waitFor(() => expect(window.localStorage.getItem("dictation.input-mode.vid1")).toBe("listening"));
+  });
+
+  it("the panel's tabs are named", async () => {
+    resume = roundSession("active", "round-1");
+    await renderPage();
+    const tabs = await screen.findByRole("tablist", { name: "Right panel sections" });
+    expect(within(tabs).getAllByRole("tab").map((t) => t.getAttribute("aria-label"))).toEqual(["Script", "Words", "Sentences"]);
+    for (const tab of within(tabs).getAllByRole("tab")) expect(tab).toHaveTextContent(tab.getAttribute("aria-label")!);
   });
 });

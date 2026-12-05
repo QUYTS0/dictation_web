@@ -334,7 +334,8 @@ export function SentenceWordInput({
           // Nothing has been typed anywhere yet: show only the caret immediately
           // followed by the placeholder, as one centered unit — no per-word
           // scaffolding (and no punctuation from the answer) leaks through.
-          <span className="inline-flex whitespace-nowrap align-baseline">
+          // Top-aligned: on the baseline it made the line 5px taller than a line of typed words, so the box changed height on the first keystroke.
+          <span className="inline-flex whitespace-nowrap align-top">
             <Caret />
             <span className="text-[var(--text-faint)]">Type what you hear...</span>
           </span>

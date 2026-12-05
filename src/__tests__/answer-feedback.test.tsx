@@ -67,7 +67,11 @@ describe("the verdict under the input", () => {
     rerender(<AnswerVerdict status="correct" wrongWordCount={0} firstTry={false} />);
     expect(verdict()).toHaveTextContent(/^Correct$/);
     rerender(<AnswerVerdict status="correct" wrongWordCount={0} firstTry />);
-    expect(verdict()).toHaveTextContent("Correct on the first try");
+    expect(verdict()).toHaveTextContent(/^Correct on the first try$/);
+    rerender(<AnswerVerdict status="correct" wrongWordCount={0} firstTry streak={1} />);
+    expect(verdict()).toHaveTextContent(/^Correct on the first try$/);
+    rerender(<AnswerVerdict status="correct" wrongWordCount={0} firstTry streak={4} />);
+    expect(verdict()).toHaveTextContent("Correct on the first try· 4 in a row");
     rerender(<AnswerVerdict status="idle" wrongWordCount={0} firstTry={false} />);
     expect(verdict()).toBeEmptyDOMElement();
     expect(verdict()).toHaveClass("min-h-5");
@@ -86,7 +90,7 @@ describe("the last sentence's cards", () => {
 
   it("right on the first try", () => {
     card(["It", "keeps", "germs", "out"].map((word) => ({ word, status: "correct" as const })), "It keeps germs out");
-    expect(screen.getByTestId("previous-verdict")).toHaveTextContent(/^Sentence 6·: Right on the first try$/);
+    expect(screen.getByTestId("previous-verdict")).toHaveTextContent(/^Sentence 6·: Right on the first try/);
     expect(screen.getByText("Your answer")).toBeInTheDocument();
   });
 
@@ -108,14 +112,21 @@ describe("the last sentence's cards", () => {
 });
 
 describe("the streak", () => {
-  it("nothing at 0 or 1 (its place kept where asked); from 2, the count with what it means", () => {
+  it("nothing at 0 or 1 (its place kept where asked); from 2, the number alone, what it means on hover", () => {
     const { container, rerender } = render(<ComboStreak combo={1} />);
     expect(container).toBeEmptyDOMElement();
     rerender(<ComboStreak combo={0} reserveSpace />);
     expect(container.firstElementChild).toHaveClass("invisible");
     expect(container.firstElementChild).toHaveAttribute("aria-hidden", "true");
-    rerender(<ComboStreak combo={3} showLabel />);
-    expect(screen.getByRole("img", { name: "3 correct answers in a row" })).toBeInTheDocument();
-    expect(screen.getByText("in a row")).toBeInTheDocument();
+    rerender(<ComboStreak combo={3} />);
+    const tile = screen.getByRole("img", { name: "3 correct answers in a row" });
+    expect(screen.queryByText("in a row")).toBeNull();
+    // The description: shown on hover (CSS), not read twice.
+    const tip = screen.getByText("3 correct answers in a row");
+    expect(tip).toHaveClass("hidden", "group-hover:block");
+    expect(tip).toHaveAttribute("aria-hidden", "true");
+    expect(tile).toHaveClass("group");
+    rerender(<ComboStreak combo={4} size="sm" />);
+    expect(screen.getByRole("img", { name: "4 correct answers in a row" }).firstElementChild).toHaveClass("h-9", "w-9");
   });
 });

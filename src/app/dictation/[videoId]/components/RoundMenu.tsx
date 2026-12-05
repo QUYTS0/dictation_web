@@ -121,17 +121,22 @@ export function RoundMenu({ model, onViewReport, onNewRound, currentRoundHref, v
         className={clsx(
           "inline-flex items-center gap-1 rounded-lg border text-xs font-semibold transition-colors",
           variant === "bar"
-            ? "h-8 shrink-0 border-[var(--border)] bg-[var(--surface-glass)] px-2 text-[var(--text-muted)] hover:bg-white/10"
+            ? "tap h-8 shrink-0 whitespace-nowrap border-[var(--border)] bg-[var(--surface-glass)] px-2 text-[var(--text-muted)] hover:bg-white/10"
             : "h-10 border-white/20 bg-white/10 px-3 text-white/70 backdrop-blur-md hover:bg-white/20 hover:text-white"
         )}
       >
         {variant === "bar" ? (
-          <>
-            <span className="hidden sm:inline" data-testid="round-menu-label">
-              {model.label}
-            </span>
-            <span className="sm:hidden">Round</span>
-          </>
+          // Below 360px "Round 2" shows as "#2", so the video's title keeps some room (the word is still read out).
+          <span data-testid="round-menu-label">
+            {/^Round \d+$/.test(model.label) ? (
+              <>
+                <span className="max-[359px]:sr-only">Round </span>
+                <span className="max-[359px]:before:content-['#']">{model.label.slice(6)}</span>
+              </>
+            ) : (
+              model.label
+            )}
+          </span>
         ) : (
           <span data-testid="round-menu-label">{model.label}</span>
         )}

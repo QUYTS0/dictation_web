@@ -152,10 +152,10 @@ afterEach(() => {
 });
 
 describe("Vocabulary tab label", () => {
-  it("renames the user-facing label to Vocabulary while keeping the internal id 'words'", () => {
+  it("names the tab Words, every tab showing its name (practice plan, D4), and keeps the internal id 'words'", () => {
     const tab = TAB_CONFIG.find((t) => t.id === "words");
     expect(tab?.id).toBe("words");
-    expect(tab?.label).toBe("Vocabulary");
+    expect(tab?.label).toBe("Words");
   });
 });
 

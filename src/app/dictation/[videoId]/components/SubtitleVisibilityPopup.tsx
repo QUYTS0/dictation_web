@@ -27,7 +27,7 @@ function VisibilityRow({
             key={option.value}
             onClick={() => onChange(option.value)}
             className={clsx(
-              "flex-1 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors",
+              "tap flex-1 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors",
               value === option.value ? "bg-[var(--accent)] text-[#1a1206]" : "text-[var(--text-muted)] hover:bg-white/10"
             )}
           >

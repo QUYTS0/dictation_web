@@ -11,6 +11,7 @@ import type { EvaluationUiState } from "../../evaluationFeedback";
 import type { UXState, CheckAnswerResponse, HintLevel } from "@/lib/types";
 import type { CompletedSentenceReview } from "../../types";
 import { ControlBar } from "../ControlBar";
+import { ComboStreak } from "../ComboStreak";
 import { ReviewPreviousSentenceCard } from "../ReviewPreviousSentenceCard";
 import { SentenceWordInput } from "../SentenceWordInput";
 import { ListeningTranscript } from "../ListeningTranscript";
@@ -37,6 +38,8 @@ export function DefaultLayout({
   onNext,
   currentSegment,
   combo,
+  isBookmarked = false,
+  onToggleBookmark,
   subtitleVisibility,
   setOriginalVisibility,
   setTranslationVisibility,
@@ -103,6 +106,8 @@ export function DefaultLayout({
   onNext: () => void;
   currentSegment: CurrentSegment | undefined;
   combo: number;
+  isBookmarked?: boolean;
+  onToggleBookmark?: () => void;
   subtitleVisibility: SubtitleVisibilityState;
   setOriginalVisibility: (value: SubtitleVisibility) => void;
   setTranslationVisibility: (value: SubtitleVisibility) => void;
@@ -333,6 +338,12 @@ export function DefaultLayout({
                 </div>
               )}
 
+              {isDictationMode && combo >= 2 && (
+                // Phones: the control bar's animated streak tile, smaller, on the input box's corner (the bar has no room for it, 4a′).
+                <div data-testid="phone-streak" className="absolute -top-4 left-3 z-20 md:hidden">
+                  <ComboStreak combo={combo} size="sm" />
+                </div>
+              )}
               <AnimatePresence>
                 {isDictationMode && workspaceStatus === "success" && isLastResultClean && (
                   <motion.span
@@ -353,6 +364,7 @@ export function DefaultLayout({
                 status={isCheckingWorkspace ? "idle" : hasWrongSubmission ? "wrong" : workspaceStatus === "success" ? "correct" : "idle"}
                 wrongWordCount={wrongWordCount}
                 firstTry={isLastResultClean}
+                streak={combo}
               />
             )}
           </div>
@@ -408,6 +420,7 @@ export function DefaultLayout({
                   className="overflow-hidden"
                 >
                   <ReviewPreviousSentenceCard
+                    key={previousReview.segmentIndex}
                     previousReview={previousReview}
                     reviewTextContainerRef={reviewTextContainerRef}
                     handleReviewMouseUp={handleReviewMouseUp}
@@ -432,6 +445,8 @@ export function DefaultLayout({
               showHintPanel={showHintPanel}
               onToggleHint={onToggleHintPanel}
               combo={combo}
+              isBookmarked={isBookmarked}
+              onToggleBookmark={onToggleBookmark}
               subtitleVisibility={subtitleVisibility}
               setOriginalVisibility={setOriginalVisibility}
               setTranslationVisibility={setTranslationVisibility}
@@ -471,14 +486,28 @@ export function DefaultLayout({
  * an answer), so a verdict never moves the page. The count is the red words
  * in the input, live: it goes down as they're fixed.
  */
-export function AnswerVerdict({ status, wrongWordCount, firstTry }: { status: "idle" | "correct" | "wrong"; wrongWordCount: number; firstTry: boolean }) {
+export function AnswerVerdict({
+  status,
+  wrongWordCount,
+  firstTry,
+  streak = 0,
+}: {
+  status: "idle" | "correct" | "wrong";
+  wrongWordCount: number;
+  firstTry: boolean;
+  /** Right answers in a row, this one included: said from 2. */
+  streak?: number;
+}) {
   return (
     <p data-testid="answer-verdict" role="status" aria-live="polite" className="mt-1.5 flex min-h-5 items-center justify-center gap-1.5 text-center text-xs sm:text-sm">
       {status === "correct" ? (
-        <span className="flex items-center gap-1 font-semibold text-[var(--green)]">
-          <Check size={14} strokeWidth={3} aria-hidden="true" />
-          {firstTry ? "Correct on the first try" : "Correct"}
-        </span>
+        <>
+          <span className="flex items-center gap-1 font-semibold text-[var(--green)]">
+            <Check size={14} strokeWidth={3} aria-hidden="true" />
+            {firstTry ? "Correct on the first try" : "Correct"}
+          </span>
+          {streak >= 2 && <span className="text-[var(--text-muted)]">· {streak} in a row</span>}
+        </>
       ) : status === "wrong" && wrongWordCount > 0 ? (
         <>
           <span className="flex items-center gap-1 font-semibold text-[var(--red)]">

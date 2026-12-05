@@ -37,7 +37,7 @@ export function KeyboardShortcutsButton() {
     <div ref={containerRef} className="relative hidden sm:block">
       <button
         onClick={() => setOpen((v) => !v)}
-        className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-glass)] text-[var(--text-muted)] transition-colors hover:bg-white/10"
+        className="tap flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-glass)] text-[var(--text-muted)] transition-colors hover:bg-white/10"
         title="Keyboard shortcuts"
         aria-label="Show keyboard shortcuts"
         aria-expanded={open}

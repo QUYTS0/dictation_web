@@ -1,4 +1,6 @@
-import { Check } from "lucide-react";
+import { useId, useState } from "react";
+import { Check, ChevronDown } from "lucide-react";
+import { clsx } from "clsx";
 import { ComparedSentenceText } from "./ComparedSentenceText";
 import { buildComparedTokens } from "../helpers";
 import type { CompletedSentenceReview } from "../types";
@@ -24,6 +26,9 @@ export function ReviewPreviousSentenceCard({
   const extra = previousReview.diff.filter((t) => t.status === "extra" || t.status === "wrong").length;
   const firstTry = missed === 0 && extra === 0;
   const wrongCount = missed || extra;
+  // A phone shows one line; the cards open on a tap (from md they're always open).
+  const [open, setOpen] = useState(false);
+  const cardsId = useId();
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -41,11 +46,22 @@ export function ReviewPreviousSentenceCard({
           {wrongCount} {wrongCount === 1 ? "word" : "words"} wrong at first, then corrected
         </span>
       )}
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-controls={cardsId}
+        className="tap ml-auto flex items-center gap-0.5 text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text)] md:hidden"
+      >
+        {open ? "Hide" : "See what"}
+        <ChevronDown size={14} aria-hidden="true" className={clsx("transition-transform motion-reduce:transition-none", open && "rotate-180")} />
+      </button>
     </p>
     <div
+      id={cardsId}
       ref={reviewTextContainerRef}
       onMouseUp={handleReviewMouseUp}
-      className="flex gap-2.5"
+      className={clsx("gap-2.5 md:flex", open ? "flex" : "hidden")}
     >
       <div
         data-script-segment-index={previousReview.segmentIndex}

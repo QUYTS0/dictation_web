@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { clsx } from "clsx";
 import {
+  Bookmark,
   Eye,
   Gauge,
   Lightbulb,
@@ -58,6 +59,8 @@ export function ControlBar({
   showHintPanel,
   onToggleHint,
   combo,
+  isBookmarked = false,
+  onToggleBookmark,
   subtitleVisibility,
   setOriginalVisibility,
   setTranslationVisibility,
@@ -100,6 +103,10 @@ export function ControlBar({
   showHintPanel: boolean;
   onToggleHint: () => void;
   combo: number;
+  /** The current sentence is bookmarked (the More sheet's Bookmark button). */
+  isBookmarked?: boolean;
+  /** Bookmarks or un-bookmarks the current sentence; absent where bookmarking isn't possible. */
+  onToggleBookmark?: () => void;
   subtitleVisibility: SubtitleVisibilityState;
   setOriginalVisibility: (value: SubtitleVisibility) => void;
   setTranslationVisibility: (value: SubtitleVisibility) => void;
@@ -291,6 +298,9 @@ export function ControlBar({
     />
   );
 
+  // How many buttons sit between Replay and Next on a phone: Hint or Play (1), Record and Play mine (2), and Evaluate (3).
+  const phoneCenterCount: 1 | 2 | 3 = isSpeakingMode ? (evaluateButton ? 3 : 2) : 1;
+
   const practicedText = practiceProgress ? `${practiceProgress.covered}/${practiceProgress.required} practiced` : null;
   const timeStatusText =
     totalSegments > 0
@@ -312,8 +322,8 @@ export function ControlBar({
           transport controls, playback speed, and streak count all fit on
           one line; anything lower-priority (Reset, time/status, subtitle
           visibility) lives in the "More" sheet instead. */}
-      <div className="flex md:hidden items-center gap-1 px-1.5 py-1.5">
-        <span className="shrink-0 min-w-0 truncate text-xs font-semibold text-[var(--text-muted)] tabular-nums">
+      <div className="@container flex md:hidden flex-wrap items-center justify-center gap-1 px-1.5 py-1.5">
+        <span className={clsx("shrink-0 min-w-0 truncate text-xs font-semibold text-[var(--text-muted)] tabular-nums", PHONE_COUNTER[phoneCenterCount])}>
           {totalSegments > 0 ? `${currentSegIdx + 1}/${totalSegments}` : "—"}
         </span>
         <div className="flex flex-1 items-center justify-center gap-1">
@@ -339,7 +349,7 @@ export function ControlBar({
             onClick={onNext}
             disabled={nextDisabled}
           />
-          <div className="relative">
+          <div className={clsx("relative", PHONE_SPEED[phoneCenterCount])}>
             <ControlButton
               icon={<span className="text-xs font-bold leading-none">{playbackRate}×</span>}
               shortcut="Playback speed"
@@ -373,11 +383,6 @@ export function ControlBar({
             )}
           </div>
         </div>
-        {isDictationMode && (
-          <div className="shrink-0">
-            <ComboStreak combo={combo} reserveSpace />
-          </div>
-        )}
         <ControlButton
           icon={<MoreHorizontal size={16} />}
           shortcut="More controls"
@@ -394,7 +399,7 @@ export function ControlBar({
             onClick={onReset}
             title="Reset this sentence's attempt"
             aria-label="Reset attempt"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-glass)] text-[var(--text-muted)] hover:bg-white/10 transition-colors"
+            className="tap flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-glass)] text-[var(--text-muted)] hover:bg-white/10 transition-colors"
           >
             <RotateCcw size={14} />
           </button>
@@ -443,7 +448,7 @@ export function ControlBar({
         </div>
 
         <div className="flex min-w-0 items-center gap-1 sm:gap-2 justify-self-end">
-          {isDictationMode && <ComboStreak combo={combo} showLabel />}
+          {isDictationMode && <ComboStreak combo={combo} />}
           <div className="relative">
             <ControlButton
               icon={<Eye size={18} />}
@@ -520,10 +525,76 @@ export function ControlBar({
 
       <MobileBottomSheet open={showMoreMenu} onClose={() => setShowMoreMenu(false)} title="More controls">
         <div className="flex flex-col gap-4">
-          <div className="flex items-center justify-between rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-4 py-3 text-sm font-medium text-[var(--text-muted)] tabular-nums">
-            <span>Sentence {totalSegments > 0 ? `${currentSegIdx + 1} / ${totalSegments}` : "—"}</span>
+          <div className="flex flex-col gap-0.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-4 py-3 text-sm font-medium text-[var(--text-muted)] tabular-nums min-[400px]:flex-row min-[400px]:items-center min-[400px]:justify-between min-[400px]:gap-3">
+            <span className="whitespace-nowrap font-semibold text-[var(--text)]">Sentence {totalSegments > 0 ? `${currentSegIdx + 1} / ${totalSegments}` : "—"}</span>
             {timeStatusText && <span>{timeStatusText}</span>}
           </div>
+          {onToggleBookmark && (
+            <button
+              type="button"
+              onClick={onToggleBookmark}
+              aria-pressed={isBookmarked}
+              className={clsx(
+                "flex items-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition-colors",
+                isBookmarked
+                  ? "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]"
+                  : "border-[var(--border)] bg-[var(--surface-glass)] text-[var(--text-muted)] hover:bg-white/10"
+              )}
+            >
+              <Bookmark size={16} aria-hidden="true" className={clsx(isBookmarked && "fill-[var(--accent)]")} />
+              {isBookmarked ? "Bookmarked · tap to remove" : "Bookmark this sentence"}
+            </button>
+          )}
+          <SheetGroup label="Practice mode">
+            <div role="radiogroup" aria-label="Practice mode" className="grid grid-cols-3 gap-1.5">
+              {(["listening", "shadowing", "dictation"] as const).map((mode) => {
+                const Icon = MODE_ICONS[mode];
+                const active = inputMode === mode;
+                return (
+                  <button
+                    key={mode}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => {
+                      onSelectInputMode(mode);
+                      setShowMoreMenu(false);
+                    }}
+                    className={clsx(
+                      "flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-xl border px-1 py-2 text-xs font-semibold transition-colors",
+                      active
+                        ? "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]"
+                        : "border-[var(--border)] bg-[var(--surface-glass)] text-[var(--text-muted)] hover:bg-white/10"
+                    )}
+                  >
+                    <Icon size={16} aria-hidden="true" />
+                    {INPUT_MODE_LABELS[mode]}
+                  </button>
+                );
+              })}
+            </div>
+          </SheetGroup>
+          <SheetGroup label="Playback speed">
+            <div role="radiogroup" aria-label="Playback speed" className="grid grid-cols-4 gap-1.5">
+              {PLAYBACK_RATE_OPTIONS.map((rate) => (
+                <button
+                  key={rate}
+                  type="button"
+                  role="radio"
+                  aria-checked={playbackRate === rate}
+                  onClick={() => setPlaybackRate(rate)}
+                  className={clsx(
+                    "min-h-10 rounded-xl border text-sm font-semibold tabular-nums transition-colors",
+                    playbackRate === rate
+                      ? "border-[var(--accent)] bg-[var(--accent)] text-[#1a1206]"
+                      : "border-[var(--border)] bg-[var(--surface-glass)] text-[var(--text-muted)] hover:bg-white/10"
+                  )}
+                >
+                  {rate}×
+                </button>
+              ))}
+            </div>
+          </SheetGroup>
           <button
             type="button"
             onClick={() => {
@@ -543,6 +614,26 @@ export function ControlBar({
           </div>
         </div>
       </MobileBottomSheet>
+    </div>
+  );
+}
+
+/**
+ * The phone row's speed button and sentence counter leave when the row is
+ * too narrow for them (both are in the More sheet too), so it fits from
+ * 320px (.claude/practice-page-polish-plan.md, 4a′). The widths are the row's
+ * content: counter 27px, each button 40px, 4px gaps, More 40px. With
+ * Shadowing's scoring (three middle buttons) a 320px row still doesn't fit:
+ * More then wraps to a second line rather than being cut off.
+ */
+const PHONE_SPEED: Record<1 | 2 | 3, string> = { 1: "hidden @[18.25rem]:block", 2: "hidden @[21rem]:block", 3: "hidden @[23.75rem]:block" };
+const PHONE_COUNTER: Record<1 | 2 | 3, string> = { 1: "", 2: "hidden @[18.25rem]:inline", 3: "hidden @[21rem]:inline" };
+
+function SheetGroup({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <p className="text-xs font-semibold text-[var(--text-faint)]">{label}</p>
+      {children}
     </div>
   );
 }

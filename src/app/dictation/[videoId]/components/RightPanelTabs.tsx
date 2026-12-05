@@ -41,7 +41,7 @@ const EVALUATION_STATUS_DOT_CLASS: Record<Exclude<EvaluationTabStatus, "idle">, 
 // derived from `label` in TabButton) actually say "Vocabulary".
 export const TAB_CONFIG: Array<{ id: RightPanelTabValue; label: string; icon: LucideIcon }> = [
   { id: "script", label: "Script", icon: FileText },
-  { id: "words", label: "Vocabulary", icon: Type },
+  { id: "words", label: "Words", icon: Type },
   { id: "sentences", label: "Sentences", icon: AlignLeft },
   { id: "evaluation", label: "Evaluate", icon: ClipboardCheck },
 ];
@@ -104,7 +104,7 @@ function TabButton({
         // @container: the button's own width is set externally by the
         // tablist's grid track, so its rendered width is a stable thing for
         // its content (below) to query — not circular.
-        "@container relative flex min-h-[44px] w-full min-w-0 items-center justify-center rounded-lg px-1.5 text-sm font-bold outline-none",
+        "@container relative flex min-h-[44px] w-full min-w-0 items-center justify-center rounded-lg px-1 text-sm font-bold outline-none sm:px-1.5",
         "transition-[background-color,color,border-color] duration-200 ease-out",
         "focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-1",
         isActive
@@ -113,14 +113,16 @@ function TabButton({
       )}
     >
       <span className="flex min-w-0 max-w-full items-center justify-center gap-1.5">
-        <Icon size={21} strokeWidth={1.8} className="shrink-0" />
-        {/* Below ~8.5rem of rendered button width there isn't room for the
-            full word next to the icon and count badge — rather than let it
-            ellipsis into an accidental fragment ("Voc..."), drop the label
-            entirely and fall back to icon-only (the button's aria-label/
-            title below still carry the full accessible name). */}
-        {isActive && <span className="hidden min-w-0 truncate @[8.5rem]:inline">{label}</span>}
-        {count > 0 && <CountBadge count={count} />}
+        {/* Every tab names itself (D4; it was icons only). A narrow tab puts
+            the name under its icon and count, a wider one beside them. */}
+        <span className="flex min-w-0 max-w-full flex-col items-center gap-0.5 @[7.5rem]:flex-row @[7.5rem]:gap-1.5">
+          <span className="flex items-center gap-1">
+            <Icon size={18} strokeWidth={1.8} className="shrink-0" />
+            {count > 0 && <span className="@[7.5rem]:hidden"><CountBadge count={count} /></span>}
+          </span>
+          <span className="max-w-full truncate text-xs font-semibold @[7.5rem]:text-sm">{label}</span>
+          {count > 0 && <span className="hidden @[7.5rem]:inline-flex"><CountBadge count={count} /></span>}
+        </span>
       </span>
       {hasUnread && (
         <span className="absolute left-2 top-2 h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true" />

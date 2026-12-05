@@ -1,6 +1,8 @@
 "use client";
 
+import { useEffect } from "react";
 import { usePathname } from "next/navigation";
+import { notePage } from "@/lib/navigation/previousPage";
 import AppHeader, { type NavKey } from "@/components/AppHeader";
 import { MobileTabBar } from "@/components/MobileTabBar";
 
@@ -39,7 +41,10 @@ export function activeTabFor(pathname: string): NavKey | null {
  * the bottom tab bar instead (MobileTabBar), and the header is one row.
  */
 export function AppChrome() {
-  const active = activeTabFor(usePathname() ?? "");
+  const pathname = usePathname() ?? "";
+  // Every page passes through here: remember the order, so a back arrow can return where the learner came from.
+  useEffect(() => notePage(pathname), [pathname]);
+  const active = activeTabFor(pathname);
   if (!active) return null;
   return (
     <>

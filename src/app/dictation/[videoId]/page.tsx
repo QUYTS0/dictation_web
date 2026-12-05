@@ -5,7 +5,6 @@ import { use, useState, useCallback, useEffect, useRef, useMemo } from "react";
 import Link from "next/link";
 import { clsx } from "clsx";
 import {
-  ArrowLeft,
   PanelRightOpen,
   Check,
   X,
@@ -35,6 +34,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import YouTubePlayer from "@/components/YouTubePlayer";
 import UserButton from "@/components/UserButton";
 import { StatusCard } from "@/components/StatusCard";
+import { PracticeBackLink } from "./components/PracticeBackLink";
 import { Skeleton, SkeletonLine } from "@/components/Skeleton";
 
 import { usePlayerStore } from "@/store/playerStore";
@@ -1216,9 +1216,12 @@ export default function DictationPage({ params }: PageProps) {
     return () => window.clearTimeout(t);
   }, [inputFocusSignal, shouldShowInput, inputMode]);
 
+  // Only after a first answer with mistakes (D7): after a first-try answer both
+  // cards held the same text, and the verdict and the streak already said it.
   const shouldShowPreviousReview =
     !!previousReview &&
     previousReview.segmentIndex === currentSegIdx - 1 &&
+    previousReview.diff.some((token) => token.status !== "correct") &&
     uxState !== "session_completed";
   const shouldRenderVideoPlayer =
     uxState !== "loading_transcript" &&
@@ -1386,9 +1389,7 @@ export default function DictationPage({ params }: PageProps) {
           >
             <div className="mx-auto flex w-full max-w-none items-center justify-between">
               <div className="flex min-w-0 items-center gap-4">
-                <Link href="/" className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-white/10" aria-label="Back to dashboard">
-                  <ArrowLeft size={18} />
-                </Link>
+                <PracticeBackLink pathname={`/dictation/${videoId}`} />
                 <div className="min-w-0">
                   <h1 className="truncate text-sm font-semibold leading-tight text-[var(--text)]">
                     {uxState === "loading_transcript" && !transcriptTitle ? (
@@ -1423,7 +1424,7 @@ export default function DictationPage({ params }: PageProps) {
                   onClick={handleToggleCurrentBookmark}
                   disabled={!currentSegment}
                   className={clsx(
-                    "hidden h-8 w-8 items-center justify-center rounded-lg border transition-colors disabled:cursor-not-allowed disabled:opacity-40 md:flex",
+                    "tap hidden h-8 w-8 items-center justify-center rounded-lg border transition-colors disabled:cursor-not-allowed disabled:opacity-40 md:flex",
                     currentSegment && bookmarkedSegmentIndexes.has(currentSegIdx)
                       ? "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]"
                       : "border-[var(--border)] bg-[var(--surface-glass)] text-[var(--text-muted)] hover:bg-white/10"
@@ -1444,7 +1445,7 @@ export default function DictationPage({ params }: PageProps) {
                 />
                 <button
                   onClick={() => setShowSettingsDrawer(true)}
-                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-glass)] text-[var(--text-muted)] transition-colors hover:bg-white/10"
+                  className="tap flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-glass)] text-[var(--text-muted)] transition-colors hover:bg-white/10"
                   title="Settings"
                   aria-label="Open settings"
                 >
@@ -1452,7 +1453,7 @@ export default function DictationPage({ params }: PageProps) {
                 </button>
                 <button
                   onClick={handleToggleFullscreen}
-                  className="hidden h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-glass)] text-[var(--text-muted)] transition-colors hover:bg-white/10 md:flex"
+                  className="tap hidden h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-glass)] text-[var(--text-muted)] transition-colors hover:bg-white/10 md:flex"
                   title={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
                   aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
                 >
@@ -1463,7 +1464,7 @@ export default function DictationPage({ params }: PageProps) {
                   aria-expanded={showLearningPanel}
                   aria-controls="lesson-panel"
                   className={clsx(
-                    "flex h-8 w-8 items-center justify-center rounded-lg border transition-colors",
+                    "tap flex h-8 w-8 items-center justify-center rounded-lg border transition-colors",
                     showLearningPanel
                       ? "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]"
                       : "border-[var(--border)] bg-[var(--surface-glass)] text-[var(--text-muted)] hover:bg-white/10"
@@ -1600,6 +1601,8 @@ export default function DictationPage({ params }: PageProps) {
             onReplay={handleReplay}
             onNext={handleSkip}
             currentSegment={currentSegment}
+            isBookmarked={!!currentSegment && bookmarkedSegmentIndexes.has(currentSegIdx)}
+            onToggleBookmark={currentSegment ? handleToggleCurrentBookmark : undefined}
             combo={combo}
             subtitleVisibility={subtitleVisibility}
             setOriginalVisibility={setOriginalVisibility}
@@ -1862,17 +1865,17 @@ export default function DictationPage({ params }: PageProps) {
                     <div className={READY_BUTTONS}>
                       <button
                         onClick={handleOpenResultsFromPage}
-                        className="w-full sm:w-auto whitespace-nowrap px-6 py-2 rounded-xl bg-[var(--accent)] text-[#1a1206] font-semibold text-sm hover:brightness-110 transition-colors"
+                        className="tap w-full sm:w-auto whitespace-nowrap px-6 py-2 rounded-xl bg-[var(--accent)] text-[#1a1206] font-semibold text-sm hover:brightness-110 transition-colors"
                       >
                         View round results
                       </button>
                       <button
                         onClick={() => reviewSegment(Math.min(Math.max(resumeState.currentSegmentIndex, 0), segments.length - 1))}
-                        className="w-full sm:w-auto whitespace-nowrap px-4 py-2 rounded-xl border border-[var(--border)] text-[var(--text)] font-semibold text-sm hover:bg-white/10 transition-colors"
+                        className="tap w-full sm:w-auto whitespace-nowrap px-4 py-2 rounded-xl border border-[var(--border)] text-[var(--text)] font-semibold text-sm hover:bg-white/10 transition-colors"
                       >
                         Review sentences
                       </button>
-                      <button onClick={handlePracticeAgain} className="w-full sm:w-auto whitespace-nowrap px-4 py-2 rounded-xl border border-[var(--border)] text-[var(--text)] font-semibold text-sm hover:bg-white/10 transition-colors">
+                      <button onClick={handlePracticeAgain} className="tap w-full sm:w-auto whitespace-nowrap px-4 py-2 rounded-xl border border-[var(--border)] text-[var(--text)] font-semibold text-sm hover:bg-white/10 transition-colors">
                         Practice again — new round
                       </button>
                     </div>
@@ -1887,15 +1890,15 @@ export default function DictationPage({ params }: PageProps) {
                     <div className={READY_BUTTONS}>
                       {resumeState ? (
                         <>
-                          <button onClick={handleResume} className="w-full sm:w-auto whitespace-nowrap px-6 py-2 rounded-xl bg-[var(--accent)] text-[#1a1206] font-semibold text-sm hover:brightness-110 transition-colors">
+                          <button onClick={handleResume} className="tap w-full sm:w-auto whitespace-nowrap px-6 py-2 rounded-xl bg-[var(--accent)] text-[#1a1206] font-semibold text-sm hover:brightness-110 transition-colors">
                             Resume at sentence {resumeState.currentSegmentIndex + 1}
                           </button>
-                          <button onClick={handlePracticeAgain} className="w-full sm:w-auto whitespace-nowrap px-4 py-2 rounded-xl border border-[var(--border)] text-[var(--text)] font-semibold text-sm hover:bg-white/10 transition-colors">
+                          <button onClick={handlePracticeAgain} className="tap w-full sm:w-auto whitespace-nowrap px-4 py-2 rounded-xl border border-[var(--border)] text-[var(--text)] font-semibold text-sm hover:bg-white/10 transition-colors">
                             Start new round
                           </button>
                         </>
                       ) : (
-                        <button onClick={handleStart} className="w-full sm:w-auto whitespace-nowrap px-6 py-2 rounded-xl bg-[var(--accent)] text-[#1a1206] font-semibold text-sm hover:brightness-110 transition-colors">
+                        <button onClick={handleStart} className="tap w-full sm:w-auto whitespace-nowrap px-6 py-2 rounded-xl bg-[var(--accent)] text-[#1a1206] font-semibold text-sm hover:brightness-110 transition-colors">
                           Start Dictation
                         </button>
                       )}
