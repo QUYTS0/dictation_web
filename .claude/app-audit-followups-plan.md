@@ -1,6 +1,6 @@
 # App audit follow-ups: touch areas, housekeeping, landing page, a plan to split the practice page
 
-Status: **approved 2026-12-07** (the four items below, chosen after the audit in §1); **phases 1–3 built 2026-12-07** (results below each). Phases are built one at a time; each is one commit. Keeps the rules of `dashboard-polish-plan.md`, `tabs-polish-plan.md` and `practice-page-polish-plan.md`: no text below 12px, text at least 4.5:1, no all-caps labels (micro-labels excepted, per `frontend-ui.instructions.md`), touch areas of at least 40px on touch screens, no frosted glass or hover lifts.
+Status: **approved 2026-12-07** (the four items below, chosen after the audit in §1); **phases 1–3 built and phase 4 written 2026-12-07** (results below each). Phases are built one at a time; each is one commit. Keeps the rules of `dashboard-polish-plan.md`, `tabs-polish-plan.md` and `practice-page-polish-plan.md`: no text below 12px, text at least 4.5:1, no all-caps labels (micro-labels excepted, per `frontend-ui.instructions.md`), touch areas of at least 40px on touch screens, no frosted glass or hover lifts.
 
 ## 1. Audit (2026-12-07, `main` = af845bc)
 
@@ -113,6 +113,15 @@ Still wrong (Vocabulary's 16px checkboxes, first counted here, are fine: the tab
 ## 6. Phase 4: a plan to split the practice page
 
 A separate document, `practice-page-split-plan.md`: what `page.tsx` holds today (state, effects, handlers, render blocks), which pieces can move into hooks and components with no visible change, in what order, how each step is checked (tests and the browser checks of the polish plan), and what not to touch. Plan only; building it is a later decision.
+
+**Result (2026-12-07):** `.claude/practice-page-split-plan.md`. Nothing in the app changed.
+- **What the page holds:** 2,456 lines in one component, which still has 19 `useState`, 23 `useEffect` and about 1,065 lines of JSX, after 35 hooks have already been moved out. The plan maps 15 jobs and 15 render blocks to their lines.
+- **What moves:** 8 components (the header, the ready card, "Transcript unavailable", the script popover, …) and 10 hooks (Shadowing, the answer box, the script source, the report view, …). The page would be about 900–1,000 lines.
+- **How:** 8 steps, one commit each. Step 0 adds tests for the parts no test drives through the page today. Steps 1–3 are render-only or small and take about 850 lines out. Shadowing is the last step (high risk: effect order and the mic).
+- **Rules:** move, don't rewrite; keep effect order and dependency lists; same DOM before and after each step.
+- **Tests that change on purpose:** two source checks name the file they guard.
+- **Found while reading:** touch areas under 40px in states the phase 1 audit didn't open (the script popover, the Undo toast, the phone's score notice, "Transcript unavailable"). They're listed there to fix separately.
+- **Decisions D1–D4.** D1 proposes steps 0–3 when the next practice-page work starts.
 
 ## 7. Decisions
 

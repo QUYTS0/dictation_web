@@ -1279,3 +1279,359 @@ describe("App audit follow-ups, phase 1 (.claude/app-audit-followups-plan.md)", 
     expect(screen.getByRole("banner")).toHaveClass("z-40");
   });
 });
+
+// ---------------------------------------------------------------- the parts the split moves
+
+/**
+ * .claude/practice-page-split-plan.md, step 0: the parts of the page that no
+ * test above drives, so a move into hooks and components can't change them
+ * unnoticed. Written against the page as it was before the split.
+ */
+describe("parts the split moves (.claude/practice-page-split-plan.md, step 0)", () => {
+  const NO_ROUND: ResumeSessionResponse = { lastMode: null, session: null };
+  const resumeAt4 = async () => {
+    resume = roundSession("active", "round-1");
+    await renderPage();
+    fireEvent.click(await screen.findByRole("button", { name: "Resume at sentence 4" }));
+  };
+  /** Runs the page's pending window.setTimeout of `ms` (spied), as if that time had passed. */
+  const runTimeout = (spy: jest.SpyInstance, ms: number) => {
+    const call = spy.mock.calls.filter((c) => c[1] === ms).at(-1);
+    expect(call).toBeDefined();
+    act(() => (call![0] as () => void)());
+  };
+  const savedWord = (over: Partial<Record<string, unknown>> = {}) => ({
+    id: "voc-1",
+    user_id: "user-1",
+    video_id: "vid1",
+    segment_index: 1,
+    term: "Sentence",
+    normalized_term: "sentence",
+    canonical_form: null,
+    learning_pattern: null,
+    sentence_context: "Sentence 1.",
+    note: null,
+    translation: "Câu",
+    translation_language: "vi",
+    translation_source: "azure",
+    phonetic: null,
+    part_of_speech: "noun",
+    definition: null,
+    definition_source: null,
+    audio_url: null,
+    pronunciation_audio_asset_id: null,
+    image_url: null,
+    image_thumbnail_url: null,
+    image_attribution: null,
+    image_source_url: null,
+    created_at: "2026-12-01T00:00:00Z",
+    next_review_at: "2026-12-08T00:00:00Z",
+    interval_days: 1,
+    ease_factor: 2.5,
+    ...over,
+  });
+
+  describe("Transcript unavailable", () => {
+    const failTranscript = () => {
+      routeOverride = (path) => {
+        if (path.startsWith("/api/transcript/vid1")) return json({ status: "failed", segments: [] });
+        if (path === "/api/transcript/generate") return json({ status: "failed" });
+        return null;
+      };
+    };
+    const generatePosts = () => calls.filter((c) => c.method === "POST" && c.path === "/api/transcript/generate");
+
+    it("Try again regenerates without asking", async () => {
+      resume = NO_ROUND;
+      failTranscript();
+      await renderPage({ waitForPlayer: false });
+      const tryAgain = await screen.findByRole("button", { name: "Try again" });
+      const before = generatePosts().length;
+      fireEvent.click(tryAgain);
+      await waitFor(() => expect(generatePosts().length).toBe(before + 1));
+      expect((generatePosts().at(-1)!.body as { force?: boolean }).force).toBe(true);
+      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    });
+
+    it("Paste transcript goes to the box, and the pasted text is saved as the script", async () => {
+      resume = NO_ROUND;
+      failTranscript();
+      await renderPage({ waitForPlayer: false });
+      fireEvent.click(await screen.findByRole("button", { name: "Paste transcript" }));
+      const box = screen.getByPlaceholderText(/Paste the video's transcript here/);
+      expect(box).toHaveFocus();
+      const save = screen.getByRole("button", { name: "Use this transcript" });
+      expect(save).toBeDisabled();
+      fireEvent.change(box, { target: { value: "Hello there. How are you?" } });
+      const before = generatePosts().length;
+      fireEvent.click(save);
+      await waitFor(() => expect(generatePosts().length).toBe(before + 1));
+      const body = generatePosts().at(-1)!.body as { segments: { text: string }[]; importSource: string };
+      expect(body.importSource).toBe("manual");
+      expect(body.segments.map((s) => s.text).join(" ")).toMatch(/Hello there\./);
+    });
+
+    it("Upload opens the file picker straight away when there's no script to replace", async () => {
+      resume = NO_ROUND;
+      failTranscript();
+      await renderPage({ waitForPlayer: false });
+      const upload = await screen.findByRole("button", { name: "Upload SRT or VTT" });
+      const picker = document.querySelector<HTMLInputElement>("input[type=file]")!;
+      const pick = jest.spyOn(picker, "click").mockImplementation(() => {});
+      fireEvent.click(upload);
+      expect(pick).toHaveBeenCalledTimes(1);
+      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    });
+  });
+
+  describe("the script selection popover", () => {
+    beforeAll(() => {
+      Range.prototype.getBoundingClientRect ??= () =>
+        ({ x: 100, y: 200, left: 100, top: 200, right: 160, bottom: 220, width: 60, height: 20, toJSON: () => ({}) }) as DOMRect;
+    });
+    const word = (segmentIndex: number) =>
+      document.querySelector<HTMLElement>(`[data-script-segment-index="${segmentIndex}"] span[title="Tap to save this word/phrase"]`)!;
+    const openOnWord = async (segmentIndex: number) => {
+      await waitFor(() => expect(word(segmentIndex)).not.toBeNull());
+      fireEvent.mouseUp(word(segmentIndex));
+      return screen.findByRole("dialog", { name: "Script selection actions" });
+    };
+
+    it("a tapped word: its preview, Word (not Phrase), bookmark, a note (Escape closes it all), save", async () => {
+      resume = roundSession("active", "round-1");
+      routeOverride = (path, method) => {
+        if (path === "/api/vocabulary/preview")
+          return json({
+            translation: { text: "Câu", source: "azure" },
+            wordDetails: { phonetic: "/ˈsen.təns/", partOfSpeech: "noun", definition: "A group of words.", example: null, audioUrl: null, source: "free_dictionary" },
+            image: null,
+          });
+        if (path === "/api/vocabulary" && method === "POST") return json({ item: savedWord({ id: "voc-new", segment_index: 2, sentence_context: "Sentence 2." }) });
+        if (path === "/api/bookmarks" && method === "POST")
+          return json({ item: { id: "bm-1", user_id: "user-1", video_id: "vid1", segment_index: 2, start_sec: 4, sentence_text: "Sentence 2.", note: null, created_at: "2026-12-05T00:00:00Z" } });
+        return null;
+      };
+      await renderPage();
+      const pop = await openOnWord(2);
+      expect(pop).toHaveAccessibleDescription(/save word, phrase, sentence, or add note/);
+      expect(await within(pop).findByText("Câu")).toBeInTheDocument();
+      expect(within(pop).getByText("A group of words.")).toBeInTheDocument();
+      expect(within(pop).getByText("Noun")).toBeInTheDocument();
+      expect(within(pop).getByRole("button", { name: /Word/ })).toBeEnabled();
+      expect(within(pop).getByRole("button", { name: /Phrase/ })).toBeDisabled();
+      expect(within(pop).getByRole("button", { name: /Sentence/ })).toBeEnabled();
+
+      fireEvent.click(within(pop).getByRole("button", { name: "Bookmark" }));
+      await waitFor(() => expect(calls.some((c) => c.method === "POST" && c.path === "/api/bookmarks")).toBe(true));
+
+      // Escape in the note closes the note and the popover.
+      fireEvent.click(within(pop).getByRole("button", { name: "Note" }));
+      const note = await within(pop).findByPlaceholderText("Optional note (Shift+Enter for new line)");
+      fireEvent.keyDown(note, { key: "Escape" });
+      await waitFor(() => expect(screen.queryByRole("dialog", { name: "Script selection actions" })).not.toBeInTheDocument());
+
+      const again = await openOnWord(2);
+      fireEvent.click(within(again).getByRole("button", { name: /Word/ }));
+      await waitFor(() => expect(calls.some((c) => c.method === "POST" && c.path === "/api/vocabulary")).toBe(true));
+      expect((calls.find((c) => c.method === "POST" && c.path === "/api/vocabulary")!.body as { term: string }).term).toBe("Sentence");
+    });
+
+    it("a word already saved says so", async () => {
+      resume = roundSession("active", "round-1");
+      routeOverride = (path, method) => (path.startsWith("/api/vocabulary?videoId=") && method === "GET" ? json({ items: [savedWord()] }) : null);
+      await renderPage();
+      const pop = await openOnWord(1);
+      expect(await within(pop).findByText(/Already saved as word/)).toBeInTheDocument();
+    });
+  });
+
+  describe("the phrase preview", () => {
+    const phrase = (text: string) => screen.getByText(text, { selector: 'span[title="Hover or tap to see the meaning"]' });
+    beforeEach(() => {
+      routeOverride = (path) => {
+        if (path === "/api/transcript/vocab-highlights")
+          return json({
+            status: "ready",
+            highlights: [
+              { segmentIndex: 2, phrases: [{ phrase: "Sentence 2", translation: "Câu hai", canonicalForm: "sentence two", learningPattern: "sentence + number" }] },
+              { segmentIndex: 3, phrases: [{ phrase: "Sentence 3", translation: null }] },
+            ],
+          });
+        if (path === "/api/vocabulary/preview") return json({ translation: null, wordDetails: null, image: null });
+        return null;
+      };
+    });
+
+    it("shows a phrase's own form, its translation and pattern on hover, and goes on leave", async () => {
+      resume = roundSession("active", "round-1");
+      await renderPage();
+      await waitFor(() => expect(phrase("Sentence 2")).toBeInTheDocument());
+      fireEvent.mouseEnter(phrase("Sentence 2"));
+      const tip = await screen.findByRole("tooltip");
+      expect(tip).toHaveTextContent("sentence two");
+      expect(tip).toHaveTextContent("In this sentence: Sentence 2");
+      expect(tip).toHaveTextContent("Câu hai");
+      expect(tip).toHaveTextContent("Pattern");
+      expect(tip).toHaveTextContent("sentence + number");
+      fireEvent.mouseLeave(phrase("Sentence 2"));
+      await waitFor(() => expect(screen.queryByRole("tooltip")).not.toBeInTheDocument());
+    });
+
+    it("a phrase with no translation looks it up, and says when there's none", async () => {
+      resume = roundSession("active", "round-1");
+      await renderPage();
+      await waitFor(() => expect(phrase("Sentence 3")).toBeInTheDocument());
+      fireEvent.mouseEnter(phrase("Sentence 3"));
+      expect(await screen.findByText("No translation found", {}, { timeout: 2000 })).toBeInTheDocument();
+      expect(calls.some((c) => c.method === "POST" && c.path === "/api/vocabulary/preview")).toBe(true);
+    });
+  });
+
+  it("removing a saved word shows Undo, and Undo keeps it (nothing is deleted)", async () => {
+    resume = roundSession("active", "round-1");
+    routeOverride = (path, method) => (path.startsWith("/api/vocabulary?videoId=") && method === "GET" ? json({ items: [savedWord()] }) : null);
+    await renderPage();
+    fireEvent.click(await screen.findByRole("tab", { name: "Words" }));
+    const panel = screen.getByRole("region", { name: "Lesson panel" });
+    fireEvent.click(await within(panel).findByRole("button", { name: /Sentence/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "More vocabulary actions" }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: /Delete from vocabulary/ }));
+    const toast = await screen.findByText("Removed “Sentence”");
+    fireEvent.click(within(toast.closest("[role=status]") as HTMLElement).getByRole("button", { name: "Undo" }));
+    await waitFor(() => expect(screen.queryByText("Removed “Sentence”")).not.toBeInTheDocument());
+    expect(calls.some((c) => c.method === "DELETE" && c.path === "/api/vocabulary")).toBe(false);
+  });
+
+  it("the Shift+Space tip: the first time the answer box appears, for 5 s", async () => {
+    const timers = jest.spyOn(window, "setTimeout");
+    await resumeAt4();
+    const tip = await screen.findByText(/to replay the sentence/);
+    expect(tip.closest("[role=status]")).toHaveTextContent("Tip: press Shift + Space to replay the sentence");
+    expect(window.localStorage.getItem("dictation.seen-replay-hint")).toBe("1");
+    runTimeout(timers, 5000);
+    await waitFor(() => expect(screen.queryByText(/to replay the sentence/)).not.toBeInTheDocument());
+  });
+
+  it("the Shift+Space tip isn't shown once seen", async () => {
+    window.localStorage.setItem("dictation.seen-replay-hint", "1");
+    await resumeAt4();
+    await screen.findByLabelText("Type what you hear");
+    expect(screen.queryByText(/to replay the sentence/)).not.toBeInTheDocument();
+  });
+
+  it("?segment= opens at that sentence once the resume check is done", async () => {
+    window.history.pushState({}, "", "/dictation/vid1?segment=1");
+    try {
+      resume = NO_ROUND;
+      await renderPage();
+      // The sentence counter of the control bar (phone and desktop versions).
+      await waitFor(() => expect(screen.getAllByText("2/4").length).toBeGreaterThan(0));
+    } finally {
+      window.history.pushState({}, "", "/");
+    }
+  });
+
+  it("a correct answer plays the chime (sound is on by default)", async () => {
+    const chime = jest.requireActual<typeof import("@/lib/utils/chime")>("@/lib/utils/chime");
+    const played = jest.spyOn(chime, "playCorrectChime").mockImplementation(() => {});
+    await resumeAt4();
+    const input = await screen.findByLabelText("Type what you hear");
+    fireEvent.change(input, { target: { value: "x" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+    await waitFor(() => expect(played).toHaveBeenCalledTimes(1));
+  });
+
+  it("fullscreen: the top bar slides away, with a strip at the top edge; leaving puts it back", async () => {
+    let fullscreenElement: Element | null = null;
+    Object.defineProperty(document, "fullscreenElement", { configurable: true, get: () => fullscreenElement });
+    const change = (el: Element | null) => {
+      fullscreenElement = el;
+      document.dispatchEvent(new Event("fullscreenchange"));
+    };
+    document.documentElement.requestFullscreen = jest.fn(async () => change(document.documentElement));
+    document.exitFullscreen = jest.fn(async () => change(null));
+    try {
+      resume = roundSession("active", "round-1");
+      await renderPage();
+      expect(screen.queryByTestId("fullscreen-top-edge")).not.toBeInTheDocument();
+      await act(async () => fireEvent.click(screen.getByRole("button", { name: "Enter fullscreen" })));
+      expect(screen.getByTestId("fullscreen-top-edge")).toBeInTheDocument();
+      expect(screen.getByRole("banner")).toHaveClass("fixed", "-translate-y-full");
+      await act(async () => fireEvent.click(screen.getByRole("button", { name: "Exit fullscreen" })));
+      expect(screen.queryByTestId("fullscreen-top-edge")).not.toBeInTheDocument();
+      expect(screen.getByRole("banner")).toHaveClass("sticky");
+    } finally {
+      delete (document as unknown as Record<string, unknown>).fullscreenElement;
+    }
+  });
+
+  describe("Shadowing: a take", () => {
+    const PROGRESS = REPORT("x").progress;
+    const clip = { blob: new Blob(["take"]), url: "blob:take-1", mimeType: "audio/webm", durationSec: 2 };
+    const attemptOk = (body: unknown) =>
+      json({
+        attemptId: "att-1",
+        clientAttemptId: (body as { clientAttemptId: string }).clientAttemptId,
+        roundId: "round-1",
+        wasInserted: true,
+        isPracticeValid: true,
+        studySessionId: null,
+        roundCompletedByThisRequest: false,
+        roundStatus: "active",
+        progress: PROGRESS,
+        coverage: PROGRESS.coverage,
+      });
+    const renderShadowing = async () => {
+      routeOverride = (path, method, body) => {
+        if (path === "/api/practice/attempt" && method === "POST") return attemptOk(body);
+        if (path === "/api/practice/evaluate")
+          return json({ pronScore: 81, accuracyScore: 70, fluencyScore: 90, completenessScore: 95, prosodyScore: 88, attemptId: "att-1", persisted: true, words: [] });
+        return null;
+      };
+      window.localStorage.setItem("dictation.input-mode.vid1", "shadowing");
+      resume = roundSession("active", "round-1");
+      reportStatus = { "round-1": "active" };
+      await renderPage();
+      await waitFor(() => expect(useSessionStore.getState().sessionId).toBe("round-1"));
+      await waitFor(() => expect(mockRecorder.set).not.toBeNull());
+    };
+    const tab = (name: string) => within(screen.getByRole("tablist", { name: "Right panel sections" })).getByRole("tab", { name: new RegExp("^" + name) });
+    /** A finished take, then the learner looks at the script, then Evaluate (Shift+E). */
+    const evaluateWhileOnScript = async () => {
+      await renderShadowing();
+      act(() => mockRecorder.set!({ status: "stopped", clip }));
+      await waitFor(() => expect(writesTo("/api/practice/attempt")).toHaveLength(1));
+      await waitFor(() => expect(tab("Evaluate")).toHaveAttribute("aria-selected", "true"));
+      fireEvent.click(tab("Script"));
+      fireEvent.keyDown(document.body, { key: "E", shiftKey: true });
+      await waitFor(() => expect(writesTo("/api/practice/evaluate")).toHaveLength(1));
+      return screen.findByText(/Pronunciation score: 81/);
+    };
+
+    it("is saved once, for its own sentence; the Evaluation tab opens and shows its Word Match", async () => {
+      await renderShadowing();
+      act(() => mockRecorder.set!({ status: "stopped", clip }));
+      await waitFor(() => expect(writesTo("/api/practice/attempt")).toHaveLength(1));
+      expect(writesTo("/api/practice/attempt")[0].body).toMatchObject({ segmentIndex: 3, roundId: "round-1" });
+      await waitFor(() => expect(tab("Evaluate")).toHaveAttribute("aria-selected", "true"));
+      // jsdom has no speech recognition: Word Match says so, for this take.
+      expect(await screen.findByText(/Automatic Word Match is not available in this browser/)).toBeInTheDocument();
+      expect(writesTo("/api/practice/attempt")).toHaveLength(1);
+    });
+
+    it("on a phone, a score that lands while the learner is elsewhere shows a notice; View details opens the Evaluation tab", async () => {
+      const notice = await evaluateWhileOnScript();
+      expect(notice.closest("[role=status]")).toHaveTextContent(/Pronunciation score: 81/);
+      fireEvent.click(screen.getByRole("button", { name: "View details" }));
+      await waitFor(() => expect(screen.queryByText(/Pronunciation score: 81/)).not.toBeInTheDocument());
+      expect(tab("Evaluate")).toHaveAttribute("aria-selected", "true");
+    });
+
+    it("the phone's score notice goes after 6 s", async () => {
+      const timers = jest.spyOn(window, "setTimeout");
+      await evaluateWhileOnScript();
+      runTimeout(timers, 6000);
+      await waitFor(() => expect(screen.queryByText(/Pronunciation score: 81/)).not.toBeInTheDocument());
+    });
+  });
+});
