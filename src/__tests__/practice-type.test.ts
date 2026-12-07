@@ -30,7 +30,7 @@ const MONO_ALLOWED = new Set([
   "app/dictation/[videoId]/components/KeyboardShortcutsButton.tsx",
   "app/dictation/[videoId]/components/SettingsDrawer.tsx",
   "app/dictation/[videoId]/components/PronunciationReportModal.tsx",
-  "app/dictation/[videoId]/page.tsx",
+  "app/dictation/[videoId]/components/PracticeNotices.tsx",
 ]);
 
 describe("every practice page file", () => {

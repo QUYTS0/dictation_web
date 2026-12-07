@@ -5,16 +5,7 @@ import { use, useState, useCallback, useEffect, useRef, useMemo } from "react";
 import Link from "next/link";
 import { clsx } from "clsx";
 import {
-  Check,
-  X,
   Bookmark,
-  Type,
-  Quote,
-  AlignLeft,
-  StickyNote,
-  Loader2,
-  Volume2,
-  Undo2,
   Flame,
   Settings,
   Maximize,
@@ -76,7 +67,6 @@ import { TranscriptDownloadMenu } from "./components/TranscriptDownloadMenu";
 import { RightPanelTabs } from "./components/RightPanelTabs";
 import { DefaultLayout } from "./components/layouts/DefaultLayout";
 import {
-  SCRIPT_POPOVER_MAX_WIDTH_PX,
   VIDEO_SIZE_MODE_CLASS,
   COMBO_MILESTONE_INTERVAL,
   REPLAY_HINT_SEEN_KEY,
@@ -85,7 +75,6 @@ import {
   MODE_ICONS,
 } from "./constants";
 import { checkAnswer as evaluateAutoAdvanceAnswer } from "@/lib/utils/text";
-import { canonicalFormDiffersFromSurface } from "@/lib/utils/vocabulary";
 import type { RightPanelTab, ShadowingPersistenceView } from "./types";
 import { computeWordMatch } from "@/lib/practice/wordMatch";
 import { applyStoredEvaluationWait, useEvaluationWaits } from "./useEvaluationWaits";
@@ -97,6 +86,8 @@ import { ListeningCoverageLine } from "./components/ListeningCoverageLine";
 import { PracticeReportView } from "./components/PracticeReportView";
 import { RoundMenu } from "./components/RoundMenu";
 import { NewRoundDialog } from "./components/NewRoundDialog";
+import { PhraseHoverPreview, ScriptSelectionPopover } from "./components/ScriptSelectionPopover";
+import { MobileScoreNotice, ReplayTip, ShadowingFirstRunTip, UndoRemoveToast } from "./components/PracticeNotices";
 import { useNewRoundFlow } from "./useNewRoundFlow";
 import { roundMenuModel, type PendingLocalWork } from "@/lib/practice/roundMenu";
 import { ScriptVersionsDialog } from "./components/ScriptVersionsDialog";
@@ -1342,35 +1333,8 @@ export default function DictationPage({ params }: PageProps) {
   }, [checkResult]);
 
   // ---- Render ----
-  // One-time Shadowing onboarding hint ("Shadowing Evaluation Improvement Plan"
-  // Part B §B7/§B14): it points at Record/Evaluate, so it sits just above the
-  // control bar, inside the layout (it was fixed 80px above the screen's bottom,
-  // which covered the panel's tabs at 768px; app audit follow-ups, phase 1).
-  // Stays until dismissed: it doubles as a first-run explanation.
-  const shadowingHint = (
-    <AnimatePresence>
-      {showShadowingHint && (
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 8 }}
-          transition={{ duration: 0.2 }}
-          role="status"
-          className="absolute bottom-full left-1/2 z-30 mb-2 flex w-max max-w-full -translate-x-1/2 items-center gap-2 rounded-2xl border border-[var(--accent-border)] bg-[var(--surface)] px-4 py-2 text-xs font-medium text-[var(--text)] shadow-xl"
-        >
-          <span>Record yourself, listen back, then evaluate your pronunciation.</span>
-          <button
-            type="button"
-            onClick={dismissShadowingHint}
-            className="tap -m-1 shrink-0 rounded-md p-1 text-[var(--text-faint)] transition-colors hover:text-[var(--text)]"
-            aria-label="Dismiss hint"
-          >
-            <X size={14} />
-          </button>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  );
+  // One-time Shadowing onboarding hint (components/PracticeNotices.tsx).
+  const shadowingHint = <ShadowingFirstRunTip showShadowingHint={showShadowingHint} dismissShadowingHint={dismissShadowingHint} />;
 
   return (
     <div className="player-dark-theme relative flex min-h-svh h-auto w-full flex-col overflow-x-hidden overflow-y-auto bg-[var(--bg)] font-sans text-[var(--text)] antialiased md:h-dvh md:overflow-hidden">
@@ -2058,384 +2022,36 @@ export default function DictationPage({ params }: PageProps) {
             )}
           </AnimatePresence>
 
-        <AnimatePresence>
-          {scriptPopover && (
-            <motion.div
-              ref={scriptPopoverRef}
-              initial={{ opacity: 0, scale: 0.92, y: 4 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.92, y: 4 }}
-              transition={{ duration: 0.12 }}
-              className="fixed z-[80] -translate-x-1/2 -translate-y-full rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-2.5 shadow-xl backdrop-blur-xl flex flex-wrap items-center gap-1.5"
-              style={{ left: scriptPopover.x, top: scriptPopover.y, maxWidth: `${SCRIPT_POPOVER_MAX_WIDTH_PX}px` }}
-              tabIndex={0}
-              role="dialog"
-              aria-modal="false"
-              aria-label="Script selection actions"
-              aria-describedby="script-selection-actions-help"
-            >
-              {scriptPopoverSavedItem && (
-                <div className="flex w-full items-center gap-1 rounded-lg bg-[var(--green)]/15 px-2.5 py-1 text-xs font-medium text-[var(--green)]">
-                  <Check size={12} /> Already saved as {scriptPopoverSavedItem.type}
-                </div>
-              )}
-              <div className="w-full rounded-xl bg-[var(--surface-2)] px-2.5 py-2">
-                {/* Canonical learning form vs. the exact inflected surface
-                    text — deterministic, independent of the translation
-                    fetch below. Only shown when they actually differ (e.g.
-                    "give up" vs. the selected "given up"); a plain word
-                    selection with no canonicalForm renders nothing extra
-                    here. */}
-                {canonicalFormDiffersFromSurface(scriptPopover.canonicalForm, scriptPopover.selectedText) && (
-                  <div className="mb-1.5">
-                    <div className="text-sm font-semibold text-[var(--text)]">{scriptPopover.canonicalForm}</div>
-                    <div className="text-xs text-[var(--text-faint)]">
-                      In this sentence: {scriptPopover.selectedText}
-                    </div>
-                  </div>
-                )}
-                {scriptPopoverPreviewLoading ? (
-                  <div className="h-3.5 w-24 animate-pulse rounded bg-white/10" />
-                ) : scriptPopoverPreview?.wordDetails ? (
-                  <div className="flex items-start gap-2">
-                    {scriptPopoverPreview.image && (
-                      // A 48px thumbnail from the image search, on any host: next/image would need each host listed.
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={scriptPopoverPreview.image.thumbnailUrl}
-                        alt={scriptPopover.selectedText}
-                        className="h-12 w-12 shrink-0 rounded-lg object-cover"
-                      />
-                    )}
-                    <div className="flex min-w-0 flex-1 flex-col gap-1">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-sm font-semibold text-[var(--text)]">
-                          {scriptPopover.selectedText}
-                        </span>
-                        {scriptPopoverPreview.wordDetails.phonetic && (
-                          <span className="text-xs text-[var(--text-muted)]">
-                            {scriptPopoverPreview.wordDetails.phonetic}
-                          </span>
-                        )}
-                        {scriptPopoverPreview.wordDetails.audioUrl && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const audioUrl = scriptPopoverPreview.wordDetails?.audioUrl;
-                              if (audioUrl) void new Audio(audioUrl).play().catch(() => {});
-                            }}
-                            className="text-[var(--text-faint)] transition-colors hover:text-[var(--accent)]"
-                            aria-label="Play pronunciation"
-                          >
-                            <Volume2 size={13} />
-                          </button>
-                        )}
-                        {scriptPopoverPreview.wordDetails.partOfSpeech && (
-                          <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-xs font-semibold text-[var(--accent)]">
-                            {scriptPopoverPreview.wordDetails.partOfSpeech.charAt(0).toUpperCase() + scriptPopoverPreview.wordDetails.partOfSpeech.slice(1)}
-                          </span>
-                        )}
-                      </div>
-                      {scriptPopoverPreview.wordDetails.definition && (
-                        <p className="line-clamp-2 text-xs leading-snug text-[var(--text-muted)]">
-                          {scriptPopoverPreview.wordDetails.definition}
-                        </p>
-                      )}
-                      {scriptPopoverPreview.translation && (
-                        <p className="text-sm font-medium text-[var(--accent)]">
-                          {scriptPopoverPreview.translation.text}
-                        </p>
-                      )}
-                      {scriptPopoverPreview.image && (
-                        <a
-                          href={scriptPopoverPreview.image.sourceUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="truncate text-xs text-[var(--text-faint)] hover:text-[var(--text-muted)]"
-                        >
-                          {scriptPopoverPreview.image.attribution}
-                        </a>
-                      )}
-                    </div>
-                  </div>
-                ) : scriptPopoverPreview?.translation ? (
-                  <p className="text-sm font-medium text-[var(--accent)]">
-                    {scriptPopoverPreview.translation.text}
-                  </p>
-                ) : null}
+        <ScriptSelectionPopover
+          scriptPopover={scriptPopover}
+          scriptPopoverRef={scriptPopoverRef}
+          scriptPopoverSavedItem={scriptPopoverSavedItem}
+          scriptPopoverPreviewLoading={scriptPopoverPreviewLoading}
+          scriptPopoverPreview={scriptPopoverPreview}
+          scriptPopoverPreviewError={scriptPopoverPreviewError}
+          retryScriptPopoverPreview={retryScriptPopoverPreview}
+          scriptPopoverSavedFeedback={scriptPopoverSavedFeedback}
+          learningSaving={learningSaving}
+          handleScriptPopoverAction={handleScriptPopoverAction}
+          scriptSelectedType={scriptSelectedType}
+          scriptPopoverNoteMode={scriptPopoverNoteMode}
+          setScriptPopoverNoteMode={setScriptPopoverNoteMode}
+          scriptPopoverNoteInputRef={scriptPopoverNoteInputRef}
+          handleLearningNoteChange={handleLearningNoteChange}
+          segments={segments}
+          requireAuth={requireAuth}
+          toggleBookmark={toggleBookmark}
+          bookmarkedSegmentIndexes={bookmarkedSegmentIndexes}
+        />
 
-                {!scriptPopoverPreviewLoading && scriptPopoverPreviewError && (
-                  <p className="text-xs font-medium text-[var(--accent)]">
-                    {scriptPopoverPreview?.translationError?.message ?? "Translation unavailable, try again shortly."}{" "}
-                    <button
-                      type="button"
-                      onClick={retryScriptPopoverPreview}
-                      className="underline underline-offset-2 hover:no-underline"
-                    >
-                      Retry
-                    </button>
-                  </p>
-                )}
-
-                {/* Deterministic structural metadata from the highlight itself —
-                    independent of the translation fetch above, so it renders even
-                    while that's loading or has failed. Omitted entirely (no empty
-                    placeholder) when this highlight has no reusable pattern. */}
-                {scriptPopover.learningPattern && (
-                  <div className="mt-1.5 border-t border-[var(--border)]/60 pt-1.5">
-                    <div className="text-xs font-bold text-[var(--text-faint)]">
-                      Pattern
-                    </div>
-                    <p className="whitespace-pre-wrap break-words text-xs font-medium leading-snug text-[var(--text-muted)]">
-                      {scriptPopover.learningPattern}
-                    </p>
-                  </div>
-                )}
-              </div>
-              <div className="flex items-center gap-1 rounded-xl bg-[var(--surface-2)] p-1">
-                {scriptPopoverSavedFeedback ? (
-                  <span className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[var(--green)]">
-                    <Check size={13} />
-                    Saved
-                  </span>
-                ) : learningSaving ? (
-                  <span className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[var(--text-muted)]">
-                    <Loader2 size={13} className="animate-spin" />
-                    Saving…
-                  </span>
-                ) : (
-                  <>
-                    <button
-                      onClick={() => handleScriptPopoverAction("word")}
-                      disabled={scriptPopover.selectedWordCount !== 1}
-                      className={clsx(
-                        "flex items-center gap-1 rounded-lg px-3 py-2.5 sm:px-2.5 sm:py-1.5 text-xs font-medium transition-colors disabled:opacity-30 disabled:hover:bg-transparent hover:bg-white/10",
-                        scriptSelectedType === "word"
-                          ? "bg-white/10 text-[var(--accent)] ring-1 ring-[var(--accent-border)]"
-                          : "text-[var(--text-muted)] hover:text-[var(--accent)]"
-                      )}
-                      title="Save word (W)"
-                    >
-                      <Type size={13} /> Word
-                    </button>
-                    <button
-                      onClick={() => handleScriptPopoverAction("phrase")}
-                      disabled={scriptPopover.selectedWordCount < 2}
-                      className={clsx(
-                        "flex items-center gap-1 rounded-lg px-3 py-2.5 sm:px-2.5 sm:py-1.5 text-xs font-medium transition-colors disabled:opacity-30 disabled:hover:bg-transparent hover:bg-white/10",
-                        scriptSelectedType === "phrase"
-                          ? "bg-white/10 text-[var(--accent)] ring-1 ring-[var(--accent-border)]"
-                          : "text-[var(--text-muted)] hover:text-[var(--accent)]"
-                      )}
-                      title="Save phrase (P)"
-                    >
-                      <Quote size={13} /> Phrase
-                    </button>
-                    <button
-                      onClick={() => handleScriptPopoverAction("sentence")}
-                      className="flex items-center gap-1 rounded-lg px-3 py-2.5 sm:px-2.5 sm:py-1.5 text-xs font-medium text-[var(--text-muted)] transition-colors hover:bg-white/10 hover:text-[var(--accent)]"
-                      title="Save sentence (S)"
-                    >
-                      <AlignLeft size={13} /> Sentence
-                    </button>
-                  </>
-                )}
-              </div>
-
-              <button
-                onClick={() => {
-                  const segment = segments.find((s) => s.segmentIndex === scriptPopover.segmentIndex);
-                  if (!segment) return;
-                  requireAuth(() => {
-                    void toggleBookmark(segment.segmentIndex, segment.start, segment.text).catch(() => {});
-                  });
-                }}
-                className={clsx(
-                  "flex items-center gap-1 rounded-xl border px-3 py-2.5 sm:px-2.5 sm:py-1.5 text-xs font-medium transition-colors",
-                  bookmarkedSegmentIndexes.has(scriptPopover.segmentIndex)
-                    ? "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]"
-                    : "border-[var(--border)] text-[var(--text-muted)] hover:bg-white/10"
-                )}
-              >
-                <Bookmark size={13} />
-                {bookmarkedSegmentIndexes.has(scriptPopover.segmentIndex) ? "Bookmarked" : "Bookmark"}
-              </button>
-
-              <button
-                onClick={() => handleScriptPopoverAction("note")}
-                className="flex items-center gap-1 rounded-xl border border-[var(--border)] px-3 py-2.5 sm:px-2.5 sm:py-1.5 text-xs font-medium text-[var(--text-muted)] transition-colors hover:bg-white/10"
-              >
-                <StickyNote size={13} /> Note
-              </button>
-
-              {scriptPopoverNoteMode && (
-                <div className="flex w-full items-end gap-1.5 pt-1">
-                  <textarea
-                    ref={scriptPopoverNoteInputRef}
-                    onChange={(e) => {
-                      handleLearningNoteChange(e);
-                      e.target.style.height = "auto";
-                      e.target.style.height = `${e.target.scrollHeight}px`;
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === "Escape") {
-                        e.preventDefault();
-                        setScriptPopoverNoteMode(false);
-                      }
-                    }}
-                    placeholder="Optional note (Shift+Enter for new line)"
-                    rows={2}
-                    className="min-w-0 flex-1 resize-none rounded-lg border border-[var(--border)] bg-white/5 px-2 py-1 text-xs leading-snug text-[var(--text)] outline-none focus:border-[var(--accent-border)] focus:ring-2 focus:ring-[var(--accent-soft)]"
-                  />
-                  <button
-                    onClick={() => setScriptPopoverNoteMode(false)}
-                    className="rounded-lg border border-[var(--border)] px-2 py-1 text-xs text-[var(--text-muted)]"
-                  >
-                    <Check size={13} />
-                  </button>
-                </div>
-              )}
-              <span id="script-selection-actions-help" className="sr-only">
-                Actions for selected script text: save word, phrase, sentence, or add note. Keyboard
-                shortcuts W, P, and S save word, phrase, and sentence respectively.
-              </span>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        <AnimatePresence>
-          {phraseHoverPreview && (
-            <motion.div
-              initial={{ opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 4 }}
-              transition={{ duration: 0.1 }}
-              className="pointer-events-none fixed z-[80] max-w-64 -translate-x-1/2 -translate-y-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2 text-xs shadow-lg backdrop-blur-xl"
-              style={{ left: phraseHoverPreview.x, top: phraseHoverPreview.y - 8 }}
-              role="tooltip"
-            >
-              {canonicalFormDiffersFromSurface(phraseHoverPreview.canonicalForm, phraseHoverPreview.text) ? (
-                <>
-                  <div className="font-semibold text-[var(--text)]">{phraseHoverPreview.canonicalForm}</div>
-                  <div className="text-xs text-[var(--text-faint)]">In this sentence: {phraseHoverPreview.text}</div>
-                </>
-              ) : (
-                <div className="font-semibold text-[var(--text)]">{phraseHoverPreview.text}</div>
-              )}
-              {phraseHoverPreview.loading ? (
-                <div className="mt-1 h-3 w-24 animate-pulse rounded bg-white/10" />
-              ) : phraseHoverPreview.data?.translation ? (
-                <div className="mt-0.5 text-[var(--accent)]">
-                  {phraseHoverPreview.data.translation.text}
-                </div>
-              ) : phraseHoverPreview.data ? (
-                <div className="mt-0.5 text-[var(--text-faint)]">No translation found</div>
-              ) : (
-                <div className="mt-0.5 text-[var(--text-faint)]">Couldn&apos;t load translation</div>
-              )}
-              {!phraseHoverPreview.loading && phraseHoverPreview.data?.wordDetails?.definition && (
-                <div className="mt-1 line-clamp-2 text-[var(--text-muted)]">
-                  {phraseHoverPreview.data.wordDetails.definition}
-                </div>
-              )}
-              {phraseHoverPreview.learningPattern && (
-                <div className="mt-1 border-t border-[var(--border)]/60 pt-1">
-                  <div className="text-xs font-bold text-[var(--text-faint)]">
-                    Pattern
-                  </div>
-                  <div className="break-words text-[var(--text-muted)]">{phraseHoverPreview.learningPattern}</div>
-                </div>
-              )}
-            </motion.div>
-          )}
-        </AnimatePresence>
+        <PhraseHoverPreview phraseHoverPreview={phraseHoverPreview} />
       </main>
 
-      <AnimatePresence>
-        {showReplayHint && (
-          <motion.div
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.2 }}
-            role="status"
-            className="fixed left-1/2 top-20 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full border border-[var(--accent-border)] bg-[var(--surface)] px-4 py-2 text-xs font-medium text-[var(--text)] shadow-xl"
-          >
-            <span>
-              Tip: press{" "}
-              <kbd className="rounded border border-[var(--border-strong)] bg-[var(--surface-2)] px-1.5 py-0.5 font-mono text-xs font-semibold text-[var(--accent)]">
-                Shift + Space
-              </kbd>{" "}
-              to replay the sentence
-            </span>
-            <button
-              type="button"
-              onClick={() => setShowReplayHint(false)}
-              className="tap -m-1 shrink-0 rounded-md p-1 text-[var(--text-faint)] transition-colors hover:text-[var(--text)]"
-              aria-label="Dismiss hint"
-            >
-              <X size={14} />
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <ReplayTip showReplayHint={showReplayHint} setShowReplayHint={setShowReplayHint} />
 
-      <AnimatePresence>
-        {pendingDeleteItem && (
-          <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 8 }}
-            transition={{ duration: 0.15 }}
-            role="status"
-            className="fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-2 text-xs font-medium text-[var(--text)] shadow-xl backdrop-blur-xl"
-          >
-            <span className="max-w-[14rem] truncate">Removed &ldquo;{pendingDeleteItem.term}&rdquo;</span>
-            <button
-              type="button"
-              onClick={undoDeleteLessonCapture}
-              className="flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 font-semibold text-[var(--accent)] transition-colors hover:bg-white/20"
-            >
-              <Undo2 size={12} /> Undo
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <UndoRemoveToast pendingDeleteItem={pendingDeleteItem} undoDeleteLessonCapture={undoDeleteLessonCapture} />
 
-      {/* Compact mobile result notification — shown only when a successful
-          evaluation completes while the user isn't already viewing the
-          Evaluation tab, on a viewport narrow enough that the right panel
-          may be off-screen. Never auto-scrolls; "View details" is the only
-          thing that navigates there. See Part B §B4/§B9. */}
-      <AnimatePresence>
-        {mobileEvalNotice && (
-          <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 8 }}
-            transition={{ duration: 0.2 }}
-            role="status"
-            aria-live="polite"
-            className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-sm items-center justify-between gap-3 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-2.5 text-xs font-medium text-[var(--text)] shadow-2xl backdrop-blur-xl md:hidden"
-          >
-            <span className="min-w-0 flex-1 truncate">
-              {mobileEvalNotice.score !== null ? (
-                <>Pronunciation score: {Math.round(mobileEvalNotice.score)}</>
-              ) : (
-                "Pronunciation evaluation is ready"
-              )}
-              {mobileEvalNotice.feedbackTitle ? ` · ${mobileEvalNotice.feedbackTitle}` : ""}
-            </span>
-            <button
-              type="button"
-              onClick={handleOpenEvaluationDetails}
-              className="shrink-0 rounded-full bg-white/10 px-2.5 py-1 font-semibold text-[var(--accent)] transition-colors hover:bg-white/20"
-            >
-              View details
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <MobileScoreNotice mobileEvalNotice={mobileEvalNotice} handleOpenEvaluationDetails={handleOpenEvaluationDetails} />
     </div>
   );
 }

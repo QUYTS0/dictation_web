@@ -132,6 +132,17 @@ Steps 1–3 already take about 850 lines out and carry the least risk. They're w
 - **Where the tools are:** the scratch scripts `splitdom.cjs` (capture) and `splitdiff.cjs` (compare), with the fixtures of the earlier plans. The baseline can be retaken from 1e106af if the scratch folder is cleared.
 - **Found:** the popover cut off on a phone, and two more small touch areas (§7).
 
+**Step 1 result (2026-12-07):** `page.tsx` **2,456 → 2,072 lines**.
+- **New files:**
+  - `components/ScriptSelectionPopover.tsx`: `ScriptSelectionPopover` and `PhraseHoverPreview`;
+  - `components/PracticeNotices.tsx`: `ShadowingFirstRunTip`, `ReplayTip`, `UndoRemoveToast` and `MobileScoreNotice`.
+- **How it was moved:** a script cut the six blocks out by line number and checked that each is byte-identical to the committed page apart from indentation. The props carry the names the JSX already used (`showReplayHint`, `setShowReplayHint`, …), so not one line inside a block changed. The two code comments became the components' doc comments. Eleven imports left the page with the blocks.
+- **Test changed on purpose:** `practice-type.test.ts`'s monospace exception moved from `page.tsx` to `PracticeNotices.tsx`, which now holds the `<kbd>`.
+- **Checks:**
+  - full `npm test`: 2,419 pass (the type rules now also run on the 2 new files);
+  - lint: 0 warnings; type check clean; the build passes;
+  - browser: the **HTML is identical to the baseline in all 50 captures** and no page errors. 46 of 50 screenshots are identical; 4 differ by 29–80 pixels of text anti-aliasing (at most 16 colour levels).
+
 ## 5. How each step is checked
 
 **Every step:**
