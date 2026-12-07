@@ -1,6 +1,6 @@
 # App audit follow-ups: touch areas, housekeeping, landing page, a plan to split the practice page
 
-Status: **approved 2026-12-07** (the four items below, chosen after the audit in §1); **phases 1–2 built 2026-12-07** (results below each). Phases are built one at a time; each is one commit. Keeps the rules of `dashboard-polish-plan.md`, `tabs-polish-plan.md` and `practice-page-polish-plan.md`: no text below 12px, text at least 4.5:1, no all-caps labels (micro-labels excepted, per `frontend-ui.instructions.md`), touch areas of at least 40px on touch screens, no frosted glass or hover lifts.
+Status: **approved 2026-12-07** (the four items below, chosen after the audit in §1); **phases 1–3 built 2026-12-07** (results below each). Phases are built one at a time; each is one commit. Keeps the rules of `dashboard-polish-plan.md`, `tabs-polish-plan.md` and `practice-page-polish-plan.md`: no text below 12px, text at least 4.5:1, no all-caps labels (micro-labels excepted, per `frontend-ui.instructions.md`), touch areas of at least 40px on touch screens, no frosted glass or hover lifts.
 
 ## 1. Audit (2026-12-07, `main` = af845bc)
 
@@ -84,10 +84,31 @@ Still wrong (Vocabulary's 16px checkboxes, first counted here, are fine: the tab
 
 ## 5. Phase 3: landing page
 
-- Keep its content and layout (D1): the hero, the link box with Start Dictation and the mode switch, the three feature cards.
-- Surfaces as the rest of the app: the sticky header the guide allows (`bg-white/95 backdrop-blur-md border-b border-line`), solid white cards with `border-line` and `shadow-xs`, no blurred blobs, no hover lift.
+- First built as planned (D1: content and layout kept, the app's surfaces). After seeing it, the owner chose (2026-12-07, D2–D4): keep the blurred colour blobs and the entrance animation, which they liked; offer all three practice modes clearly; and new copy, since the app is not only Dictation.
 - Touch: "Sign In", "Get Started" and the mode switch at least 40px.
-- Check: before/after at 320, 390, 768 and 1440px; glass surfaces 6 → 1 (the header); touch 0; text and contrast stay at 0; the link box still starts practice in both modes.
+- Check: before/after at 320, 390, 768 and 1440px; glass surfaces 6 → 1 (the header); touch 0; text and contrast stay at 0; the link box starts practice in every mode.
+
+**Results (2026-12-07).**
+- **Backdrop and motion, the page's own look** (D2), the one deliberate exception to the design guide (now written in the design skill's Anti-patterns and `frontend-ui.instructions.md`):
+  - Two blurred colour blobs behind the page, as before, in the app's colours: `primary-300` top left and the Listening blue (`listen`) bottom right, instead of raw `purple-200` / `blue-200` on `#f4f7ff` (now `bg-page`).
+  - They sit in a clipped layer of their own (`absolute inset-0 overflow-hidden`, `aria-hidden`), so they never widen the page.
+  - The hero, the link box and the feature cards rise in on load (0.5s, the cards a row at a time), as before; under reduced motion they are simply there (`useReducedMotion`). Before, they moved for everyone.
+- **Surfaces:** the link box and the six feature cards are the guide's solid card (`rounded-2xl border-line bg-white shadow-xs`), not frosted glass, so text stays crisp over the colour; the cards show an indigo border on hover instead of lifting. The header is the guide's sticky header. Glass surfaces 6 → 1 (the header).
+- **Found while checking: the header didn't stay at the top.** The page's outer box hid its overflow (for the blobs), which stops `sticky`: the header scrolled away. The blobs' own layer clips them now, and the header stays at the top.
+- **The three modes** (D3): "How do you want to practise?" with Dictation, Listening and Shadowing by the app's names and icons (`MODE_ICONS`), each with a line: "Type each sentence you hear", "Follow along with the script", "Repeat each sentence aloud". Native radio buttons in a fieldset (arrow keys move between them; screen readers hear the group, the mode and its line, and which is chosen; before, nothing said which mode was on, and Shadowing was missing). Three columns from `sm`, rows on a phone. The start button follows the choice ("Start Shadowing"), and Shadowing opens `/dictation/<id>?mode=shadowing`.
+- **Copy for the whole app** (D4):
+  - Badge "Listen · Type · Speak" (was "Master English through listening"); heading "Learn English from any YouTube video", with "any YouTube video" in indigo (D5; was "Turn any YouTube video into an interactive language lesson", 4 lines on a phone, now 2).
+  - Subtitle, one short line (D5): "Paste a link and practise it sentence by sentence." (It was 33 words about typing and AI feedback; a first rewrite listed the three modes, which the mode choice right under it already names.)
+  - Six feature cards (were three about Dictation), one short line each (D5): One sentence at a time ("The video waits while you replay, slow down or ask for a hint."); Feedback on every answer ("See the words you missed and ask the AI why."); Pronunciation scores ("Record yourself and see how clearly you said each word."); Your own vocabulary ("Save words from the script and review them with flashcards."); Round reports ("Your accuracy, the sentences to redo and an AI summary."); A daily habit ("A daily goal, a streak and a weekly league."). Each was checked against what the app does (per-word pronunciation scores, flashcard review, round reports with an AI summary on request, daily goal, streak, weekly league).
+  - Under the box: "Start without signing in. Sign in to save your progress, words and pronunciation scores." (Shadowing's scores and saving need an account.)
+  - Sentence case: "Sign in", "Get started".
+- **Brand:** the app header's mark ("DictaLearn", "Studio"); "Get started" in the app's navy (`bg-hero`) instead of `slate-900`.
+- **Touch, 40px on touch screens:** "Sign in" (was 44×20), "Get started" (36px tall), each mode (at least 40px; the switch was 28px).
+- **A wrong link** is an alert tied to the box (`aria-invalid`, `aria-describedby`), with an icon instead of "⚠". The link box has a name ("YouTube URL"). Feature titles are `h2` (were `h3` under the `h1`).
+- **While sign-in is checked:** the page colour only, instead of a grey "Loading…" in the corner. A signed-in visitor still goes straight to the Dashboard.
+- **Checked:**
+  - **Browser** (`h/p3check.cjs`, `h/p3motion.cjs`, before `6189c48`) at 320, 390, 768 and 1440px: glass 6 → 1 (the header), controls under 40px 3–4 → 0, text below 12px 0, contrast 0, all caps only "Studio" (the brand's micro-label), nothing sideways, no page errors; the header at the top after scrolling (it was 177–500px above it). The link box opens Dictation, Listening (`?mode=listening`) and Shadowing (`?mode=shadowing`); a wrong link shows the alert. The entrance plays with motion on (opacity 0 → 1, 20px up) and nothing moves under reduced motion.
+  - **Tests:** `landing-page.test.tsx` (5): solid cards over the blob layer, only the header translucent, no raw colours or hover lifts, the blobs in their own clipped layer; the heading, the subtitle and the six features; the three modes as a radio group whose choice drives the button and the practice link; the wrong-link alert; nothing but the page colour while sign-in is checked. Full `npm test`: 170 suites, 2,395 tests pass. Lint: 0 warnings. Build passes.
 
 ## 6. Phase 4: a plan to split the practice page
 
@@ -98,3 +119,7 @@ A separate document, `practice-page-split-plan.md`: what `page.tsx` holds today 
 | # | Question | Proposed |
 |---|---|---|
 | D1 | Landing page: keep its content and layout, changing only surfaces and touch areas, or redesign it? | **Keep**, surfaces only (a redesign would be its own plan) |
+| D2 | Landing page background (2026-12-07, after seeing phase 3) | **Blurred colour blobs and the entrance animation back** (the owner liked them), in the app's colours; cards stay solid white |
+| D3 | Landing page mode switch: remove, or keep and make it clearer? | **Keep, all three modes** (it offered only Dictation and Listening), each with its icon and a line |
+| D4 | Landing page copy | **New copy for the whole app**: a subtitle for listen, type and speak; six feature cards in two rows |
+| D5 | Landing page copy too long? | **Shorter**: the subtitle "Paste a link and practise it sentence by sentence." (33 → 10 words); each feature card one short line; the heading "Learn English from any YouTube video" (9 → 6 words) |

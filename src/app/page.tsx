@@ -3,79 +3,136 @@
 import { FormEvent, ReactNode, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import clsx from "clsx";
+import type { LucideIcon } from "lucide-react";
 import {
+  AlertCircle,
   ArrowRight,
-  BrainCircuit,
+  AudioLines,
+  BookOpen,
+  ChartColumn,
+  CheckCheck,
+  Flame,
   Headphones,
-  Play,
-  ShieldCheck,
+  Keyboard,
+  Repeat,
+  Sparkles,
   Video,
-  Zap,
 } from "lucide-react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { isValidYouTubeUrl } from "@/lib/utils/url";
 import { useAuth } from "@/context/auth";
 
-type StudyMode = "dictation" | "listening";
+/*
+ * The landing page: what a signed-out visitor sees (a signed-in one goes to
+ * the Dashboard). .claude/app-audit-followups-plan.md, phase 3:
+ * - The page's own look, the one exception to the design guide's "solid
+ *   surfaces, no entrance animation" (the owner's choice, 2026-12-07): two
+ *   blurred colour blobs behind everything, in the app's indigo and the
+ *   Listening blue, and the hero, link box and feature cards rise in on load
+ *   (not under reduced motion). The cards themselves are the app's solid
+ *   white card, so text stays crisp over the colour; the header is the
+ *   guide's sticky header.
+ * - The three practice modes, by the app's names and icons, each with a line
+ *   saying what it is; the start button follows the choice.
+ * - Copy for the whole app (the three modes, feedback, pronunciation,
+ *   vocabulary, reports, the daily habit), not only Dictation.
+ */
 
-function StudyModeToggle({ mode, onChange }: { mode: StudyMode; onChange: (mode: StudyMode) => void }) {
+type StudyMode = "dictation" | "listening" | "shadowing";
+
+const MODES: { value: StudyMode; label: string; line: string; icon: LucideIcon }[] = [
+  { value: "dictation", label: "Dictation", line: "Type each sentence you hear", icon: Keyboard },
+  { value: "listening", label: "Listening", line: "Follow along with the script", icon: Headphones },
+  { value: "shadowing", label: "Shadowing", line: "Repeat each sentence aloud", icon: AudioLines },
+];
+
+function practiceHref(videoId: string, mode: StudyMode): string {
+  return mode === "dictation" ? `/dictation/${videoId}` : `/dictation/${videoId}?mode=${mode}`;
+}
+
+function ModeChooser({ mode, onChange }: { mode: StudyMode; onChange: (mode: StudyMode) => void }) {
   return (
-    <div className="flex shrink-0 items-center rounded-full border border-white/70 bg-white/60 p-1 shadow-sm backdrop-blur-md">
-      <button
-        type="button"
-        onClick={() => onChange("dictation")}
-        className={clsx(
-          "rounded-full px-3 py-1.5 text-xs font-semibold transition-colors",
-          mode === "dictation" ? "bg-primary-600 text-white" : "text-slate-600 hover:bg-white/80"
-        )}
-      >
-        Dictation
-      </button>
-      <button
-        type="button"
-        onClick={() => onChange("listening")}
-        className={clsx(
-          "rounded-full px-3 py-1.5 text-xs font-semibold transition-colors",
-          mode === "listening" ? "bg-primary-600 text-white" : "text-slate-600 hover:bg-white/80"
-        )}
-      >
-        Listening
-      </button>
-    </div>
+    <fieldset className="text-left">
+      <legend className="mb-2 text-sm font-semibold text-ink">How do you want to practise?</legend>
+      {/* Rows on a phone (a third of 320px is too narrow for "Shadowing" and its line), three columns from sm. */}
+      <div className="grid gap-2 sm:grid-cols-3">
+        {MODES.map((m) => {
+          const on = mode === m.value;
+          const Icon = m.icon;
+          return (
+            <label
+              key={m.value}
+              className={clsx(
+                "flex min-h-10 cursor-pointer items-center gap-3 rounded-xl border px-3 py-2.5 transition-colors has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-primary-500/40 sm:flex-col sm:items-start sm:gap-1 sm:p-3",
+                on ? "border-primary-500 bg-primary-50" : "border-line bg-white hover:border-primary-300"
+              )}
+            >
+              <input
+                type="radio"
+                name="landing-mode"
+                value={m.value}
+                checked={on}
+                onChange={() => onChange(m.value)}
+                className="sr-only"
+              />
+              <span className={clsx("flex w-28 shrink-0 items-center gap-1.5 text-sm font-semibold sm:w-auto", on ? "text-primary-700" : "text-ink")}>
+                <Icon size={18} aria-hidden="true" className={on ? "text-primary-600" : "text-muted"} />
+                {m.label}
+              </span>
+              <span className="min-w-0 text-xs leading-snug text-muted">{m.line}</span>
+            </label>
+          );
+        })}
+      </div>
+    </fieldset>
   );
 }
 
-const LANDING_FEATURES = [
+const LANDING_FEATURES: { icon: LucideIcon; title: string; description: string }[] = [
   {
-    icon: <Play size={24} />,
-    title: "Auto-pause Engine",
-    description:
-      "The video automatically pauses after each sentence, giving you time to process and type without frantic clicking.",
-    delay: 0.2,
+    icon: Repeat,
+    title: "One sentence at a time",
+    description: "The video waits while you replay, slow down or ask for a hint.",
   },
   {
-    icon: <BrainCircuit size={24} />,
-    title: "AI Grammar Insights",
-    description:
-      "Get personalized explanations for your mistakes. Understand why you misheard something, not just that you did.",
-    delay: 0.3,
+    icon: CheckCheck,
+    title: "Feedback on every answer",
+    description: "See the words you missed and ask the AI why.",
   },
   {
-    icon: <ShieldCheck size={24} />,
-    title: "Relaxed Matching",
-    description:
-      "Focus on meaning, not mechanics. Our system ignores minor punctuation and capitalization so you can flow.",
-    delay: 0.4,
+    icon: AudioLines,
+    title: "Pronunciation scores",
+    description: "Record yourself and see how clearly you said each word.",
   },
-] as const;
+  {
+    icon: BookOpen,
+    title: "Your own vocabulary",
+    description: "Save words from the script and review them with flashcards.",
+  },
+  {
+    icon: ChartColumn,
+    title: "Round reports",
+    description: "Your accuracy, the sentences to redo and an AI summary.",
+  },
+  {
+    icon: Flame,
+    title: "A daily habit",
+    description: "A daily goal, a streak and a weekly league.",
+  },
+];
 
 export default function HomePage() {
   const router = useRouter();
   const { user, loading: authLoading, openAuthModal } = useAuth();
+  const reduceMotion = useReducedMotion();
   const [url, setUrl] = useState("");
   const [mode, setMode] = useState<StudyMode>("dictation");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  /** Rises in on load; under reduced motion it's simply there. */
+  const riseIn = (delay: number) =>
+    reduceMotion ? { initial: false as const } : { initial: { opacity: 0, y: 20 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.5, delay } };
 
   const handleStart = async (e: FormEvent) => {
     e.preventDefault();
@@ -106,7 +163,7 @@ export default function HomePage() {
         return;
       }
 
-      router.push(mode === "listening" ? `/dictation/${data.videoId}?mode=listening` : `/dictation/${data.videoId}`);
+      router.push(practiceHref(data.videoId, mode));
     } catch {
       setError("Network error. Please check your connection and try again.");
     } finally {
@@ -120,146 +177,137 @@ export default function HomePage() {
     }
   }, [authLoading, user, router]);
 
+  // While sign-in is checked (and on the way to the Dashboard): the page's
+  // colour only. Never "Loading…" text, and never the landing page for a
+  // signed-in learner (design guide §4).
   if (authLoading || user) {
-    return (
-      <main className="mx-auto w-full max-w-6xl p-4 md:p-6">
-        <p className="text-sm text-slate-500">Loading…</p>
-      </main>
-    );
+    return <main aria-busy="true" aria-label="Loading" className="min-h-screen w-full bg-page" />;
   }
 
-  return (
-      <div className="relative flex min-h-screen w-full flex-col overflow-hidden bg-[#f4f7ff] font-sans text-slate-900 antialiased">
-        <div className="pointer-events-none absolute -left-[10%] -top-[10%] z-0 h-[40%] w-[40%] rounded-full bg-purple-200 opacity-60 blur-[120px]" />
-        <div className="pointer-events-none absolute bottom-[10%] right-[0%] z-0 h-[40%] w-[40%] rounded-full bg-blue-200 opacity-60 blur-[120px]" />
+  const modeLabel = MODES.find((m) => m.value === mode)!.label;
 
-        <div className="relative z-10 flex flex-1 flex-col">
-          <header className="sticky top-0 z-10 w-full border-b border-white/40 bg-white/30 px-6 py-4 backdrop-blur-md">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-600 text-white">
-                  <Headphones size={18} />
-                </div>
-                <span className="text-lg font-semibold tracking-tight text-slate-900">DictaLearn</span>
-              </div>
-              <div className="flex items-center gap-4">
-                <button
-                  onClick={openAuthModal}
-                  className="text-sm font-medium text-slate-600 transition-colors hover:text-slate-900"
-                >
-                  Sign In
-                </button>
-                <a
-                  href="#landing-youtube-url"
-                  className="rounded-full bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-slate-800"
-                >
-                  Get Started
-                </a>
-              </div>
+  return (
+    <div className="relative flex min-h-screen w-full flex-col bg-page font-sans text-ink antialiased">
+      {/* The colour behind the page: a layer of its own that clips the blobs,
+          so they never widen the page. The header isn't inside it, so it
+          still sticks (an overflow-hidden page box would stop it). */}
+      <div aria-hidden="true" data-testid="landing-backdrop" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="absolute -left-[10%] -top-[10%] h-[40%] w-[40%] rounded-full bg-primary-300 opacity-50 blur-[120px]" />
+        <div className="absolute bottom-[10%] right-0 h-[40%] w-[40%] rounded-full bg-listen/30 blur-[120px]" />
+      </div>
+
+      <div className="relative flex flex-1 flex-col">
+        <header className="sticky top-0 z-30 w-full border-b border-line bg-white/95 px-6 py-4 backdrop-blur-md">
+          <div className="flex items-center justify-between gap-3">
+            {/* The app header's brand (AppHeader), without the link: this is the page it links to. */}
+            <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-600 text-white shadow-sm sm:h-10 sm:w-10" aria-hidden="true">
+                <Headphones size={20} />
+              </span>
+              <span className="max-[359px]:sr-only">
+                <span className="block text-lg font-bold leading-none tracking-tight text-ink sm:text-xl">
+                  Dicta<span className="text-primary-600">Learn</span>
+                </span>
+                <span className="text-xs font-medium uppercase tracking-wide text-muted">Studio</span>
+              </span>
             </div>
-          </header>
-
-          <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col items-center justify-center px-4 py-16">
-            <section className="mx-auto mb-16 max-w-3xl pt-8 text-center">
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5 }}
+            <div className="flex items-center gap-2 sm:gap-3">
+              <button
+                type="button"
+                onClick={openAuthModal}
+                className="tap rounded-lg px-3 py-2 text-sm font-semibold text-muted transition-colors hover:bg-surface hover:text-ink"
               >
-                <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-primary-100 bg-primary-50 px-3 py-1 text-xs font-semibold text-primary-700">
-                  <Zap size={14} className="text-primary-500" />
-                  <span>Master English through listening</span>
+                Sign in
+              </button>
+              <a
+                href="#landing-youtube-url"
+                className="tap press rounded-xl bg-hero px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-hero-2"
+              >
+                Get started
+              </a>
+            </div>
+          </div>
+        </header>
+
+        <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col items-center justify-center px-4 py-16">
+          <section className="mx-auto mb-16 max-w-3xl pt-8 text-center">
+            <motion.div {...riseIn(0)}>
+              <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-primary-100 bg-primary-50 px-3 py-1 text-xs font-semibold text-primary-700">
+                <Sparkles size={14} aria-hidden="true" className="text-primary-600" />
+                <span>Listen · Type · Speak</span>
+              </div>
+              <h1 className="mb-6 text-4xl font-semibold leading-tight tracking-tight text-balance text-ink md:text-6xl">
+                Learn English from <span className="text-primary-600">any YouTube video</span>
+              </h1>
+              <p className="mx-auto mb-8 max-w-2xl text-lg leading-relaxed text-muted md:text-xl">
+                Paste a link and practise it sentence by sentence.
+              </p>
+            </motion.div>
+
+            <motion.form
+              {...riseIn(0.1)}
+              onSubmit={handleStart}
+              className="mx-auto flex max-w-2xl flex-col gap-4 rounded-2xl border border-line bg-white p-3 shadow-xs transition-colors focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/30 md:p-4"
+            >
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <div className="relative flex flex-1 items-center">
+                  <Video className="absolute left-4 text-muted" size={20} aria-hidden="true" />
+                  <input
+                    id="landing-youtube-url"
+                    type="text"
+                    inputMode="url"
+                    aria-label="YouTube URL"
+                    aria-invalid={error ? true : undefined}
+                    aria-describedby={error ? "landing-url-error" : undefined}
+                    value={url}
+                    onChange={(e) => {
+                      setUrl(e.target.value);
+                      setError(null);
+                    }}
+                    placeholder="Paste YouTube URL here (e.g. https://www.youtube.com/...)"
+                    className="w-full border-none bg-transparent py-3 pr-4 pl-12 text-base text-ink placeholder:text-muted outline-none focus:ring-0"
+                    autoFocus
+                  />
                 </div>
-                <h1 className="mb-6 text-4xl font-semibold leading-tight tracking-tight text-balance text-slate-900 md:text-6xl">
-                  Turn any YouTube video into an <span className="text-primary-600">interactive language lesson</span>
-                </h1>
-                <p className="mx-auto mb-8 max-w-2xl text-lg leading-relaxed text-slate-600 md:text-xl">
-                  Paste a link, listen sentence by sentence, and type what you hear. Our AI provides instant
-                  feedback to perfect your comprehension and grammar.
-                </p>
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="press flex items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-primary-600 px-8 py-3 font-semibold text-white shadow-sm hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {submitting ? "Loading…" : `Start ${modeLabel}`}{" "}
+                  {!submitting && <ArrowRight size={18} aria-hidden="true" />}
+                </button>
+              </div>
+              <ModeChooser mode={mode} onChange={setMode} />
+            </motion.form>
+            {error && (
+              <p id="landing-url-error" role="alert" className="mt-3 flex items-center justify-center gap-1.5 text-sm text-danger-ink">
+                <AlertCircle size={16} aria-hidden="true" className="shrink-0" />
+                {error}
+              </p>
+            )}
+            <p className="mt-4 text-sm text-muted">Start without signing in. Sign in to save your progress, words and pronunciation scores.</p>
+          </section>
+
+          <section className="mt-12 grid w-full gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {LANDING_FEATURES.map((feature, i) => (
+              <motion.div key={feature.title} {...riseIn(0.2 + (i % 3) * 0.1)}>
+                <LandingFeatureCard icon={<feature.icon size={24} aria-hidden="true" />} title={feature.title} description={feature.description} />
               </motion.div>
-
-              <motion.form
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.1 }}
-                onSubmit={handleStart}
-                className="mx-auto flex max-w-2xl flex-col gap-3 rounded-3xl border border-white/60 bg-white/40 p-3 shadow-xl transition-all focus-within:ring-2 focus-within:ring-primary-500/30 backdrop-blur-xl md:p-4"
-              >
-                <div className="flex flex-col gap-3 sm:flex-row">
-                  <div className="relative flex flex-1 items-center">
-                    <Video className="absolute left-4 text-slate-400" size={20} />
-                    <input
-                      id="landing-youtube-url"
-                      type="text"
-                      value={url}
-                      onChange={(e) => {
-                        setUrl(e.target.value);
-                        setError(null);
-                      }}
-                      placeholder="Paste YouTube URL here (e.g. https://www.youtube.com/...)"
-                      className="w-full border-none bg-transparent py-3 pr-4 pl-12 text-base text-slate-900 placeholder:text-slate-400 outline-none focus:ring-0"
-                      autoFocus
-                    />
-                  </div>
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    className="flex items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-primary-600 px-8 py-3 font-medium text-white shadow-sm transition-colors hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-60"
-                  >
-                    {submitting ? "Loading…" : mode === "dictation" ? "Start Dictation" : "Start Listening"}{" "}
-                    {!submitting && <ArrowRight size={18} />}
-                  </button>
-                </div>
-                <div className="flex justify-center sm:justify-start">
-                  <StudyModeToggle mode={mode} onChange={setMode} />
-                </div>
-              </motion.form>
-              {error && <p className="mt-3 text-sm text-red-600">⚠ {error}</p>}
-              <p className="mt-4 text-sm text-slate-500">Start without signing in. Sign in later to save progress.</p>
-            </section>
-
-            <section className="mt-12 grid w-full gap-6 md:grid-cols-3">
-              {LANDING_FEATURES.map((feature) => (
-                <LandingFeatureCard
-                  key={feature.title}
-                  icon={feature.icon}
-                  title={feature.title}
-                  description={feature.description}
-                  delay={feature.delay}
-                />
-              ))}
-            </section>
-          </main>
-        </div>
+            ))}
+          </section>
+        </main>
       </div>
+    </div>
   );
 }
 
-function LandingFeatureCard({
-  icon,
-  title,
-  description,
-  delay,
-}: {
-  icon: ReactNode;
-  title: string;
-  description: string;
-  delay: number;
-}) {
+function LandingFeatureCard({ icon, title, description }: { icon: ReactNode; title: string; description: string }) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay }}
-      className="rounded-3xl border border-white/60 bg-white/40 p-6 shadow-xl transition-all hover:-translate-y-1 backdrop-blur-xl"
-    >
-      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-white/80 bg-white/60 text-primary-600 shadow-sm">
-        {icon}
-      </div>
-      <h3 className="mb-2 text-lg font-semibold text-slate-900">{title}</h3>
-      <p className="text-sm leading-relaxed text-slate-500">{description}</p>
-    </motion.div>
+    <div className="h-full rounded-2xl border border-line bg-white p-6 shadow-xs transition-colors hover:border-primary-500/40">
+      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-primary-50 text-primary-600">{icon}</div>
+      <h2 className="mb-2 text-lg font-semibold text-ink">{title}</h2>
+      <p className="text-sm leading-relaxed text-muted">{description}</p>
+    </div>
   );
 }
-

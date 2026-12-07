@@ -232,10 +232,13 @@ Motion confirms that something just changed or appeared. It is never decoration.
 
 - Frosted glass: `bg-white/40`, `border-white/60`, `backdrop-blur-xl` cards, blurred
   background blobs. Phase 8 removed it from the Dashboard, My Learning, Vocabulary, Bookmarks
-  and History (since removed: `tabs-polish-plan.md` 4a). It still remains in the signed-out landing page (`src/app/page.tsx`), the
-  results page (`src/app/results/[sessionId]/page.tsx`), `src/components/report/AiAssessmentSection.tsx`
-  and `src/components/StatusCard.tsx`. Move those to the card recipe when you next touch them;
-  don't copy from them.
+  and History (since removed: `tabs-polish-plan.md` 4a); `app-audit-followups-plan.md` removed the
+  last of it (the report's AI card, the practice page's status cards, the landing page's cards).
+  **One exception, on purpose:** the signed-out landing page (`src/app/page.tsx`) keeps two blurred
+  colour blobs behind the page (in a clipped layer of their own, `primary-300` and `listen`) and its
+  hero, link box and feature cards rise in on load (not under reduced motion). The owner chose that
+  look for the page new visitors see (2026-12-07). Its cards are still solid white cards; don't
+  copy the blobs or the entrance anywhere else.
 - Raw colors on light surfaces: `text-slate-500`, `bg-indigo-50`, `#f4f7ff`. Use the tokens.
 - `dark:` variants. There is no dark theme yet; don't half-build one.
 - Staggered entrance animations on lists, or `hover:-translate-y-1` lifts on dense grids.

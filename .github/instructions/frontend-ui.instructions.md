@@ -18,7 +18,9 @@ The product plan behind the current Dashboard is `.claude/dashboard-redesign-pla
 - Use the design tokens (`bg-page`, `bg-surface`, `border-line`, `text-ink`, `text-muted`,
   `bg-hero`, `text-success`, `text-reward`, `text-danger`, `primary-*`), not raw slate/indigo or
   hex colors. Do **not** reintroduce the old frosted-glass style (`bg-white/40 backdrop-blur-xl
-  border-white/60`, blurred background blobs).
+  border-white/60`, blurred background blobs). The signed-out landing page is the one deliberate
+  exception: blurred colour blobs behind solid cards, and an entrance animation (design skill,
+  Anti-patterns).
 
 ## Signed-in information architecture
 
