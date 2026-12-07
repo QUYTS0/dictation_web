@@ -32,7 +32,7 @@ export interface RoundActionsProps extends RoundActionContext {
 }
 
 const base =
-  "inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-semibold text-[var(--text)] hover:bg-[var(--accent-soft)]";
+  "inline-flex min-h-[36px] pointer-coarse:min-h-10 items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-semibold text-[var(--text)] hover:bg-[var(--accent-soft)]";
 const primary = "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]";
 
 export function RoundActions({

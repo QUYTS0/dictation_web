@@ -575,7 +575,7 @@ function SentenceRow({
         <button
           type="button"
           onClick={() => onReview(sentence.segmentIndex)}
-          className="self-start rounded-lg border border-[var(--border)] px-2.5 py-1 text-xs font-semibold text-[var(--accent)] hover:bg-[var(--accent-soft)]"
+          className="tap self-start rounded-lg border border-[var(--border)] px-2.5 py-1 text-xs font-semibold text-[var(--accent)] hover:bg-[var(--accent-soft)]"
         >
           Review sentence {sentence.segmentIndex + 1}
         </button>

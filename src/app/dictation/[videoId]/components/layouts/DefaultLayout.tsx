@@ -92,7 +92,10 @@ export function DefaultLayout({
   onOpenEvaluationDetails,
   listeningStatus,
   practiceProgress,
+  controlBarHint,
 }: {
+  /** A tip pointing at the control bar (Shadowing's first-run hint), shown just above it. */
+  controlBarHint?: ReactNode;
   showVideo: boolean;
   /** "Show video" on the cover over a hidden video. */
   onShowVideo?: () => void;
@@ -424,6 +427,8 @@ export function DefaultLayout({
 
             {inputMode === "listening" && listeningStatus}
 
+            <div className="relative shrink-0">
+            {controlBarHint}
             <ControlBar
               currentSegIdx={currentSegIdx}
               totalSegments={totalSegments}
@@ -466,6 +471,7 @@ export function DefaultLayout({
               onTriggerEvaluation={onTriggerEvaluation}
               onOpenEvaluationDetails={onOpenEvaluationDetails}
             />
+            </div>
           </div>
         </>
       )}

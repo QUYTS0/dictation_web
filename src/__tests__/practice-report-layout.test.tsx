@@ -1252,3 +1252,30 @@ describe("Settings (.claude/practice-page-polish-plan.md, phase 5)", () => {
     expect(screen.queryByText(/Zen/)).not.toBeInTheDocument();
   });
 });
+
+describe("App audit follow-ups, phase 1 (.claude/app-audit-followups-plan.md)", () => {
+  it("Shadowing's first-run tip sits just above the control bar, not over the panel", async () => {
+    window.localStorage.setItem("dictation.input-mode.vid1", "shadowing");
+    await renderPage();
+    const tip = await screen.findByText("Record yourself, listen back, then evaluate your pronunciation.");
+    const box = tip.closest("[role=status]")!;
+    expect(box).toHaveClass("absolute", "bottom-full");
+    expect(box).not.toHaveClass("fixed");
+    // Its wrapper is the control bar's: the bar's Previous button is in it.
+    expect(within(box.parentElement as HTMLElement).getAllByRole("button", { name: "Prev" }).length).toBeGreaterThan(0);
+    expect(within(box as HTMLElement).getByRole("button", { name: "Dismiss hint" })).toHaveClass("tap");
+  });
+
+  it("with four panel tabs (Shadowing), every tab gets the same width, so no name is cut off", async () => {
+    window.localStorage.setItem("dictation.input-mode.vid1", "shadowing");
+    await renderPage();
+    const list = await screen.findByRole("tablist", { name: "Right panel sections" });
+    await waitFor(() => expect(within(list).getAllByRole("tab")).toHaveLength(4));
+    expect(list.style.gridTemplateColumns).toBe(Array(4).fill("minmax(0, 1fr)").join(" "));
+  });
+
+  it("the page header sits above the tips, so an open round menu is never covered", async () => {
+    await renderPage();
+    expect(screen.getByRole("banner")).toHaveClass("z-40");
+  });
+});

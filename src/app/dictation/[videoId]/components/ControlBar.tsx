@@ -393,8 +393,11 @@ export function ControlBar({
       </div>
 
       {/* md and up (tablet/desktop): single-row layout. */}
-      <div className="hidden md:grid md:grid-cols-[1fr_auto_1fr] md:items-center md:gap-3 md:px-4 md:py-1.5">
-        <div className="flex min-w-0 items-center gap-2 sm:gap-3 justify-self-start">
+      {/* minmax(0, 1fr): the side columns may be narrower than their text, so a long
+          status line is cut off with "…" (its full text in the tooltip) instead of
+          running under the centre buttons, as it did at 768px. */}
+      <div className="hidden md:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:items-center md:gap-3 md:px-4 md:py-1.5">
+        <div className="flex w-full min-w-0 items-center gap-2 sm:gap-3">
           <button
             onClick={onReset}
             title="Reset this sentence's attempt"
@@ -403,7 +406,10 @@ export function ControlBar({
           >
             <RotateCcw size={14} />
           </button>
-          <span className="min-w-0 truncate text-xs sm:text-xs font-medium text-[var(--text-muted)] tabular-nums">
+          <span
+            title={totalSegments > 0 ? `${currentSegIdx + 1} / ${totalSegments} · ${timeStatusText}` : undefined}
+            className="min-w-0 truncate text-xs sm:text-xs font-medium text-[var(--text-muted)] tabular-nums"
+          >
             {totalSegments > 0 ? (
               !isDictationMode ? (
                 <span>

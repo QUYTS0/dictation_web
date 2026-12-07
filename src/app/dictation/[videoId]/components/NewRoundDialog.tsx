@@ -114,10 +114,10 @@ export function NewRoundDialog({
           <div className="flex flex-col gap-2 rounded-xl border border-[var(--red)]/40 bg-[var(--red)]/10 px-3 py-2 text-xs" data-testid="new-round-unsaved">
             <p>{confirmation.unsaved} They would be lost if you start a new round.</p>
             <div className="flex flex-wrap items-center gap-3">
-              <button type="button" onClick={onRetryUnsaved} disabled={flow.pending} className="font-semibold underline disabled:opacity-50">
+              <button type="button" onClick={onRetryUnsaved} disabled={flow.pending} className="tap font-semibold underline disabled:opacity-50">
                 Retry saving
               </button>
-              <label className="inline-flex items-center gap-1.5">
+              <label className="inline-flex items-center gap-1.5 pointer-coarse:min-h-10">
                 <input
                   type="checkbox"
                   checked={flow.discardAcknowledged}
@@ -150,12 +150,12 @@ export function NewRoundDialog({
             type="button"
             onClick={cancel}
             disabled={flow.pending}
-            className="rounded-xl border border-[var(--border)] px-4 py-2 text-sm font-semibold transition-colors hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-60"
+            className="tap rounded-xl border border-[var(--border)] px-4 py-2 text-sm font-semibold transition-colors hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {newer ? "Close" : "Cancel"}
           </button>
           {newer ? (
-            <a href={currentRoundHref} className="rounded-xl bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[#1a1206]">
+            <a href={currentRoundHref} className="tap rounded-xl bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[#1a1206]">
               Go to current round
             </a>
           ) : (
@@ -163,7 +163,7 @@ export function NewRoundDialog({
               type="button"
               onClick={() => void flow.confirm()}
               disabled={!flow.canConfirm}
-              className="rounded-xl bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[#1a1206] transition-colors hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+              className="tap rounded-xl bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[#1a1206] transition-colors hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {flow.pending ? "Starting…" : "Start new round"}
             </button>

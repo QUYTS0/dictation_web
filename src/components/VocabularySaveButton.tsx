@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Check } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth, useRequireAuth } from "@/context/auth";
 import { VocabularyEditForm } from "@/components/VocabularyEditForm";
@@ -66,11 +67,12 @@ export default function VocabularySaveButton({
             setError(null);
           })
         }
-        className="self-start text-xs text-primary-600 hover:text-primary-800 underline"
+        className="tap self-start text-xs text-primary-600 hover:text-primary-800 underline"
       >
         {saved ? (
           <>
-            <span aria-hidden="true">✅ </span>Saved
+            <Check size={12} aria-hidden="true" className="mr-1 inline-block align-[-1px]" />
+            Saved
           </>
         ) : (
           "Save vocabulary"

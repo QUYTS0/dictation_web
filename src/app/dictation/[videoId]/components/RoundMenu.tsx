@@ -89,7 +89,7 @@ export function RoundMenu({ model, onViewReport, onNewRound, currentRoundHref }:
   };
 
   const itemClass =
-    "flex w-full items-start gap-2.5 rounded-xl px-2.5 py-2 text-left text-sm text-[var(--text)] transition-colors hover:bg-white/10 focus:bg-white/10 focus:outline-none aria-disabled:cursor-not-allowed aria-disabled:opacity-60 aria-disabled:hover:bg-transparent";
+    "flex w-full items-start gap-2.5 rounded-xl px-2.5 py-2 pointer-coarse:min-h-10 text-left text-sm text-[var(--text)] transition-colors hover:bg-white/10 focus:bg-white/10 focus:outline-none aria-disabled:cursor-not-allowed aria-disabled:opacity-60 aria-disabled:hover:bg-transparent";
 
   return (
     <div ref={containerRef} className="relative" data-testid="round-menu-bar">

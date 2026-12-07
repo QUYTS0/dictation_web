@@ -75,7 +75,7 @@ export default function VocabularyReviewPage() {
       <header className="sticky top-0 z-20 w-full shrink-0 border-b border-line bg-white/95 px-6 py-4 backdrop-blur-md">
         <div className="mx-auto flex w-full max-w-3xl items-center justify-between">
           <div className="flex items-center gap-3">
-            <Link href="/vocabulary" aria-label="Back to Vocabulary" className="flex items-center gap-2 text-muted hover:text-primary-600">
+            <Link href="/vocabulary" aria-label="Back to Vocabulary" className="tap -m-2 flex items-center gap-2 rounded-lg p-2 text-muted hover:text-primary-600">
               <ArrowLeft size={18} />
             </Link>
             <div className="flex items-center gap-2">

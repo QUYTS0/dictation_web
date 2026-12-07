@@ -164,7 +164,7 @@ export default function AppHeader({ active }: AppHeaderProps) {
                 href={link.href}
                 aria-current={isActive ? "page" : undefined}
                 className={clsx(
-                  "relative shrink-0 whitespace-nowrap rounded-lg px-3 py-2 text-sm transition-colors lg:px-2.5 lg:py-1.5 lg:text-xs xl:px-2 xl:text-sm 2xl:px-3.5",
+                  "relative shrink-0 whitespace-nowrap rounded-lg px-3 py-2 text-sm transition-colors pointer-coarse:py-2.5 lg:px-2.5 lg:pointer-coarse:py-1.5 lg:py-1.5 lg:text-xs xl:px-2 xl:text-sm 2xl:px-3.5",
                   isActive
                     ? "bg-primary-50 font-semibold text-primary-600 group-data-[thumb=ready]/nav:bg-transparent"
                     : "font-medium text-muted hover:bg-surface hover:text-ink"

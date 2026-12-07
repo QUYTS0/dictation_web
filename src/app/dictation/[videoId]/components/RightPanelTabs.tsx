@@ -104,7 +104,7 @@ function TabButton({
         // @container: the button's own width is set externally by the
         // tablist's grid track, so its rendered width is a stable thing for
         // its content (below) to query — not circular.
-        "@container relative flex min-h-[44px] w-full min-w-0 items-center justify-center rounded-lg px-1 text-sm font-bold outline-none sm:px-1.5",
+        "@container relative flex min-h-[44px] w-full min-w-0 items-center justify-center rounded-lg text-sm font-bold outline-none",
         "transition-[background-color,color,border-color] duration-200 ease-out",
         "focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-1",
         isActive
@@ -122,7 +122,9 @@ function TabButton({
             <Icon size={18} strokeWidth={1.8} className="shrink-0" />
             {count > 0 && <span className="@[9.5rem]:hidden"><CountBadge count={count} /></span>}
           </span>
-          <span className="max-w-full truncate text-xs font-semibold @[9.5rem]:text-sm">{label}</span>
+          {/* No side padding and, in a tab under 64px (four tabs at 320px), slightly
+              tighter letters: "Sentences" fits whole (app audit follow-ups, phase 1). */}
+          <span className="max-w-full truncate text-xs font-semibold @max-[4rem]:tracking-tight @[9.5rem]:text-sm">{label}</span>
           {count > 0 && <span className="hidden @[9.5rem]:inline-flex"><CountBadge count={count} /></span>}
         </span>
       </span>
@@ -286,14 +288,17 @@ export function RightPanelTabs({
   // active column is only moderately wider than the rest. Track count always
   // matches visibleTabs.length, and every track is minmax(0, ...) so the grid
   // never grows past the bar's own fixed width, only redistributes it.
-  const activeRatio = visibleTabs.length === 3 ? 1.45 : 1.55;
+  // With four tabs (Shadowing) every tab needs its width for its name: all the
+  // same width, so "Sentences" isn't cut off on a phone (it read
+  // "Sentenc…" at 390px; app audit follow-ups, phase 1).
+  const activeRatio = visibleTabs.length === 3 ? 1.45 : 1;
   const gridTemplateColumns = visibleTabs
     .map((tab) => (tab.id === rightPanelTab ? `minmax(0, ${activeRatio}fr)` : "minmax(0, 1fr)"))
     .join(" ");
 
   return (
     <>
-      <div className="flex shrink-0 items-center gap-2 mx-3 mt-2">
+      <div className="flex shrink-0 items-center gap-2 mx-2 mt-2 sm:mx-3">
         <div
           role="tablist"
           aria-label="Right panel sections"

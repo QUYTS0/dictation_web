@@ -214,12 +214,12 @@ function SentenceList({ rows, onOpenSentence }: { rows: SentenceRow[]; onOpenSen
                   type="button"
                   aria-expanded={open === row.segmentIndex}
                   onClick={() => setOpen((o) => (o === row.segmentIndex ? null : row.segmentIndex))}
-                  className="font-semibold text-[var(--accent)] hover:underline"
+                  className="tap font-semibold text-[var(--accent)] hover:underline"
                 >
                   {open === row.segmentIndex ? "Hide feedback" : "Show feedback"}
                 </button>
                 {onOpenSentence && (
-                  <button type="button" onClick={() => onOpenSentence(row.segmentIndex)} className="font-semibold text-[var(--accent)] hover:underline">
+                  <button type="button" onClick={() => onOpenSentence(row.segmentIndex)} className="tap font-semibold text-[var(--accent)] hover:underline">
                     Review sentence
                   </button>
                 )}

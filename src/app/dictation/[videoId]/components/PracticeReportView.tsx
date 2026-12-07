@@ -17,7 +17,7 @@ const MODE_ACTIONS: Array<{ mode: InputMode; label: string; icon: typeof Keyboar
 ];
 
 const buttonClass =
-  "inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] px-3 py-2 text-xs font-semibold text-[var(--text)] transition-colors hover:bg-white/10";
+  "inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] px-3 py-2 pointer-coarse:min-h-10 text-xs font-semibold text-[var(--text)] transition-colors hover:bg-white/10";
 
 export interface PracticeReportViewProps {
   userId: string | undefined;
@@ -100,7 +100,7 @@ export function PracticeReportView({
       ) : reportQuery.isError && !report ? (
         <p className="text-sm text-[var(--red)]" role="alert">
           Couldn&apos;t load this round&apos;s report.{" "}
-          <button type="button" onClick={() => reportQuery.refetch()} className="font-semibold underline">
+          <button type="button" onClick={() => reportQuery.refetch()} className="tap font-semibold underline">
             Retry
           </button>
         </p>

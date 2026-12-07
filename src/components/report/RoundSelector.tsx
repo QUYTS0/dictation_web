@@ -60,7 +60,7 @@ export function RoundSelector({
         onChange={(e) => {
           if (e.target.value && e.target.value !== selected.roundId) onSelect(e.target.value);
         }}
-        className="w-full min-w-0 max-w-full truncate rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-300 disabled:cursor-default disabled:opacity-100"
+        className="w-full min-w-0 max-w-full truncate rounded-xl border border-slate-200 bg-white px-3 py-2 pointer-coarse:py-2.5 text-sm text-slate-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-300 disabled:cursor-default disabled:opacity-100"
       >
         {!known && <option value={selected.roundId}>Loading this round…</option>}
         {options.map((r) => (
@@ -72,7 +72,7 @@ export function RoundSelector({
       {query.isError && (
         <p className="text-xs text-red-600" role="alert">
           Couldn&apos;t load this video&apos;s rounds.{" "}
-          <button type="button" onClick={() => query.refetch()} className="font-semibold underline">
+          <button type="button" onClick={() => query.refetch()} className="tap font-semibold underline">
             Retry
           </button>
         </p>
@@ -82,7 +82,7 @@ export function RoundSelector({
           type="button"
           onClick={() => query.fetchNextPage()}
           disabled={query.isFetchingNextPage}
-          className="self-start text-xs font-semibold text-primary-600 underline disabled:opacity-50"
+          className="tap self-start text-xs font-semibold text-primary-600 underline disabled:opacity-50"
         >
           {query.isFetchingNextPage ? "Loading older rounds…" : `Show older rounds (${remaining} more)`}
         </button>

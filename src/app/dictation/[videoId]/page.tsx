@@ -1343,6 +1343,36 @@ export default function DictationPage({ params }: PageProps) {
   }, [checkResult]);
 
   // ---- Render ----
+  // One-time Shadowing onboarding hint ("Shadowing Evaluation Improvement Plan"
+  // Part B §B7/§B14): it points at Record/Evaluate, so it sits just above the
+  // control bar, inside the layout (it was fixed 80px above the screen's bottom,
+  // which covered the panel's tabs at 768px; app audit follow-ups, phase 1).
+  // Stays until dismissed: it doubles as a first-run explanation.
+  const shadowingHint = (
+    <AnimatePresence>
+      {showShadowingHint && (
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 8 }}
+          transition={{ duration: 0.2 }}
+          role="status"
+          className="absolute bottom-full left-1/2 z-30 mb-2 flex w-max max-w-full -translate-x-1/2 items-center gap-2 rounded-2xl border border-[var(--accent-border)] bg-[var(--surface)] px-4 py-2 text-xs font-medium text-[var(--text)] shadow-xl"
+        >
+          <span>Record yourself, listen back, then evaluate your pronunciation.</span>
+          <button
+            type="button"
+            onClick={dismissShadowingHint}
+            className="tap -m-1 shrink-0 rounded-md p-1 text-[var(--text-faint)] transition-colors hover:text-[var(--text)]"
+            aria-label="Dismiss hint"
+          >
+            <X size={14} />
+          </button>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+
   return (
     <div className="player-dark-theme relative flex min-h-svh h-auto w-full flex-col overflow-x-hidden overflow-y-auto bg-[var(--bg)] font-sans text-[var(--text)] antialiased md:h-dvh md:overflow-hidden">
       <input
@@ -1387,7 +1417,7 @@ export default function DictationPage({ params }: PageProps) {
           "top-0 w-full border-b border-[var(--border)] px-4 py-1 backdrop-blur-md",
           isFullscreen
             ? "fixed inset-x-0 z-40 -translate-y-full bg-[var(--surface)] shadow-xl transition-transform duration-200 ease-out hover:translate-y-0 focus-within:translate-y-0 peer-hover:translate-y-0"
-            : "sticky z-10 bg-[var(--surface)]/80"
+            : "sticky z-40 bg-[var(--surface)]/80"
         )}
       >
         <div className="mx-auto flex w-full max-w-none items-center justify-between">
@@ -1581,6 +1611,7 @@ export default function DictationPage({ params }: PageProps) {
           <DefaultLayout
             showVideo={showVideo}
             onShowVideo={() => setHideVideo(false)}
+            controlBarHint={shadowingHint}
             videoBlock={videoBlock}
             uxState={uxState}
             practiceLoading={practiceLoading}
@@ -2327,7 +2358,7 @@ export default function DictationPage({ params }: PageProps) {
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2 }}
             role="status"
-            className="fixed left-1/2 top-20 z-40 flex -translate-x-1/2 items-center gap-2 rounded-full border border-[var(--accent-border)] bg-[var(--surface)] px-4 py-2 text-xs font-medium text-[var(--text)] shadow-xl backdrop-blur-xl"
+            className="fixed left-1/2 top-20 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full border border-[var(--accent-border)] bg-[var(--surface)] px-4 py-2 text-xs font-medium text-[var(--text)] shadow-xl"
           >
             <span>
               Tip: press{" "}
@@ -2339,10 +2370,10 @@ export default function DictationPage({ params }: PageProps) {
             <button
               type="button"
               onClick={() => setShowReplayHint(false)}
-              className="text-[var(--text-faint)] transition-colors hover:text-[var(--text)]"
+              className="tap -m-1 shrink-0 rounded-md p-1 text-[var(--text-faint)] transition-colors hover:text-[var(--text)]"
               aria-label="Dismiss hint"
             >
-              <X size={12} />
+              <X size={14} />
             </button>
           </motion.div>
         )}
@@ -2365,35 +2396,6 @@ export default function DictationPage({ params }: PageProps) {
               className="flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 font-semibold text-[var(--accent)] transition-colors hover:bg-white/20"
             >
               <Undo2 size={12} /> Undo
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* One-time Shadowing onboarding hint — see "Shadowing Evaluation
-          Improvement Plan" Part B §B7/§B14. Anchored to the control bar
-          area (bottom-of-screen, mirroring the undo-toast's positioning)
-          rather than the top-of-screen replay hint, since it's pointing at
-          Record/Evaluate, not the script. Stays until dismissed — no
-          auto-timeout, since it also doubles as a first-run explanation. */}
-      <AnimatePresence>
-        {showShadowingHint && (
-          <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 8 }}
-            transition={{ duration: 0.2 }}
-            role="status"
-            className="fixed bottom-20 left-1/2 z-40 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-2 rounded-full border border-[var(--accent-border)] bg-[var(--surface)] px-4 py-2 text-xs font-medium text-[var(--text)] shadow-xl backdrop-blur-xl"
-          >
-            <span>Record yourself, listen back, then evaluate your pronunciation.</span>
-            <button
-              type="button"
-              onClick={dismissShadowingHint}
-              className="shrink-0 text-[var(--text-faint)] transition-colors hover:text-[var(--text)]"
-              aria-label="Dismiss hint"
-            >
-              <X size={12} />
             </button>
           </motion.div>
         )}
