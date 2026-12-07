@@ -1,6 +1,6 @@
 # Practice page split plan: `src/app/dictation/[videoId]/page.tsx`
 
-Status: **approved 2026-12-07** (phase 4 of `app-audit-followups-plan.md`; D1–D4 as proposed): **steps 0–3 are being built**; steps 4–7 wait until a change needs those parts (D1).
+Status: **approved 2026-12-07** (phase 4 of `app-audit-followups-plan.md`; D1–D4 as proposed): **steps 0–2 built, step 3 next**; steps 4–7 wait until a change needs those parts (D1).
 
 The goal is a page file a person can read: one place that wires the practice page together, with each job in its own hook or component. **Nothing visible changes**: same DOM, same behaviour, same requests, same copy and classes. Every step is a move, not a rewrite.
 
@@ -62,12 +62,11 @@ All new files sit in `src/app/dictation/[videoId]/`, like the hooks and componen
 |---|---|---|
 | `components/PracticeHeader.tsx` | R3 | ~100 |
 | `components/ContinuationBlockedNotice.tsx` | R4 | ~25 |
-| `components/TranscriptFailedCard.tsx` | R9 | ~110 |
+| `components/TranscriptFailedCard.tsx` | R9, and R1's question (`ScriptReplaceConfirm`; built in step 2 here rather than in its own file) | ~130 |
 | `components/ReadyCard.tsx` | R10, R11, `READY_BUTTONS`, `ReadyCardButtonsSkeleton` | ~135 |
 | `components/ScriptSelectionPopover.tsx` | R13 | ~240 |
 | `components/PhraseHoverPreview.tsx` | R14 | ~45 |
 | `components/PracticeNotices.tsx` | R15: `ShadowingFirstRunTip`, `ReplayTip`, `UndoRemoveToast`, `MobileScoreNotice` | ~110 |
-| `components/ScriptReplaceConfirm.tsx` | R1's question | ~20 |
 
 ### Hooks (state, effects and handlers; each is called **where its code was**)
 
@@ -143,6 +142,19 @@ Steps 1–3 already take about 850 lines out and carry the least risk. They're w
   - lint: 0 warnings; type check clean; the build passes;
   - browser: the **HTML is identical to the baseline in all 50 captures** and no page errors. 46 of 50 screenshots are identical; 4 differ by 29–80 pixels of text anti-aliasing (at most 16 colour levels).
 
+**Step 2 result (2026-12-07):** `page.tsx` **2,072 → 1,736 lines**.
+- **New files:**
+  - `components/PracticeHeader.tsx`: the fullscreen strip and the header (back link, title, Round menu, Practice/Words/Sentences/Settings, shortcuts, download, account);
+  - `components/ReadyCard.tsx`: `ReadyCard` and `RoundEndBar` ("Round complete"), with `READY_BUTTONS` and `ReadyCardButtonsSkeleton`, which only the card used;
+  - `components/TranscriptFailedCard.tsx`: `TranscriptFailedCard` and `ScriptReplaceConfirm`, the "replace the script?" question both of its buttons lead to. It sits with the card instead of in its own file: the two share the `ScriptConfirm` type and nothing else uses the question;
+  - `components/ContinuationBlockedNotice.tsx`.
+- **How it was moved:** as in step 1. The seven blocks are byte-identical to the committed page apart from indentation. The props carry the names the JSX already used. The one line changed outside a block: the page's `useState<null | "regenerate" | "load">` became `useState<ScriptConfirm>`, the same type under a name the card exports. Twenty-two imports left the page with the blocks.
+- **Checks:**
+  - full `npm test`: 2,435 pass (the type rules now also run on the 4 new files); no test changed;
+  - lint: 0 warnings; type check clean; the build passes;
+  - browser: the **HTML is identical to the baseline in all 50 captures** and no page errors. 45 of 50 screenshots are identical; 5 differ by 12–43 pixels of text anti-aliasing.
+- **One change to the check itself:** with the Round menu now inside `PracticeHeader`, React gives its menu a different generated id (`_R_39anpfiv7bb_` → `_R_d92npfiv7bb_`, in `aria-controls` and `id`). React makes that id from where a component sits in the tree, so a move changes it and nothing else. The compare tool now blanks these ids in both captures. Before blanking, it checks that every `aria-controls`, `aria-labelledby`, `aria-describedby` and `for` still points at an element on the page, so a broken link between a button and its menu would still show. The only one it finds is `lesson-panel`, which the baseline has too (§7).
+
 ## 5. How each step is checked
 
 **Every step:**
@@ -190,6 +202,7 @@ These were seen in the code, not measured in a browser. The phase 1 audit didn't
 - **The script popover is cut off on a phone** (seen in step 0's browser baseline, 390px): for a word near the left edge, half the popover is off-screen. It's centred on the word (`-translate-x-1/2`) with a side margin smaller than half its width.
 - **Leftover blur:** the popover, the phrase preview, the Undo toast and the score notice have `backdrop-blur-xl` on the solid `--surface` (#15151b), where a blur draws nothing. Phase 2 left the same kind on the practice page.
 - **"Round complete" → "View round results"** has no `.tap`, unlike the ready card's buttons.
+- **The panel button points at a missing element** (found by step 2's check, and in the baseline too): the header's "Toggle lesson panel split view" button always has `aria-controls="lesson-panel"`, but the panel with that id is only on the page while it's open (the captures show it in the report state, where the panel is closed). While it's closed, a screen reader is told the button controls something that isn't there. Harmless in practice; the usual fix is to set `aria-controls` only while the panel is open.
 
 ## 8. Decisions
 

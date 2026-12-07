@@ -2,31 +2,13 @@
 
 import "./player-theme.css";
 import { use, useState, useCallback, useEffect, useRef, useMemo } from "react";
-import Link from "next/link";
 import { clsx } from "clsx";
-import {
-  Bookmark,
-  Flame,
-  Settings,
-  Maximize,
-  Minimize,
-  Columns2,
-  CircleX,
-  ClipboardPaste,
-  FileUp,
-  Mic,
-  RefreshCw,
-  RotateCw,
-} from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { useQueryClient } from "@tanstack/react-query";
 
 import YouTubePlayer from "@/components/YouTubePlayer";
-import UserButton from "@/components/UserButton";
 import { StatusCard } from "@/components/StatusCard";
-import { ConfirmDialog } from "@/components/ConfirmDialog";
-import { PracticeBackLink } from "./components/PracticeBackLink";
-import { Skeleton, SkeletonLine } from "@/components/Skeleton";
 
 import { usePlayerStore } from "@/store/playerStore";
 import { useAuth, useRequireAuth } from "@/context/auth";
@@ -56,14 +38,11 @@ import { useAudioRecorder } from "@/hooks/useAudioRecorder";
 import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
 import { usePlaybackToggle } from "@/hooks/usePlaybackToggle";
 import { playCorrectChime, playComboMilestoneChime } from "@/lib/utils/chime";
-import { getTranscriptErrorMessage } from "@/lib/youtubeCaptions/errors";
 import { splitSentenceIntoWords } from "./helpers";
 import { deriveEvaluationUiState, feedbackFor, weakestMetric } from "./evaluationFeedback";
 
 import { ConfettiBurst } from "@/components/ConfettiBurst";
 import { SettingsDrawer } from "./components/SettingsDrawer";
-import { KeyboardShortcutsButton } from "./components/KeyboardShortcutsButton";
-import { TranscriptDownloadMenu } from "./components/TranscriptDownloadMenu";
 import { RightPanelTabs } from "./components/RightPanelTabs";
 import { DefaultLayout } from "./components/layouts/DefaultLayout";
 import {
@@ -71,8 +50,6 @@ import {
   COMBO_MILESTONE_INTERVAL,
   REPLAY_HINT_SEEN_KEY,
   SHADOWING_HINT_SEEN_KEY,
-  INPUT_MODE_LABELS,
-  MODE_ICONS,
 } from "./constants";
 import { checkAnswer as evaluateAutoAdvanceAnswer } from "@/lib/utils/text";
 import type { RightPanelTab, ShadowingPersistenceView } from "./types";
@@ -84,8 +61,11 @@ import { useActivityPulse } from "./useActivityPulse";
 import { usePracticeActivitySources } from "./usePracticeActivitySources";
 import { ListeningCoverageLine } from "./components/ListeningCoverageLine";
 import { PracticeReportView } from "./components/PracticeReportView";
-import { RoundMenu } from "./components/RoundMenu";
 import { NewRoundDialog } from "./components/NewRoundDialog";
+import { PracticeHeader } from "./components/PracticeHeader";
+import { ReadyCard, RoundEndBar } from "./components/ReadyCard";
+import { ScriptReplaceConfirm, TranscriptFailedCard, type ScriptConfirm } from "./components/TranscriptFailedCard";
+import { ContinuationBlockedNotice } from "./components/ContinuationBlockedNotice";
 import { PhraseHoverPreview, ScriptSelectionPopover } from "./components/ScriptSelectionPopover";
 import { MobileScoreNotice, ReplayTip, ShadowingFirstRunTip, UndoRemoveToast } from "./components/PracticeNotices";
 import { useNewRoundFlow } from "./useNewRoundFlow";
@@ -153,7 +133,7 @@ export default function DictationPage({ params }: PageProps) {
   const { hideVideo, setHideVideo } = useHideVideoPreference();
   const showVideo = !hideVideo;
   /** Replacing the script asks first, in the app's dialog (not the browser's confirm()). */
-  const [scriptConfirm, setScriptConfirm] = useState<null | "regenerate" | "load">(null);
+  const [scriptConfirm, setScriptConfirm] = useState<ScriptConfirm>(null);
   const { soundEnabled, setSoundEnabled } = useSoundPreference();
   const { playbackRate, setPlaybackRate } = usePlaybackRatePreference();
   const { autoAdvance, setAutoAdvance } = useAutoAdvancePreference();
@@ -1345,25 +1325,12 @@ export default function DictationPage({ params }: PageProps) {
         onChange={handleSrtFileInputChange}
         className="hidden"
       />
-      {scriptConfirm && (
-        <ConfirmDialog
-          tone="dark"
-          title={scriptConfirm === "regenerate" ? "Regenerate the script?" : "Replace the script with a file?"}
-          body={
-            scriptConfirm === "regenerate"
-              ? "It will be made again from YouTube's captions. The current script and your progress in this session will be replaced."
-              : "Choose a .srt or .vtt subtitle file. The current script and your progress in this session will be replaced."
-          }
-          confirmLabel={scriptConfirm === "regenerate" ? "Regenerate" : "Choose a file"}
-          onConfirm={() => {
-            const which = scriptConfirm;
-            setScriptConfirm(null);
-            if (which === "regenerate") void handleRegenerateTranscript();
-            else openSrtFilePicker();
-          }}
-          onCancel={() => setScriptConfirm(null)}
-        />
-      )}
+      <ScriptReplaceConfirm
+        scriptConfirm={scriptConfirm}
+        setScriptConfirm={setScriptConfirm}
+        handleRegenerateTranscript={handleRegenerateTranscript}
+        openSrtFilePicker={openSrtFilePicker}
+      />
       {newRoundFlow.open && (
         <NewRoundDialog
           flow={newRoundFlow}
@@ -1372,136 +1339,37 @@ export default function DictationPage({ params }: PageProps) {
           onRetryUnsaved={retryUnsavedRecordings}
         />
       )}
-      {/* Fullscreen clears the screen (D6): the top bar slides away and comes back
-          when the pointer reaches the top edge, or a key moves focus into it. */}
-      {isFullscreen && <div aria-hidden="true" data-testid="fullscreen-top-edge" className="peer fixed inset-x-0 top-0 z-30 h-3" />}
-      <header
-        className={clsx(
-          "top-0 w-full border-b border-[var(--border)] px-4 py-1 backdrop-blur-md",
-          isFullscreen
-            ? "fixed inset-x-0 z-40 -translate-y-full bg-[var(--surface)] shadow-xl transition-transform duration-200 ease-out hover:translate-y-0 focus-within:translate-y-0 peer-hover:translate-y-0"
-            : "sticky z-40 bg-[var(--surface)]/80"
-        )}
-      >
-        <div className="mx-auto flex w-full max-w-none items-center justify-between">
-          <div className="flex min-w-0 items-center gap-4">
-            <PracticeBackLink pathname={`/dictation/${videoId}`} />
-            <div className="min-w-0">
-              <h1 className="truncate text-sm font-semibold leading-tight text-[var(--text)]">
-                {uxState === "loading_transcript" && !transcriptTitle ? (
-                  <>
-                    <span className="sr-only">Loading the video…</span>
-                    <SkeletonLine dark height="h-[17.5px]" width="w-44 max-w-[40vw]" />
-                  </>
-                ) : (
-                  workspaceTitle
-                )}
-              </h1>
-            </div>
-          </div>
-          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-            {user && streakDays > 0 && (
-              <div className="hidden items-center gap-1 rounded-lg bg-[var(--accent-soft)] border border-[var(--accent-border)] px-2 py-1 text-[var(--accent)] md:flex sm:gap-1.5 sm:px-2.5">
-                <Flame size={14} className="fill-[var(--accent)]/30" />
-                <span className="text-xs font-semibold sm:hidden">{streakDays}</span>
-                <span className="hidden text-xs font-semibold sm:inline">{streakDays} day streak</span>
-              </div>
-            )}
-            <div className="hidden h-6 w-px bg-[var(--border)] md:block" />
-            <div className="hidden md:block">
-              <TranscriptDownloadMenu
-                segments={segments}
-                videoId={videoId}
-                title={transcriptTitle}
-                version={transcriptVersion}
-              />
-            </div>
-            <button
-              onClick={handleToggleCurrentBookmark}
-              disabled={!currentSegment}
-              className={clsx(
-                "tap hidden h-8 w-8 items-center justify-center rounded-lg border transition-colors disabled:cursor-not-allowed disabled:opacity-40 md:flex",
-                currentSegment && bookmarkedSegmentIndexes.has(currentSegIdx)
-                  ? "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]"
-                  : "border-[var(--border)] bg-[var(--surface-glass)] text-[var(--text-muted)] hover:bg-white/10"
-              )}
-              title="Bookmark this sentence"
-              aria-label="Bookmark this sentence"
-            >
-              <Bookmark size={15} className={currentSegment && bookmarkedSegmentIndexes.has(currentSegIdx) ? "fill-[var(--accent)]" : undefined} />
-            </button>
-            <div className="hidden md:block">
-              <KeyboardShortcutsButton />
-            </div>
-            <RoundMenu
-              model={roundMenu}
-              onViewReport={handleViewRoundReport}
-              onNewRound={handlePracticeAgain}
-              currentRoundHref={currentRoundHref}
-            />
-            <button
-              onClick={() => setShowSettingsDrawer(true)}
-              className="tap flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-glass)] text-[var(--text-muted)] transition-colors hover:bg-white/10"
-              title="Settings"
-              aria-label="Open settings"
-            >
-              <Settings size={15} />
-            </button>
-            <button
-              onClick={handleToggleFullscreen}
-              className="tap hidden h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-glass)] text-[var(--text-muted)] transition-colors hover:bg-white/10 md:flex"
-              title={isFullscreen ? "Exit fullscreen (Esc)" : "Fullscreen: hides the top bar too"}
-              aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
-            >
-              {isFullscreen ? <Minimize size={15} /> : <Maximize size={15} />}
-            </button>
-            <button
-              onClick={() => setShowLearningPanel((prev) => !prev)}
-              aria-expanded={showLearningPanel}
-              aria-controls="lesson-panel"
-              className={clsx(
-                "tap flex h-8 w-8 items-center justify-center rounded-lg border transition-colors",
-                showLearningPanel
-                  ? "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]"
-                  : "border-[var(--border)] bg-[var(--surface-glass)] text-[var(--text-muted)] hover:bg-white/10"
-              )}
-              title="Toggle split view"
-              aria-label="Toggle lesson panel split view"
-            >
-              <Columns2 size={15} />
-            </button>
-            <UserButton />
-          </div>
-        </div>
-      </header>
+      <PracticeHeader
+        isFullscreen={isFullscreen}
+        videoId={videoId}
+        uxState={uxState}
+        transcriptTitle={transcriptTitle}
+        workspaceTitle={workspaceTitle}
+        user={user}
+        streakDays={streakDays}
+        segments={segments}
+        transcriptVersion={transcriptVersion}
+        handleToggleCurrentBookmark={handleToggleCurrentBookmark}
+        currentSegment={currentSegment}
+        bookmarkedSegmentIndexes={bookmarkedSegmentIndexes}
+        currentSegIdx={currentSegIdx}
+        roundMenu={roundMenu}
+        handleViewRoundReport={handleViewRoundReport}
+        handlePracticeAgain={handlePracticeAgain}
+        currentRoundHref={currentRoundHref}
+        setShowSettingsDrawer={setShowSettingsDrawer}
+        handleToggleFullscreen={handleToggleFullscreen}
+        showLearningPanel={showLearningPanel}
+        setShowLearningPanel={setShowLearningPanel}
+      />
 
       <main className="mx-auto flex w-full flex-col gap-4 px-4 pb-[calc(16px+env(safe-area-inset-bottom))] md:flex-1 md:min-h-0 md:overflow-hidden lg:flex-row">
-        {continuationIssue && (
-          <section
-            role="alert"
-            data-testid="continuation-blocked"
-            className="flex w-full flex-col gap-3 rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-4 text-[var(--text)] lg:max-w-2xl"
-          >
-            <h2 className="text-base font-semibold">
-              {continuationIssue === "newer_round" ? "This isn't your current round" : "This round can't be continued"}
-            </h2>
-            <p className="text-sm text-[var(--text-muted)]">
-              {continuationIssue === "newer_round"
-                ? `A newer round${newerActiveRound ? ` (Round ${newerActiveRound.roundNumber})` : ""} is in progress, so practising in this older round is turned off. Its results stay in its report.`
-                : "It ended, isn't available for this account, or has no saved script version. Its results stay in its report."}
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <a href={`/dictation/${encodeURIComponent(videoId)}`} className="rounded-xl bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[#1a1206]">
-                {continuationIssue === "newer_round" ? "Go to current round" : "Open this video"}
-              </a>
-              {continuation && (
-                <Link href={`/results/${encodeURIComponent(continuation.roundId)}`} className="rounded-xl border border-[var(--border)] px-4 py-2 text-sm font-semibold">
-                  Review report
-                </Link>
-              )}
-            </div>
-          </section>
-        )}
+        <ContinuationBlockedNotice
+          continuationIssue={continuationIssue}
+          newerActiveRound={newerActiveRound}
+          videoId={videoId}
+          continuation={continuation}
+        />
         <motion.div
           layout
           transition={{ type: "tween", ease: "easeInOut", duration: 0.3 }}
@@ -1705,241 +1573,52 @@ export default function DictationPage({ params }: PageProps) {
               />
             )}
 
-            {uxState === "transcript_failed" && (
-              <div role="alert" className="rounded-xl border border-[var(--red)]/40 bg-[var(--red)]/10 p-5 flex flex-col gap-3">
-                <div className="flex flex-col gap-2">
-                  <CircleX size={24} aria-hidden="true" className="text-[var(--red)]" />
-                  <p className="font-semibold text-[var(--text)]">
-                    {nextAutoRetryAt ? "Automatic transcript access is temporarily unavailable" : "Transcript unavailable"}
-                  </p>
-                  <p className="text-sm text-[var(--text-muted)]">{getTranscriptErrorMessage(autoGenerateErrorCode)}</p>
-                  {nextAutoRetryAt && (
-                    <p className="text-xs text-[var(--text-muted)] animate-pulse">Retrying automatically…</p>
-                  )}
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    onClick={handleTryAgainClick}
-                    disabled={regenerating}
-                    className="px-4 py-1.5 rounded-lg border border-[var(--border)] text-sm font-medium text-[var(--text)] hover:bg-[var(--surface)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    {regenerating ? (
-                      "Trying…"
-                    ) : (
-                      <>
-                        <RotateCw size={14} aria-hidden="true" className="mr-1.5 inline-block align-[-2px]" />
-                        Try again
-                      </>
-                    )}
-                  </button>
-                  <button
-                    onClick={focusManualPasteTextarea}
-                    className="px-4 py-1.5 rounded-lg border border-[var(--border)] text-sm font-medium text-[var(--text)] hover:bg-[var(--surface)] transition-colors"
-                  >
-                    <ClipboardPaste size={14} aria-hidden="true" className="mr-1.5 inline-block align-[-2px]" />
-                    Paste transcript
-                  </button>
-                  <button
-                    onClick={handleLoadSrtClick}
-                    disabled={srtParsing}
-                    className="px-4 py-1.5 rounded-lg border border-[var(--border)] text-sm font-medium text-[var(--text)] hover:bg-[var(--surface)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    {srtParsing ? (
-                      "Loading…"
-                    ) : (
-                      <>
-                        <FileUp size={14} aria-hidden="true" className="mr-1.5 inline-block align-[-2px]" />
-                        Upload SRT or VTT
-                      </>
-                    )}
-                  </button>
-                  <span className="text-xs text-[var(--text-muted)]">Keeps the file&apos;s real timing.</span>
-                </div>
-                {srtUploadError && (
-                  <p className="text-sm text-[var(--red)]">{srtUploadError}</p>
-                )}
-                {autoTranscribeSupported && (
-                  <div className="flex flex-col gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3">
-                    <p className="text-xs text-[var(--text-muted)]">
-                      Experimental: play the video out loud and let your microphone listen along
-                      to auto-fill the box below. Turn your speakers up (don&apos;t use
-                      headphones) and allow mic access when prompted — accuracy varies a lot with
-                      audio quality, so review the result before saving.
-                    </p>
-                    <div className="flex items-center gap-2">
-                      {autoTranscribeStatus === "listening" ? (
-                        <button
-                          onClick={stopAutoTranscribe}
-                          className="px-4 py-1.5 rounded-lg border border-[var(--border)] text-sm font-medium text-[var(--text)] hover:bg-[var(--surface)] transition-colors"
-                        >
-                          Stop listening
-                        </button>
-                      ) : (
-                        <button
-                          onClick={startAutoTranscribe}
-                          className="px-4 py-1.5 rounded-lg border border-[var(--border)] text-sm font-medium text-[var(--text)] hover:bg-[var(--surface)] transition-colors"
-                        >
-                          <Mic size={14} aria-hidden="true" className="mr-1.5 inline-block align-[-2px]" />
-                          Auto-transcribe (experimental)
-                        </button>
-                      )}
-                      {autoTranscribeStatus === "listening" && (
-                        <span className="text-xs text-[var(--text-muted)] animate-pulse">Listening…</span>
-                      )}
-                      {autoTranscribeStatus === "done" && (
-                        <span className="text-xs text-[var(--text-muted)]">Done — review the text below.</span>
-                      )}
-                    </div>
-                    {autoTranscribeError && (
-                      <p className="text-sm text-[var(--red)]">{autoTranscribeError}</p>
-                    )}
-                  </div>
-                )}
-                <textarea
-                  ref={manualPasteTextareaRef}
-                  value={manualPasteText}
-                  onChange={(e) => setManualPasteText(e.target.value)}
-                  placeholder="Paste the video's transcript here — plain sentences, or YouTube's own timestamped transcript panel (e.g. &quot;0:07 ...&quot;) for real per-sentence timing."
-                  rows={6}
-                  className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3 text-sm text-[var(--text)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)]"
-                />
-                {manualPasteError && (
-                  <p className="text-sm text-[var(--red)]">{manualPasteError}</p>
-                )}
-                <div>
-                  <button
-                    onClick={handleManualTranscriptSubmit}
-                    disabled={manualPasteSubmitting || manualPasteText.trim().length === 0}
-                    className="px-5 py-2 rounded-xl bg-[var(--accent)] text-[#1a1206] font-semibold text-sm hover:brightness-110 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    {manualPasteSubmitting ? "Saving..." : "Use this transcript"}
-                  </button>
-                </div>
-              </div>
-            )}
+            <TranscriptFailedCard
+              uxState={uxState}
+              nextAutoRetryAt={nextAutoRetryAt}
+              autoGenerateErrorCode={autoGenerateErrorCode}
+              handleTryAgainClick={handleTryAgainClick}
+              regenerating={regenerating}
+              focusManualPasteTextarea={focusManualPasteTextarea}
+              handleLoadSrtClick={handleLoadSrtClick}
+              srtParsing={srtParsing}
+              srtUploadError={srtUploadError}
+              autoTranscribeSupported={autoTranscribeSupported}
+              autoTranscribeStatus={autoTranscribeStatus}
+              stopAutoTranscribe={stopAutoTranscribe}
+              startAutoTranscribe={startAutoTranscribe}
+              autoTranscribeError={autoTranscribeError}
+              manualPasteTextareaRef={manualPasteTextareaRef}
+              manualPasteText={manualPasteText}
+              setManualPasteText={setManualPasteText}
+              manualPasteError={manualPasteError}
+              handleManualTranscriptSubmit={handleManualTranscriptSubmit}
+              manualPasteSubmitting={manualPasteSubmitting}
+            />
 
-            {((uxState === "transcript_ready" && segments.length > 0) || readyCardLoading) && (
-              // While the transcript loads this card is its own placeholder
-              // (.claude/practice-page-polish-plan.md, 2a): the same text and
-              // layout, grey shapes for the count and the buttons, so nothing
-              // moves when it's ready. The buttons follow the resume check
-              // when it's in (it settles before the transcript is fetched);
-              // before that, a signed-in learner is assumed to be returning.
-              <div
-                aria-busy={readyCardLoading || undefined}
-                aria-label={readyCardLoading ? "Loading the transcript" : undefined}
-                className={clsx(
-                  "rounded-xl border p-4 flex flex-col gap-3 mb-4 transition-colors",
-                  readyCardLoading ? "border-[var(--border)] bg-[var(--surface-glass)]" : "border-[var(--green)]/40 bg-[var(--green)]/10"
-                )}
-              >
-                {readyCardLoading ? (
-                  <SkeletonLine dark height="h-6" width="w-60 max-w-full" />
-                ) : (
-                  // Short enough for one line at 320px, as its placeholder is.
-                  <p className="text-[var(--green)] font-semibold">
-                    {segments.length} {segments.length === 1 ? "sentence" : "sentences"} ready
-                  </p>
-                )}
-                {resumeState?.status === "completed" ? (
-                  <>
-                    <p className="text-sm text-[var(--text-muted)]">
-                      {resumeState.provenance === "legacy_unverified"
-                        ? "You completed this round (it started before detailed tracking). Reopening it never restarts it — review it, practise more in it, or start a new round."
-                        : "You completed this round. Reopening it never restarts it — review it, practice more in it, or start a new round."}
-                    </p>
-                    {readyCardLoading ? (
-                      <ReadyCardButtonsSkeleton count={3} />
-                    ) : (
-                    <div className={READY_BUTTONS}>
-                      <button
-                        onClick={handleOpenResultsFromPage}
-                        className="tap w-full sm:w-auto whitespace-nowrap px-6 py-2 rounded-xl bg-[var(--accent)] text-[#1a1206] font-semibold text-sm hover:brightness-110 transition-colors"
-                      >
-                        View round results
-                      </button>
-                      <button
-                        onClick={() => reviewSegment(Math.min(Math.max(resumeState.currentSegmentIndex, 0), segments.length - 1))}
-                        className="tap w-full sm:w-auto whitespace-nowrap px-4 py-2 rounded-xl border border-[var(--border)] text-[var(--text)] font-semibold text-sm hover:bg-white/10 transition-colors"
-                      >
-                        Review sentences
-                      </button>
-                      <button onClick={handlePracticeAgain} className="tap w-full sm:w-auto whitespace-nowrap px-4 py-2 rounded-xl border border-[var(--border)] text-[var(--text)] font-semibold text-sm hover:bg-white/10 transition-colors">
-                        Practice again — new round
-                      </button>
-                    </div>
-                    )}
-                  </>
-                ) : (
-                  <>
-                    <p className="text-sm text-[var(--text-muted)]">Press the button below to start. The video will play each sentence one at a time and pause so you can type what you heard.</p>
-                    {readyCardLoading ? (
-                      <ReadyCardButtonsSkeleton count={resumeChecked ? (resumeState ? 2 : 1) : user || authLoading ? 2 : 1} />
-                    ) : (
-                    <div className={READY_BUTTONS}>
-                      {resumeState ? (
-                        <>
-                          <button onClick={handleResume} className="tap w-full sm:w-auto whitespace-nowrap px-6 py-2 rounded-xl bg-[var(--accent)] text-[#1a1206] font-semibold text-sm hover:brightness-110 transition-colors">
-                            Resume at sentence {resumeState.currentSegmentIndex + 1}
-                          </button>
-                          <button onClick={handlePracticeAgain} className="tap w-full sm:w-auto whitespace-nowrap px-4 py-2 rounded-xl border border-[var(--border)] text-[var(--text)] font-semibold text-sm hover:bg-white/10 transition-colors">
-                            Start new round
-                          </button>
-                        </>
-                      ) : (
-                        <button onClick={handleStart} className="tap w-full sm:w-auto whitespace-nowrap px-6 py-2 rounded-xl bg-[var(--accent)] text-[#1a1206] font-semibold text-sm hover:brightness-110 transition-colors">
-                          Start Dictation
-                        </button>
-                      )}
-                    </div>
-                    )}
-                  </>
-                )}
-                {/* The other modes, before practice starts (the control bar, which has the mode, comes with practice). */}
-                <p data-testid="ready-other-modes" className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-[var(--text-muted)]">
-                  Or switch to:
-                  {/* The two stay together: on a narrow card the label goes above them. */}
-                  <span className="inline-flex items-center gap-1">
-                    {(["listening", "shadowing"] as const).map((mode) => {
-                      const Icon = MODE_ICONS[mode];
-                      return (
-                        <button
-                          key={mode}
-                          type="button"
-                          onClick={() => handleSelectInputMode(mode)}
-                          className="tap inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-2 py-1 font-semibold text-[var(--text)] transition-colors hover:bg-white/10"
-                        >
-                          <Icon size={15} aria-hidden="true" className="text-[var(--text-muted)]" />
-                          {INPUT_MODE_LABELS[mode]}
-                        </button>
-                      );
-                    })}
-                  </span>
-                </p>
-                {resumeLoading && (
-                  // While the card is a placeholder its grey buttons already say it; a visible line would push the page down and back.
-                  <p role="status" className={readyCardLoading ? "sr-only" : "text-xs text-[var(--text-muted)]"}>
-                    Checking for saved progress…
-                  </p>
-                )}
-                {restartError && <p className="text-xs text-[var(--red)]" role="alert">{restartError}</p>}
-              </div>
-            )}
+            <ReadyCard
+              uxState={uxState}
+              segments={segments}
+              readyCardLoading={readyCardLoading}
+              resumeState={resumeState}
+              handleOpenResultsFromPage={handleOpenResultsFromPage}
+              reviewSegment={reviewSegment}
+              handlePracticeAgain={handlePracticeAgain}
+              resumeChecked={resumeChecked}
+              user={user}
+              authLoading={authLoading}
+              handleResume={handleResume}
+              handleStart={handleStart}
+              handleSelectInputMode={handleSelectInputMode}
+              resumeLoading={resumeLoading}
+              restartError={restartError}
+            />
 
-            {uxState === "session_completed" && (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] p-4">
-                <p className="text-sm font-semibold text-[var(--accent)]">
-                  {roundState.status === "completed" ? "Round complete" : "You reached the end of the video"}
-                </p>
-                <button
-                  type="button"
-                  onClick={handleOpenResultsFromPage}
-                  className="rounded-xl bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[#1a1206] hover:brightness-110"
-                >
-                  View round results
-                </button>
-              </div>
-            )}
+            <RoundEndBar
+              uxState={uxState}
+              roundState={roundState}
+              handleOpenResultsFromPage={handleOpenResultsFromPage}
+            />
             </>
             )}
           </div>
@@ -2052,21 +1731,6 @@ export default function DictationPage({ params }: PageProps) {
       <UndoRemoveToast pendingDeleteItem={pendingDeleteItem} undoDeleteLessonCapture={undoDeleteLessonCapture} />
 
       <MobileScoreNotice mobileEvalNotice={mobileEvalNotice} handleOpenEvaluationDetails={handleOpenEvaluationDetails} />
-    </div>
-  );
-}
-
-/** The ready card's buttons: one per row on a phone, a row from sm. */
-const READY_BUTTONS = "mt-1 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3";
-
-/** The ready card's buttons while the transcript loads, each the size of the real one. */
-function ReadyCardButtonsSkeleton({ count }: { count: number }) {
-  return (
-    <div className={READY_BUTTONS}>
-      {Array.from({ length: count }, (_, i) => (
-        // The first is the filled button (36px), the others are outlined (38px).
-        <Skeleton key={i} dark className={clsx("w-full rounded-xl", i === 0 ? "h-9 sm:w-48" : "h-[38px] sm:w-40")} />
-      ))}
     </div>
   );
 }
