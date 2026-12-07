@@ -1,6 +1,6 @@
 # App audit follow-ups: touch areas, housekeeping, landing page, a plan to split the practice page
 
-Status: **approved 2026-12-07** (the four items below, chosen after the audit in §1); **phase 1 built 2026-12-07** (results below it). Phases are built one at a time; each is one commit. Keeps the rules of `dashboard-polish-plan.md`, `tabs-polish-plan.md` and `practice-page-polish-plan.md`: no text below 12px, text at least 4.5:1, no all-caps labels (micro-labels excepted, per `frontend-ui.instructions.md`), touch areas of at least 40px on touch screens, no frosted glass or hover lifts.
+Status: **approved 2026-12-07** (the four items below, chosen after the audit in §1); **phases 1–2 built 2026-12-07** (results below each). Phases are built one at a time; each is one commit. Keeps the rules of `dashboard-polish-plan.md`, `tabs-polish-plan.md` and `practice-page-polish-plan.md`: no text below 12px, text at least 4.5:1, no all-caps labels (micro-labels excepted, per `frontend-ui.instructions.md`), touch areas of at least 40px on touch screens, no frosted glass or hover lifts.
 
 ## 1. Audit (2026-12-07, `main` = af845bc)
 
@@ -69,6 +69,18 @@ Still wrong (Vocabulary's 16px checkboxes, first counted here, are fine: the tab
 - The 3 lint warnings fixed.
 - `/api/history/sessions`: removed with its query and tests, after checking nothing calls it.
 - Check: `npm test` passes in full twice in a row; lint 0 warnings; the practice page's loading states and the report look as before.
+
+**Results (2026-12-07).**
+- **`transcriptPdf` timed out because the export itself was slow,** not the test. A 120-sentence transcript took 1.7–1.9s alone (4 sentences: 0.15s), and with every suite running at once it passed the 5s limit. Each call that measures text lays it out with fontkit (about 1ms): the line wrapping measured every word separately (0.7s), and drawing measured every line a second time after drawing it (0.8s). Now one export keeps a cache of the word widths it has measured (a transcript repeats most of its words), and a line's last run isn't measured, since nothing comes after it. The same export: 0.65s (1.1s the first time). A real 30-minute transcript is faster to download by the same share. The test's timeout is unchanged.
+- **Glass:**
+  - `AiAssessmentSection`: the app's card (`rounded-2xl border-line bg-white shadow-xs`), its inner blocks `bg-surface`, and the app's text colours instead of violet and slate. Its `violet-500` and `slate-400` text was about 4.2:1 and 2.6:1; now `text-muted` (4.9:1 or more). No violet is left; the Generate button is `primary-600`, like the app's other actions.
+  - `StatusCard` ("Generating transcript…"): a solid `--surface` card without blur. Its Try again button (no caller shows it today) gets a 40px touch area.
+  - Two more of the practice page's status cards had a blur over a see-through tint: "Transcript unavailable" and the ready card ("30 sentences ready"). Both lose the blur; they sit on the page's plain dark background, so they look the same.
+  - Checked in the browser (`h/p2shots.cjs`, before `af845bc`): the AI card with a saved assessment at 1440 and 390px has no text below 4.5:1 (before: one); "Generating transcript…" and "Transcript unavailable" have no blur; the report's before/after has the shots.
+  - Left as they are: the blur on the practice page's solid panels (settings, the phone sheet, the script popover, the tips; `--surface` is opaque there, so it draws nothing), the modal scrims, the hidden-video cover, and the landing page (phase 3).
+- **Lint, 0 warnings:** `SentenceWordInput`'s `fontSizePx` prop was removed with the line passing it (`dbe6d8f` had stopped using it on purpose); an `eslint-disable` that disabled nothing was removed; the script popover's image thumbnail keeps `<img>`, with the same one-line exception and reason as the other thumbnails (any host, so `next/image` would need each one listed). ESLint still prints a notice about `.eslintignore`: that is one of the prototype folders `jest.config.ts` already ignores, not a lint warning.
+- **`/api/history/sessions` removed:** nothing called it (only its own test). With it went its route test, the `HistorySessionsPage` type and the unused `historySessionsKeys.list` key (two practice-page tests now check the History videos key instead). The database function `fn_history_sessions` stays: dropping it needs a migration, and its integration tests still cover it.
+- **Checked:** `npm test` in full twice in a row: 169 suites, 2,390 tests, all passing both times (`transcriptPdf` included). `npm run lint`: 0 errors, 0 warnings. `npm run build` passes.
 
 ## 5. Phase 3: landing page
 

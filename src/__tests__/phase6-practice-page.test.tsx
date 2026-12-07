@@ -146,7 +146,7 @@ describe("completed rounds reopen as reviewable — never restarted", () => {
       roundReportKeys.report("user-1", "round-done"),
       roundReportKeys.report("user-1", "round-2"),
       videoLibraryKeys.list("user-1", "all"),
-      historySessionsKeys.list("user-1", { videoId: "" }),
+      historySessionsKeys.videos("user-1"),
       dashboardKeys.summary("user-1"),
     ]) qc.setQueryData(key, { cached: true });
     await act(async () => result.current.handleRestart());
@@ -154,7 +154,7 @@ describe("completed rounds reopen as reviewable — never restarted", () => {
     await waitFor(() => expect(qc.getQueryState(roundReportKeys.report("user-1", "round-done"))?.isInvalidated).toBe(true));
     expect(qc.getQueryState(roundReportKeys.report("user-1", "round-2"))?.isInvalidated).toBe(true);
     expect(qc.getQueryState(videoLibraryKeys.list("user-1", "all"))?.isInvalidated).toBe(true);
-    expect(qc.getQueryState(historySessionsKeys.list("user-1", { videoId: "" }))?.isInvalidated).toBe(true);
+    expect(qc.getQueryState(historySessionsKeys.videos("user-1"))?.isInvalidated).toBe(true);
     expect(qc.getQueryState(dashboardKeys.summary("user-1"))?.isInvalidated).toBe(true);
     expect(useSessionStore.getState().sessionId).toBe("round-2");
   });
@@ -172,7 +172,7 @@ describe("partial progress refreshes the account views (not only completion)", (
     const keys = [
       dashboardKeys.summary("user-1"),
       videoLibraryKeys.list("user-1", "all"),
-      historySessionsKeys.list("user-1", { videoId: "" }),
+      historySessionsKeys.videos("user-1"),
       roundReportKeys.report("user-1", "round-A"),
       roundReportKeys.report("user-1", "other-round"),
     ];

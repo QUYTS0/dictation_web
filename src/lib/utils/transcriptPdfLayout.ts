@@ -80,12 +80,33 @@ function measure(text: string, size: number, pickFont: (cp: number) => PDFFont):
   return splitIntoFontRuns(text, pickFont).reduce((sum, run) => sum + run.font.widthOfTextAtSize(run.text, size), 0);
 }
 
+/** Token widths already measured, by size and text. Measuring lays the text
+ *  out with fontkit, about a millisecond per call, and a transcript repeats
+ *  most of its words, so one document shares one cache. */
+export type WidthCache = Map<string, number>;
+
+function measureToken(token: string, size: number, pickFont: (cp: number) => PDFFont, cache: WidthCache): number {
+  const key = size + "|" + token;
+  let w = cache.get(key);
+  if (w === undefined) {
+    w = measure(token, size, pickFont);
+    cache.set(key, w);
+  }
+  return w;
+}
+
 /**
  * Greedy word-wrap into physical lines no wider than maxWidth. A single
  * "word" wider than the whole line on its own (e.g. a long URL) is hard-
  * broken character by character instead of overflowing the page.
  */
-export function wrapParagraph(text: string, size: number, maxWidth: number, pickFont: (cp: number) => PDFFont): string[] {
+export function wrapParagraph(
+  text: string,
+  size: number,
+  maxWidth: number,
+  pickFont: (cp: number) => PDFFont,
+  cache: WidthCache = new Map()
+): string[] {
   if (text.length === 0) return [""];
   const tokens = text.split(/(\s+)/).filter((t) => t.length > 0);
   const lines: string[] = [];
@@ -93,7 +114,7 @@ export function wrapParagraph(text: string, size: number, maxWidth: number, pick
   let currentWidth = 0;
 
   for (const token of tokens) {
-    const tokenWidth = measure(token, size, pickFont);
+    const tokenWidth = measureToken(token, size, pickFont, cache);
 
     if (tokenWidth > maxWidth && token.trim().length > 0) {
       if (currentLine.trim().length > 0) {
@@ -209,6 +230,7 @@ function formatClock(seconds: number): string {
 export function paginate(queue: QueuedItem[], pickFont: (cp: number) => PDFFont): LaidOutLine[][] {
   const pages: LaidOutLine[][] = [[]];
   let cursorY = 0;
+  const widths: WidthCache = new Map();
 
   const ensureRoom = (needed: number) => {
     if (cursorY + needed > USABLE_HEIGHT && pages[pages.length - 1].length > 0) {
@@ -219,7 +241,7 @@ export function paginate(queue: QueuedItem[], pickFont: (cp: number) => PDFFont)
 
   for (const item of queue) {
     if (item.gapBefore) cursorY += item.gapBefore;
-    const wrapped = wrapParagraph(item.text, item.size, CONTENT_WIDTH, pickFont);
+    const wrapped = wrapParagraph(item.text, item.size, CONTENT_WIDTH, pickFont, widths);
     for (const line of wrapped) {
       ensureRoom(item.lineHeight);
       pages[pages.length - 1].push({ text: line, size: item.size, color: item.color, yFromContentTop: cursorY });

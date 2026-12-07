@@ -116,7 +116,6 @@ export function SentenceWordInput({
   onRestoreConsumed,
   onInputStateChange,
   onWrongWordCountChange,
-  fontSizePx,
 }: {
   targetText: string;
   resetToken: string;
@@ -135,10 +134,6 @@ export function SentenceWordInput({
   onInputStateChange?: (state: PersistedInputState) => void;
   /** After a wrong answer: how many words are red right now (it goes down as they're fixed); 0 otherwise. */
   onWrongWordCountChange?: (count: number) => void;
-  /** Overrides the default text-xl size — set by the mobile transcript stage's
-   *  auto-fit hook when a long sentence needs a smaller size to fit without
-   *  resizing the stage itself. Omitted (desktop) keeps the default size. */
-  fontSizePx?: number;
 }) {
   const words = useMemo(() => buildWordCharSlots(targetText), [targetText]);
   const [typedByWord, setTypedByWord] = useState<string[]>([]);

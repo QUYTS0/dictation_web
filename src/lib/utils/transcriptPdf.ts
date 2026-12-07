@@ -90,7 +90,8 @@ export async function generateTranscriptPdf(input: GenerateTranscriptPdfInput): 
     for (const line of lines) {
       const y = PAGE_HEIGHT - MARGIN - line.yFromContentTop - line.size;
       let x = MARGIN;
-      for (const run of splitIntoFontRuns(line.text, pickFont)) {
+      const runs = splitIntoFontRuns(line.text, pickFont);
+      runs.forEach((run, i) => {
         page.drawText(run.text, {
           x,
           y,
@@ -98,8 +99,10 @@ export async function generateTranscriptPdf(input: GenerateTranscriptPdfInput): 
           font: run.font,
           color: rgb(line.color.r, line.color.g, line.color.b),
         });
-        x += run.font.widthOfTextAtSize(run.text, line.size);
-      }
+        // Only a run with another after it needs its width (measuring lays
+        // the text out again, and most lines are a single run).
+        if (i < runs.length - 1) x += run.font.widthOfTextAtSize(run.text, line.size);
+      });
     }
 
     const footerText = `Page ${pageIndex + 1} of ${totalPages}`;

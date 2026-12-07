@@ -1202,7 +1202,6 @@ export default function DictationPage({ params }: PageProps) {
   }, [shouldShowInput]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setWorkspaceInputValue("");
     setShowHintPanel(false);
   }, [currentSegIdx]);
@@ -1743,7 +1742,7 @@ export default function DictationPage({ params }: PageProps) {
             )}
 
             {uxState === "transcript_failed" && (
-              <div role="alert" className="rounded-xl border border-[var(--red)]/40 bg-[var(--red)]/10 backdrop-blur-md p-5 flex flex-col gap-3">
+              <div role="alert" className="rounded-xl border border-[var(--red)]/40 bg-[var(--red)]/10 p-5 flex flex-col gap-3">
                 <div className="flex flex-col gap-2">
                   <CircleX size={24} aria-hidden="true" className="text-[var(--red)]" />
                   <p className="font-semibold text-[var(--text)]">
@@ -1866,7 +1865,7 @@ export default function DictationPage({ params }: PageProps) {
                 aria-busy={readyCardLoading || undefined}
                 aria-label={readyCardLoading ? "Loading the transcript" : undefined}
                 className={clsx(
-                  "rounded-xl border backdrop-blur-md p-4 flex flex-col gap-3 mb-4 transition-colors",
+                  "rounded-xl border p-4 flex flex-col gap-3 mb-4 transition-colors",
                   readyCardLoading ? "border-[var(--border)] bg-[var(--surface-glass)]" : "border-[var(--green)]/40 bg-[var(--green)]/10"
                 )}
               >
@@ -2100,6 +2099,8 @@ export default function DictationPage({ params }: PageProps) {
                 ) : scriptPopoverPreview?.wordDetails ? (
                   <div className="flex items-start gap-2">
                     {scriptPopoverPreview.image && (
+                      // A 48px thumbnail from the image search, on any host: next/image would need each host listed.
+                      // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={scriptPopoverPreview.image.thumbnailUrl}
                         alt={scriptPopover.selectedText}

@@ -30,7 +30,6 @@ jest.mock("@/lib/youtube", () => ({ fetchYouTubeVideoTitle: async () => "A title
 import { GET as libraryGET } from "@/app/api/videos/library/route";
 import { DELETE as libraryDELETE } from "@/app/api/videos/library/[videoId]/route";
 import { POST as modePOST } from "@/app/api/videos/[videoId]/mode/route";
-import { GET as historyGET } from "@/app/api/history/sessions/route";
 import { GET as reportGET } from "@/app/api/session/[sessionId]/report/route";
 import { POST as resolvePOST } from "@/app/api/video/resolve/route";
 import { POST as savePOST } from "@/app/api/session/save-progress/route";
@@ -101,25 +100,6 @@ describe("POST /api/videos/[videoId]/mode", () => {
     const res = await modePOST(req("/api/videos/vid/mode", { method: "POST", body: { mode: "karaoke" } }), params({ videoId: "vid" }));
     expect(res.status).toBe(400);
     expect(rpc).not.toHaveBeenCalled();
-  });
-});
-
-describe("GET /api/history/sessions", () => {
-  it("keyset cursor + video filter are passed through; a half cursor is refused", async () => {
-    rpc.mockResolvedValue({ data: { items: [], hasMore: false, unattributed: null }, error: null });
-    const at = "2026-09-30T08:00:00.123456+00:00";
-    const res = await historyGET(req(`/api/history/sessions?limit=5&beforeStartedAt=${encodeURIComponent(at)}&beforeId=${ROUND}&videoId=vid`));
-    expect(res.status).toBe(200);
-    expect(rpc).toHaveBeenCalledWith("fn_history_sessions", { p_limit: 5, p_before_started_at: at, p_before_id: ROUND, p_video: "vid" });
-    expect((await historyGET(req(`/api/history/sessions?beforeId=${ROUND}`))).status).toBe(400);
-    expect((await historyGET(req(`/api/history/sessions?beforeStartedAt=${encodeURIComponent(at)}&beforeId=nope`))).status).toBe(400);
-  });
-
-  it("a missing 040 function is a 503 with a stable code", async () => {
-    rpc.mockResolvedValue({ data: null, error: { code: "PGRST202", message: "missing" } });
-    const res = await historyGET(req("/api/history/sessions"));
-    expect(res.status).toBe(503);
-    expect(await res.json()).toMatchObject({ code: "learning_data_unavailable" });
   });
 });
 

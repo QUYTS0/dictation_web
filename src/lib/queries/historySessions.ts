@@ -3,10 +3,6 @@
 import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import type { HistoryVideoRounds, HistoryVideoSessionsPage, HistoryVideosPage, VideoRoundList } from "@/lib/types/learning";
 
-export interface HistorySessionsFilters {
-  videoId: string;
-}
-
 const VIDEO_PAGE_SIZE = 10;
 const SESSION_PAGE_SIZE = 10;
 
@@ -19,8 +15,6 @@ const SESSION_PAGE_SIZE = 10;
 export const historySessionsKeys = {
   /** Prefix covering every History query of this user. */
   allForUser: (userId: string | undefined) => ["history-sessions", userId] as const,
-  /** (Session-first list — kept for the key shape older code/tests use.) */
-  list: (userId: string | undefined, filters: HistorySessionsFilters) => ["history-sessions", userId, filters] as const,
   videos: (userId: string | undefined) => ["history-sessions", userId, "videos"] as const,
   rounds: (userId: string | undefined, videoId: string) => ["history-sessions", userId, "rounds", videoId] as const,
   /** The report page's round selector (all rounds, paged). */

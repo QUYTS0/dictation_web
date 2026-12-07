@@ -293,7 +293,6 @@ export function DefaultLayout({
                   onRestoreConsumed={onRestoreConsumed}
                   onInputStateChange={onInputStateChange}
                   onWrongWordCountChange={setWrongWordCount}
-                  fontSizePx={isDictationMode ? englishFontPx : undefined}
                 />
 
                 <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-2">

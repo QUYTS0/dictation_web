@@ -269,13 +269,6 @@ export interface HistoryVideoSessionsPage {
   hasMore: boolean;
 }
 
-export interface HistorySessionsPage {
-  items: HistorySession[];
-  hasMore: boolean;
-  /** First page only. */
-  unattributed: { legacyRounds: number; unattributedAnswers: number; unattributedTakes: number } | null;
-}
-
 export type ReportSentenceCategory = "needs_review" | "corrected" | "first_try" | "correct" | "shadowing_only";
 
 export interface ReportSentence {

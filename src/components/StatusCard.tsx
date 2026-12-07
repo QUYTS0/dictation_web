@@ -1,7 +1,10 @@
 import type { ReactNode } from "react";
 import { clsx } from "clsx";
 
-/** A status message on the practice page ("Generating transcript…"), in the player's dark colours. */
+/**
+ * A status message on the practice page ("Generating transcript…"), in the
+ * player's dark colours: a solid card, no blur (.claude/app-audit-followups-plan.md, phase 2).
+ */
 export function StatusCard({
   icon,
   title,
@@ -24,8 +27,8 @@ export function StatusCard({
     <div
       role={error ? "alert" : pulse ? "status" : undefined}
       className={clsx(
-        "flex flex-col gap-2 rounded-xl border p-5 backdrop-blur-md",
-        error ? "border-[var(--red)]/40 bg-[var(--red)]/10" : "border-[var(--border)] bg-[var(--surface-glass)]",
+        "flex flex-col gap-2 rounded-xl border p-5",
+        error ? "border-[var(--red)]/40 bg-[var(--red)]/10" : "border-[var(--border)] bg-[var(--surface)]",
         pulse && "animate-pulse"
       )}
     >
@@ -36,7 +39,7 @@ export function StatusCard({
         <button
           type="button"
           onClick={onRetry}
-          className="self-start rounded-lg border border-[var(--red)]/40 px-3 py-1.5 text-xs font-semibold text-[var(--red)] hover:bg-[var(--red)]/10 transition-colors"
+          className="tap self-start rounded-lg border border-[var(--red)]/40 px-3 py-1.5 text-xs font-semibold text-[var(--red)] hover:bg-[var(--red)]/10 transition-colors"
         >
           {retryLabel}
         </button>
