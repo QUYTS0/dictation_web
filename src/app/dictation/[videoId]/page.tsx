@@ -27,6 +27,9 @@ import { useStreakQuery } from "@/lib/queries/streak";
 import { useKeyboardShortcuts } from "./useKeyboardShortcuts";
 import { useLessonCapture } from "./useLessonCapture";
 import { useDictationSession } from "./useDictationSession";
+import { useFullscreen } from "./useFullscreen";
+import { usePlayerSync } from "./usePlayerSync";
+import { useSegmentDeepLink } from "./useSegmentDeepLink";
 import { useShadowingEvaluations } from "./useShadowingEvaluations";
 import { useShadowingRecordings } from "./useShadowingRecordings";
 import { usePracticeEvaluation } from "./usePracticeEvaluation";
@@ -101,7 +104,6 @@ export default function DictationPage({ params }: PageProps) {
   const [showSettingsDrawer, setShowSettingsDrawer] = useState(false);
   const [showScriptVersions, setShowScriptVersions] = useState(false);
   const closeScriptVersions = useCallback(() => setShowScriptVersions(false), []);
-  const [isFullscreen, setIsFullscreen] = useState(false);
   const [resetSignal, setResetSignal] = useState(0);
   const [showReplayHint, setShowReplayHint] = useState(false);
   // Hybrid control-bar discoverability (see "Shadowing Evaluation
@@ -142,7 +144,6 @@ export default function DictationPage({ params }: PageProps) {
   const streakDays = useStreakQuery(user?.id).data?.streakDays ?? 0;
 
   const workspaceInputRef = useRef<HTMLInputElement>(null);
-  const previousShowVideoRef = useRef(showVideo);
   const replayHintShownRef = useRef(false);
 
   const {
@@ -835,22 +836,7 @@ export default function DictationPage({ params }: PageProps) {
     enabled: rightPanelTab === "script",
   });
 
-  // ---- Deep-link jump: "?segment=" opens the video directly at a bookmarked
-  // sentence. Resume-from-last-position takes priority if both apply, and we
-  // wait for the resume check to finish first to avoid racing it.
-  const segmentJumpAppliedRef = useRef(false);
-  useEffect(() => {
-    if (segmentJumpAppliedRef.current) return;
-    if (resumeLoading || resumeState) return;
-    if (uxState !== "transcript_ready" && uxState !== "paused_waiting_input" && uxState !== "playing") return;
-    if (segments.length === 0) return;
-    const segmentParam = new URLSearchParams(window.location.search).get("segment");
-    if (!segmentParam) return;
-    const segIdx = Number(segmentParam);
-    if (!Number.isInteger(segIdx) || segIdx < 0 || segIdx >= segments.length) return;
-    segmentJumpAppliedRef.current = true;
-    jumpToSegment(segIdx);
-  }, [resumeLoading, resumeState, uxState, segments.length, jumpToSegment]);
+  useSegmentDeepLink({ resumeLoading, resumeState, uxState, segments, jumpToSegment });
 
   const handleRegenerateClick = useCallback(() => {
     if (regenerating) return;
@@ -1127,19 +1113,7 @@ export default function DictationPage({ params }: PageProps) {
     [jumpToSegment]
   );
 
-  useEffect(() => {
-    const handleFullscreenChange = () => setIsFullscreen(!!document.fullscreenElement);
-    document.addEventListener("fullscreenchange", handleFullscreenChange);
-    return () => document.removeEventListener("fullscreenchange", handleFullscreenChange);
-  }, []);
-
-  const handleToggleFullscreen = useCallback(() => {
-    if (document.fullscreenElement) {
-      void document.exitFullscreen();
-    } else {
-      void document.documentElement.requestFullscreen().catch(() => {});
-    }
-  }, []);
+  const { isFullscreen, handleToggleFullscreen } = useFullscreen();
 
   // Derived flag: show dictation input during playback and while paused/checking
   const shouldShowInput =
@@ -1265,29 +1239,7 @@ export default function DictationPage({ params }: PageProps) {
     [lessonSavedInCurrentVideo]
   );
 
-  useEffect(() => {
-    const wasShowingVideo = previousShowVideoRef.current;
-    // Reads the store fresh at the moment showVideo actually flips, rather
-    // than subscribing to playerStore.currentTimeSec/uxState (which would
-    // re-run this effect on every ~200ms tick and risk seeking from a
-    // value captured in an unrelated earlier render). The player itself is
-    // the one continuously updating currentTimeSec while visible; this
-    // effect only needs to (re)sync once, on a real hidden→shown edge.
-    if (!wasShowingVideo && showVideo) {
-      const live = usePlayerStore.getState();
-      // Only re-sync a player that has actually played: before first
-      // playback currentTimeSec is the 0:00 initialization default, and
-      // seeking there would discard an armed resume target.
-      if (live.status === "playing" || live.status === "paused" || live.status === "ended") {
-        ytPlayerRef.current?.seekTo(live.currentTimeSec, live.status === "playing");
-      }
-    }
-    previousShowVideoRef.current = showVideo;
-  }, [showVideo, ytPlayerRef]);
-
-  useEffect(() => {
-    ytPlayerRef.current?.setPlaybackRate(playbackRate);
-  }, [playbackRate, ytPlayerRef]);
+  usePlayerSync({ showVideo, playbackRate, ytPlayerRef });
 
   const workspaceTitle = transcriptTitle ?? `Video ${videoId}`;
   /** In Dictation the ready card stands in for itself while the transcript loads (2a); the other modes skip it and go straight to practice. */

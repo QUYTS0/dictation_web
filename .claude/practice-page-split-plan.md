@@ -1,6 +1,6 @@
 # Practice page split plan: `src/app/dictation/[videoId]/page.tsx`
 
-Status: **approved 2026-12-07** (phase 4 of `app-audit-followups-plan.md`; D1–D4 as proposed): **steps 0–2 built, step 3 next**; steps 4–7 wait until a change needs those parts (D1).
+Status: **approved 2026-12-07** (phase 4 of `app-audit-followups-plan.md`; D1–D4 as proposed): **steps 0–3 built**; steps 4–7 wait until a change needs those parts (D1).
 
 The goal is a page file a person can read: one place that wires the practice page together, with each job in its own hook or component. **Nothing visible changes**: same DOM, same behaviour, same requests, same copy and classes. Every step is a move, not a rewrite.
 
@@ -80,7 +80,7 @@ All new files sit in `src/app/dictation/[videoId]/`, like the hooks and componen
 | `useSegmentDeepLink.ts` | L9 | nothing (an effect) |
 | `useScriptSource.ts` | L10 | the question's state, regenerate/try again/load a file, paste, upload, auto-transcribe |
 | `useAnswerWorkspace.ts` | L11 | the value, Check, auto-advance, reset, the hint panel, `hasUnsentDraft`, `clear()`, the box's status |
-| `useFullscreen.ts` | fullscreen from L13 | `isFullscreen`, `toggleFullscreen` |
+| `useFullscreen.ts` | fullscreen from L13 | `isFullscreen`, `handleToggleFullscreen` (the name the page already used) |
 | `usePlayerSync.ts` | re-sync on show and the playback speed from L13 | nothing (effects) |
 
 **What stays in `page.tsx`:** L1, L3, L5, L8, L12, the shortcuts, L14, L15 and the wiring of `DefaultLayout`, `RightPanelTabs` and `SettingsDrawer`. These are the places where the jobs meet, so a reader sees them in one file.
@@ -154,6 +154,17 @@ Steps 1–3 already take about 850 lines out and carry the least risk. They're w
   - lint: 0 warnings; type check clean; the build passes;
   - browser: the **HTML is identical to the baseline in all 50 captures** and no page errors. 45 of 50 screenshots are identical; 5 differ by 12–43 pixels of text anti-aliasing.
 - **One change to the check itself:** with the Round menu now inside `PracticeHeader`, React gives its menu a different generated id (`_R_39anpfiv7bb_` → `_R_d92npfiv7bb_`, in `aria-controls` and `id`). React makes that id from where a component sits in the tree, so a move changes it and nothing else. The compare tool now blanks these ids in both captures. Before blanking, it checks that every `aria-controls`, `aria-labelledby`, `aria-describedby` and `for` still points at an element on the page, so a broken link between a button and its menu would still show. The only one it finds is `lesson-panel`, which the baseline has too (§7).
+
+**Step 3 result (2026-12-07):** `page.tsx` **1,736 → 1,688 lines**.
+- **New files** (at the folder's top level, like its other hooks):
+  - `useFullscreen.ts`: the `isFullscreen` state, the `fullscreenchange` listener (so leaving with Esc counts) and `handleToggleFullscreen`;
+  - `usePlayerSync.ts`: re-syncing the player when the video is shown again, and the playback speed. Its `previousShowVideoRef` moved with it; nothing else used it;
+  - `useSegmentDeepLink.ts`: the `?segment=` jump and its "applied once" ref.
+- **How it was moved:** a script cut the five pieces out by line number. Each is byte-identical to the committed page, at the same indentation. Each hook is called on the line where its first effect was, so the page's 23 effects still run in the same order. Two lines that sat with the page's other state moved into the hooks: `useState` for `isFullscreen` and `useRef` for `previousShowVideoRef`. Their place among the page's hooks has no effect on behaviour. Nothing else used them, and the ref's first value (`showVideo` on the first render) is the same. The hooks' parameters carry the names the code already used, typed from `useDictationSession`, so not one line inside a block changed. The one dependency list in these blocks (`segments.length`) is unchanged.
+- **Checks:**
+  - full `npm test`: 2,435 pass; no test changed. The first full run had 1 failure in the practice page's tests ("completed-round report"), while the production build ran at the same time. The file then passed 58/58 four times on its own, and the full suite passed. A wait that timed out under load, not the move;
+  - lint: 0 warnings; type check clean; the build passes;
+  - browser: the **HTML is identical to the baseline in all 50 captures** and no page errors. 44 of 50 screenshots are identical; 6 differ by 3–80 pixels of text anti-aliasing. The 80 (the Words list at 1440px, at most 9 colour levels) are the same pixels step 1 showed against this baseline.
 
 ## 5. How each step is checked
 
