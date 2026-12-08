@@ -1,6 +1,6 @@
 # App audit follow-ups: touch areas, housekeeping, landing page, a plan to split the practice page
 
-Status: **approved 2026-12-07** (the four items below, chosen after the audit in §1); **phases 1–3 built and phase 4 written 2026-12-07** (results below each). Phases are built one at a time; each is one commit. Keeps the rules of `dashboard-polish-plan.md`, `tabs-polish-plan.md` and `practice-page-polish-plan.md`: no text below 12px, text at least 4.5:1, no all-caps labels (micro-labels excepted, per `frontend-ui.instructions.md`), touch areas of at least 40px on touch screens, no frosted glass or hover lifts.
+Status: **approved 2026-12-07** (the four items below, chosen after the audit in §1); **done 2026-12-08**: phases 1–3 built and phase 4 written 2026-12-07 (results below each); the split plan's steps 0–3 built and its §7 findings fixed 2026-12-07 (`practice-page-split-plan.md`). Phases are built one at a time; each is one commit. Keeps the rules of `dashboard-polish-plan.md`, `tabs-polish-plan.md` and `practice-page-polish-plan.md`: no text below 12px, text at least 4.5:1, no all-caps labels (micro-labels excepted, per `frontend-ui.instructions.md`), touch areas of at least 40px on touch screens, no frosted glass or hover lifts.
 
 ## 1. Audit (2026-12-07, `main` = af845bc)
 
@@ -122,6 +122,17 @@ A separate document, `practice-page-split-plan.md`: what `page.tsx` holds today 
 - **Tests that change on purpose:** two source checks name the file they guard.
 - **Found while reading:** touch areas under 40px in states the phase 1 audit didn't open (the script popover, the Undo toast, the phone's score notice, "Transcript unavailable"). They're listed there to fix separately.
 - **Decisions D1–D4.** D1 proposes steps 0–3 when the next practice-page work starts.
+
+**Built (2026-12-07):** steps 0–3, `page.tsx` 2,456 → 1,688 lines with the HTML identical in all 50 browser captures, then the touch areas, the popover cut off on a phone and the other findings of the split plan's §7. Steps 4–7 wait until a change needs those parts. Results are in `practice-page-split-plan.md` §4 and §7.
+
+## 6b. Whole-app check (2026-12-08, after the split's steps 0–3 and its §7 fixes)
+
+The §1 audit again: the same 16 pages and states at 320, 390, 768 and 1440px, on a production build of the working tree.
+- **Every rule passes everywhere:** no text below 12px, nothing below 4.5:1, nothing under 40px to touch (phones and tablets), nothing sideways, layout shift 0–0.004, no emoji, no page errors.
+- **Compared with the run after phase 1 (2026-12-07):** the only changes are improvements. On the landing page, contrast failures went 1 → 0, small touch areas 3–4 → 0 and glass surfaces 6 → 1 (phase 3). The practice page has one glass surface fewer (§7 of the split plan). The list of overlapping touch areas is the same as then: fixed bars and menus over the page, and controls inside a bigger card, all checked in phase 1.
+- **Still there, as accepted before:** all caps only in the micro-labels the guide allows ("Studio", "Today", "Weekly consistency track", "Fill the gap"). Glass on the app header (allowed) and 1–3 practice-page panels, where the blur sits on a solid background and draws nothing (phase 2 left these).
+- **The practice page's own states** (the split plan's probe: the popover, its note, the notices, the word dialog, "Transcript unavailable", …) are the same as after the §7 fixes, except one fix made here: **the Words list's search box**, the last control under 40px (38px), is 40px tall on touch screens.
+- **Tests:** full `npm test` 2,440 pass; lint 0 warnings; the build passes.
 
 ## 7. Decisions
 

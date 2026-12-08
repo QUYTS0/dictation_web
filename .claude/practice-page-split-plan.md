@@ -220,7 +220,7 @@ All fixed in one change after step 3, then checked in a browser (§7 check below
 - **Phone (390px):** the popover went from 7 controls under 40px to 0 (the 2 left are the ⓘ, now 24×24), and "Transcript unavailable" from 3 to 0. The Undo toast went from 1 to 0, and the word dialog from 5 to 0.
 - **Position:** the popover at 390px is at 8–328 instead of −78–234; at 320px, 8–312 instead of −80–208. At 1440px it's where it was (955–1275).
 - **New overlaps:** none real. The check flags the ⓘ's 24px area against "More help" and the Shift+Space tip by 1–3px. In those states the ⓘ is scrolled out of view inside the script panel, so a tap there can't reach it.
-- **Still under 40px, not on this list (left as it is):** the Words list's search box, 38px tall on a phone and a tablet, before and after.
+- **Still under 40px, not on this list:** the Words list's search box, 38px tall on a phone and a tablet. Fixed 2026-12-08: 40px on touch screens (`pointer-coarse:min-h-10`).
 - **Tests:** a new `popoverPosition.test.ts` (5 tests). Full `npm test` 2,440 pass; lint 0 warnings; type check clean; the build passes.
 
 ## 8. Decisions

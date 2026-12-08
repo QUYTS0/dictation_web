@@ -121,7 +121,7 @@ export function WordsTab({
             onChange={(event) => onQueryChange(event.target.value)}
             placeholder="Search vocabulary..."
             aria-label="Search vocabulary"
-            className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-2)] py-2 pl-8 pr-8 text-sm text-[var(--text)] placeholder:text-[var(--text-faint)] focus:border-[var(--accent-border)] focus:outline-none"
+            className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-2)] py-2 pl-8 pr-8 pointer-coarse:min-h-10 text-sm text-[var(--text)] placeholder:text-[var(--text-faint)] focus:border-[var(--accent-border)] focus:outline-none"
           />
           {query && (
             <button
