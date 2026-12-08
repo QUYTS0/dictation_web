@@ -97,7 +97,7 @@ function MoreActionsMenu({
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label="More vocabulary actions"
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] text-[var(--text-muted)] hover:border-[var(--accent-border)] hover:text-[var(--accent)]"
+        className="flex h-9 w-9 pointer-coarse:h-10 pointer-coarse:w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] text-[var(--text-muted)] hover:border-[var(--accent-border)] hover:text-[var(--accent)]"
       >
         <Ellipsis size={16} />
       </button>
@@ -175,7 +175,7 @@ function PronunciationButton({
         onClick={toggle}
         aria-label={label}
         className={clsx(
-          "flex h-7 w-7 items-center justify-center rounded-full border transition-colors",
+          "tap flex h-7 w-7 items-center justify-center rounded-full border transition-colors",
           status === "playing"
             ? "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]"
             : "border-[var(--border)] text-[var(--text-muted)] hover:border-[var(--accent-border)] hover:text-[var(--accent)]"
@@ -483,7 +483,7 @@ export function VocabularyDetailDialog({
                 <button
                   type="button"
                   onClick={beginEdit}
-                  className="flex shrink-0 items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs font-semibold text-[var(--text-muted)] hover:border-[var(--accent-border)] hover:text-[var(--accent)]"
+                  className="flex shrink-0 items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1.5 pointer-coarse:min-h-10 text-xs font-semibold text-[var(--text-muted)] hover:border-[var(--accent-border)] hover:text-[var(--accent)]"
                 >
                   <Pencil size={13} /> Edit
                 </button>
@@ -633,7 +633,7 @@ export function VocabularyDetailDialog({
                     <button
                       type="button"
                       onClick={() => onSeekToSegment(displayItem.segment_index)}
-                      className="font-semibold text-[var(--accent)] hover:underline"
+                      className="tap font-semibold text-[var(--accent)] hover:underline"
                     >
                       View in video
                     </button>
@@ -644,7 +644,7 @@ export function VocabularyDetailDialog({
               {/* Secondary/administrative metadata — collapsed since none of
                   it is needed to understand or study the word itself. */}
               <details className="group rounded-lg border border-[var(--border)] px-3 py-2">
-                <summary className="cursor-pointer list-none text-xs font-semibold text-[var(--text-muted)] marker:content-none">
+                <summary className="tap cursor-pointer list-none text-xs font-semibold text-[var(--text-muted)] marker:content-none">
                   Details
                 </summary>
                 <div className="mt-2 flex flex-col gap-2">

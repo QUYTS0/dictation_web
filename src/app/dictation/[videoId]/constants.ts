@@ -1,11 +1,12 @@
 import { AudioLines, Headphones, Keyboard, type LucideIcon } from "lucide-react";
 import type { InputMode, ShortcutEntry, VideoSizeMode } from "./types";
 
-export const SCRIPT_POPOVER_MAX_SIDE_MARGIN_PX = 160;
-export const SCRIPT_POPOVER_MIN_SIDE_MARGIN_PX = 24;
-export const SCRIPT_POPOVER_VIEWPORT_MARGIN_FACTOR = 0.2;
+/** The script popover and the phrase preview keep at least this much space to the screen's left and right edges. */
+export const POPOVER_VIEWPORT_EDGE_PX = 8;
 export const SCRIPT_POPOVER_VERTICAL_OFFSET_PX = 12;
 export const SCRIPT_POPOVER_MAX_WIDTH_PX = 320;
+/** The phrase preview's widest. */
+export const PHRASE_PREVIEW_MAX_WIDTH_PX = 256;
 export const CORRECT_RESULT_VISIBILITY_DELAY_MS = 650;
 export const VIDEO_SIZE_MODE_STORAGE_KEY = "dictation.video-size-mode";
 export const SOUND_ENABLED_STORAGE_KEY = "dictation.sound-enabled";

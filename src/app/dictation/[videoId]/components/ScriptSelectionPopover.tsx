@@ -7,7 +7,8 @@ import type { useRequireAuth } from "@/context/auth";
 import type { useBookmarks } from "@/hooks/useBookmarks";
 import type { TranscriptSegment } from "@/lib/types";
 import { canonicalFormDiffersFromSurface } from "@/lib/utils/vocabulary";
-import { SCRIPT_POPOVER_MAX_WIDTH_PX } from "../constants";
+import { PHRASE_PREVIEW_MAX_WIDTH_PX, SCRIPT_POPOVER_MAX_WIDTH_PX } from "../constants";
+import { maxPopoverWidth } from "../helpers";
 import type { useLessonCapture } from "../useLessonCapture";
 
 type LessonCapture = ReturnType<typeof useLessonCapture>;
@@ -71,8 +72,8 @@ export function ScriptSelectionPopover({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.92, y: 4 }}
           transition={{ duration: 0.12 }}
-          className="fixed z-[80] -translate-x-1/2 -translate-y-full rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-2.5 shadow-xl backdrop-blur-xl flex flex-wrap items-center gap-1.5"
-          style={{ left: scriptPopover.x, top: scriptPopover.y, maxWidth: `${SCRIPT_POPOVER_MAX_WIDTH_PX}px` }}
+          className="fixed z-[80] w-max -translate-x-1/2 -translate-y-full rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-2.5 shadow-xl flex flex-wrap items-center gap-1.5"
+          style={{ left: scriptPopover.x, top: scriptPopover.y, maxWidth: maxPopoverWidth(SCRIPT_POPOVER_MAX_WIDTH_PX) }}
           tabIndex={0}
           role="dialog"
           aria-modal="false"
@@ -129,7 +130,7 @@ export function ScriptSelectionPopover({
                           const audioUrl = scriptPopoverPreview.wordDetails?.audioUrl;
                           if (audioUrl) void new Audio(audioUrl).play().catch(() => {});
                         }}
-                        className="text-[var(--text-faint)] transition-colors hover:text-[var(--accent)]"
+                        className="tap text-[var(--text-faint)] transition-colors hover:text-[var(--accent)]"
                         aria-label="Play pronunciation"
                       >
                         <Volume2 size={13} />
@@ -175,7 +176,7 @@ export function ScriptSelectionPopover({
                 <button
                   type="button"
                   onClick={retryScriptPopoverPreview}
-                  className="underline underline-offset-2 hover:no-underline"
+                  className="tap underline underline-offset-2 hover:no-underline"
                 >
                   Retry
                 </button>
@@ -214,7 +215,7 @@ export function ScriptSelectionPopover({
                   onClick={() => handleScriptPopoverAction("word")}
                   disabled={scriptPopover.selectedWordCount !== 1}
                   className={clsx(
-                    "flex items-center gap-1 rounded-lg px-3 py-2.5 sm:px-2.5 sm:py-1.5 text-xs font-medium transition-colors disabled:opacity-30 disabled:hover:bg-transparent hover:bg-white/10",
+                    "flex items-center gap-1 rounded-lg px-3 py-2.5 sm:px-2.5 sm:py-1.5 pointer-coarse:min-h-10 text-xs font-medium transition-colors disabled:opacity-30 disabled:hover:bg-transparent hover:bg-white/10",
                     scriptSelectedType === "word"
                       ? "bg-white/10 text-[var(--accent)] ring-1 ring-[var(--accent-border)]"
                       : "text-[var(--text-muted)] hover:text-[var(--accent)]"
@@ -227,7 +228,7 @@ export function ScriptSelectionPopover({
                   onClick={() => handleScriptPopoverAction("phrase")}
                   disabled={scriptPopover.selectedWordCount < 2}
                   className={clsx(
-                    "flex items-center gap-1 rounded-lg px-3 py-2.5 sm:px-2.5 sm:py-1.5 text-xs font-medium transition-colors disabled:opacity-30 disabled:hover:bg-transparent hover:bg-white/10",
+                    "flex items-center gap-1 rounded-lg px-3 py-2.5 sm:px-2.5 sm:py-1.5 pointer-coarse:min-h-10 text-xs font-medium transition-colors disabled:opacity-30 disabled:hover:bg-transparent hover:bg-white/10",
                     scriptSelectedType === "phrase"
                       ? "bg-white/10 text-[var(--accent)] ring-1 ring-[var(--accent-border)]"
                       : "text-[var(--text-muted)] hover:text-[var(--accent)]"
@@ -238,7 +239,7 @@ export function ScriptSelectionPopover({
                 </button>
                 <button
                   onClick={() => handleScriptPopoverAction("sentence")}
-                  className="flex items-center gap-1 rounded-lg px-3 py-2.5 sm:px-2.5 sm:py-1.5 text-xs font-medium text-[var(--text-muted)] transition-colors hover:bg-white/10 hover:text-[var(--accent)]"
+                  className="flex items-center gap-1 rounded-lg px-3 py-2.5 sm:px-2.5 sm:py-1.5 pointer-coarse:min-h-10 text-xs font-medium text-[var(--text-muted)] transition-colors hover:bg-white/10 hover:text-[var(--accent)]"
                   title="Save sentence (S)"
                 >
                   <AlignLeft size={13} /> Sentence
@@ -256,7 +257,7 @@ export function ScriptSelectionPopover({
               });
             }}
             className={clsx(
-              "flex items-center gap-1 rounded-xl border px-3 py-2.5 sm:px-2.5 sm:py-1.5 text-xs font-medium transition-colors",
+              "flex items-center gap-1 rounded-xl border px-3 py-2.5 sm:px-2.5 sm:py-1.5 pointer-coarse:min-h-10 text-xs font-medium transition-colors",
               bookmarkedSegmentIndexes.has(scriptPopover.segmentIndex)
                 ? "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]"
                 : "border-[var(--border)] text-[var(--text-muted)] hover:bg-white/10"
@@ -268,7 +269,7 @@ export function ScriptSelectionPopover({
 
           <button
             onClick={() => handleScriptPopoverAction("note")}
-            className="flex items-center gap-1 rounded-xl border border-[var(--border)] px-3 py-2.5 sm:px-2.5 sm:py-1.5 text-xs font-medium text-[var(--text-muted)] transition-colors hover:bg-white/10"
+            className="flex items-center gap-1 rounded-xl border border-[var(--border)] px-3 py-2.5 sm:px-2.5 sm:py-1.5 pointer-coarse:min-h-10 text-xs font-medium text-[var(--text-muted)] transition-colors hover:bg-white/10"
           >
             <StickyNote size={13} /> Note
           </button>
@@ -294,7 +295,7 @@ export function ScriptSelectionPopover({
               />
               <button
                 onClick={() => setScriptPopoverNoteMode(false)}
-                className="rounded-lg border border-[var(--border)] px-2 py-1 text-xs text-[var(--text-muted)]"
+                className="tap rounded-lg border border-[var(--border)] px-2 py-1 text-xs text-[var(--text-muted)]"
               >
                 <Check size={13} />
               </button>
@@ -320,8 +321,8 @@ export function PhraseHoverPreview({ phraseHoverPreview }: Pick<LessonCapture, "
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 4 }}
           transition={{ duration: 0.1 }}
-          className="pointer-events-none fixed z-[80] max-w-64 -translate-x-1/2 -translate-y-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2 text-xs shadow-lg backdrop-blur-xl"
-          style={{ left: phraseHoverPreview.x, top: phraseHoverPreview.y - 8 }}
+          className="pointer-events-none fixed z-[80] w-max -translate-x-1/2 -translate-y-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2 text-xs shadow-lg"
+          style={{ left: phraseHoverPreview.x, top: phraseHoverPreview.y - 8, maxWidth: maxPopoverWidth(PHRASE_PREVIEW_MAX_WIDTH_PX) }}
           role="tooltip"
         >
           {canonicalFormDiffersFromSurface(phraseHoverPreview.canonicalForm, phraseHoverPreview.text) ? (

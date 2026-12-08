@@ -71,7 +71,7 @@ export function TranscriptFailedCard({
             <button
               onClick={handleTryAgainClick}
               disabled={regenerating}
-              className="px-4 py-1.5 rounded-lg border border-[var(--border)] text-sm font-medium text-[var(--text)] hover:bg-[var(--surface)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-4 py-1.5 pointer-coarse:min-h-10 rounded-lg border border-[var(--border)] text-sm font-medium text-[var(--text)] hover:bg-[var(--surface)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {regenerating ? (
                 "Trying…"
@@ -84,7 +84,7 @@ export function TranscriptFailedCard({
             </button>
             <button
               onClick={focusManualPasteTextarea}
-              className="px-4 py-1.5 rounded-lg border border-[var(--border)] text-sm font-medium text-[var(--text)] hover:bg-[var(--surface)] transition-colors"
+              className="px-4 py-1.5 pointer-coarse:min-h-10 rounded-lg border border-[var(--border)] text-sm font-medium text-[var(--text)] hover:bg-[var(--surface)] transition-colors"
             >
               <ClipboardPaste size={14} aria-hidden="true" className="mr-1.5 inline-block align-[-2px]" />
               Paste transcript
@@ -92,7 +92,7 @@ export function TranscriptFailedCard({
             <button
               onClick={handleLoadSrtClick}
               disabled={srtParsing}
-              className="px-4 py-1.5 rounded-lg border border-[var(--border)] text-sm font-medium text-[var(--text)] hover:bg-[var(--surface)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-4 py-1.5 pointer-coarse:min-h-10 rounded-lg border border-[var(--border)] text-sm font-medium text-[var(--text)] hover:bg-[var(--surface)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {srtParsing ? (
                 "Loading…"
@@ -120,14 +120,14 @@ export function TranscriptFailedCard({
                 {autoTranscribeStatus === "listening" ? (
                   <button
                     onClick={stopAutoTranscribe}
-                    className="px-4 py-1.5 rounded-lg border border-[var(--border)] text-sm font-medium text-[var(--text)] hover:bg-[var(--surface)] transition-colors"
+                    className="px-4 py-1.5 pointer-coarse:min-h-10 rounded-lg border border-[var(--border)] text-sm font-medium text-[var(--text)] hover:bg-[var(--surface)] transition-colors"
                   >
                     Stop listening
                   </button>
                 ) : (
                   <button
                     onClick={startAutoTranscribe}
-                    className="px-4 py-1.5 rounded-lg border border-[var(--border)] text-sm font-medium text-[var(--text)] hover:bg-[var(--surface)] transition-colors"
+                    className="px-4 py-1.5 pointer-coarse:min-h-10 rounded-lg border border-[var(--border)] text-sm font-medium text-[var(--text)] hover:bg-[var(--surface)] transition-colors"
                   >
                     <Mic size={14} aria-hidden="true" className="mr-1.5 inline-block align-[-2px]" />
                     Auto-transcribe (experimental)
@@ -160,7 +160,7 @@ export function TranscriptFailedCard({
             <button
               onClick={handleManualTranscriptSubmit}
               disabled={manualPasteSubmitting || manualPasteText.trim().length === 0}
-              className="px-5 py-2 rounded-xl bg-[var(--accent)] text-[#1a1206] font-semibold text-sm hover:brightness-110 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-5 py-2 pointer-coarse:min-h-10 rounded-xl bg-[var(--accent)] text-[#1a1206] font-semibold text-sm hover:brightness-110 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {manualPasteSubmitting ? "Saving..." : "Use this transcript"}
             </button>

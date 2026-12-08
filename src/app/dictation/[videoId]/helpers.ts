@@ -1,6 +1,23 @@
 import type { DiffToken, VocabHighlightPhrase, VocabularyItem } from "@/lib/types";
 import { inferVocabularyItemKind } from "@/lib/utils/vocabulary";
 import type { ComparedToken, LessonItemType, LessonSavedItem } from "./types";
+import { POPOVER_VIEWPORT_EDGE_PX } from "./constants";
+
+/**
+ * A popover is centred on x (its CSS moves it left by half its width). Where to centre it so all of it stays on
+ * screen: even at its widest (maxWidthPx, or the screen less the edge space when the screen is narrower) it keeps
+ * POPOVER_VIEWPORT_EDGE_PX from both sides. Pair it with maxPopoverWidth() for the CSS, and give the popover `w-max`:
+ * a fixed box with `left` set otherwise shrinks to the room right of `left`, so its width would depend on where it is.
+ */
+export function popoverCenterX(x: number, maxWidthPx: number, viewportWidth: number): number {
+  const half = Math.min(maxWidthPx, viewportWidth - 2 * POPOVER_VIEWPORT_EDGE_PX) / 2;
+  return Math.min(Math.max(x, POPOVER_VIEWPORT_EDGE_PX + half), viewportWidth - POPOVER_VIEWPORT_EDGE_PX - half);
+}
+
+/** The CSS max-width that goes with popoverCenterX(): maxWidthPx, but never wider than the screen less the edge space. */
+export function maxPopoverWidth(maxWidthPx: number): string {
+  return `min(${maxWidthPx}px, calc(100vw - ${2 * POPOVER_VIEWPORT_EDGE_PX}px))`;
+}
 
 /** Formats a segment's start time (seconds) as a YouTube-style "m:ss" timestamp. */
 export function formatSegmentTimestamp(seconds: number): string {

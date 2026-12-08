@@ -249,8 +249,12 @@ export function ScriptTab({
                               // only — WebKit still includes user-select:none
                               // text in Selection.toString(), so it can't be
                               // relied on alone.
+                              // Its touch area is 24×24 (the 16px icon plus 4px around it), not the
+                              // app's 40px: it sits in running text, and a 40px area would cover the
+                              // words beside it and on the lines above and below, which open the word
+                              // popover when tapped.
                               data-selection-ignore="true"
-                              className="sm:hidden ml-0.5 inline-flex h-4 w-4 select-none items-center justify-center align-super text-xs leading-none text-[var(--accent)] [-webkit-touch-callout:none]"
+                              className="relative pointer-coarse:after:absolute pointer-coarse:after:-inset-1 pointer-coarse:after:content-[''] sm:hidden ml-0.5 inline-flex h-4 w-4 select-none items-center justify-center align-super text-xs leading-none text-[var(--accent)] [-webkit-touch-callout:none]"
                             >
                               ⓘ
                             </button>

@@ -168,7 +168,7 @@ export function RoundEndBar({
           <button
             type="button"
             onClick={handleOpenResultsFromPage}
-            className="rounded-xl bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[#1a1206] hover:brightness-110"
+            className="tap rounded-xl bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[#1a1206] hover:brightness-110"
           >
             View round results
           </button>

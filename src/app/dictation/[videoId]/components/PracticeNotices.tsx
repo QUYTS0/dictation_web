@@ -86,13 +86,13 @@ export function UndoRemoveToast({
           exit={{ opacity: 0, y: 8 }}
           transition={{ duration: 0.15 }}
           role="status"
-          className="fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-2 text-xs font-medium text-[var(--text)] shadow-xl backdrop-blur-xl"
+          className="fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-2 text-xs font-medium text-[var(--text)] shadow-xl"
         >
           <span className="max-w-[14rem] truncate">Removed &ldquo;{pendingDeleteItem.term}&rdquo;</span>
           <button
             type="button"
             onClick={undoDeleteLessonCapture}
-            className="flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 font-semibold text-[var(--accent)] transition-colors hover:bg-white/20"
+            className="tap flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 font-semibold text-[var(--accent)] transition-colors hover:bg-white/20"
           >
             <Undo2 size={12} /> Undo
           </button>
@@ -126,7 +126,7 @@ export function MobileScoreNotice({
           transition={{ duration: 0.2 }}
           role="status"
           aria-live="polite"
-          className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-sm items-center justify-between gap-3 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-2.5 text-xs font-medium text-[var(--text)] shadow-2xl backdrop-blur-xl md:hidden"
+          className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-sm items-center justify-between gap-3 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-2.5 text-xs font-medium text-[var(--text)] shadow-2xl md:hidden"
         >
           <span className="min-w-0 flex-1 truncate">
             {mobileEvalNotice.score !== null ? (
@@ -139,7 +139,7 @@ export function MobileScoreNotice({
           <button
             type="button"
             onClick={handleOpenEvaluationDetails}
-            className="shrink-0 rounded-full bg-white/10 px-2.5 py-1 font-semibold text-[var(--accent)] transition-colors hover:bg-white/20"
+            className="tap shrink-0 rounded-full bg-white/10 px-2.5 py-1 font-semibold text-[var(--accent)] transition-colors hover:bg-white/20"
           >
             View details
           </button>

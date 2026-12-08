@@ -4,13 +4,9 @@ import type { User } from "@supabase/supabase-js";
 import type { TranscriptSegment, VocabHighlightPhrase, VocabularyItem, VocabularyPreviewResponse } from "@/lib/types";
 import { invalidateVocabularyQueries } from "@/lib/queries/vocabulary";
 import { normalizeVocabularyTerm } from "@/lib/utils/vocabulary";
+import { PHRASE_PREVIEW_MAX_WIDTH_PX, SCRIPT_POPOVER_MAX_WIDTH_PX, SCRIPT_POPOVER_VERTICAL_OFFSET_PX } from "./constants";
 import {
-  SCRIPT_POPOVER_MAX_SIDE_MARGIN_PX,
-  SCRIPT_POPOVER_MIN_SIDE_MARGIN_PX,
-  SCRIPT_POPOVER_VERTICAL_OFFSET_PX,
-  SCRIPT_POPOVER_VIEWPORT_MARGIN_FACTOR,
-} from "./constants";
-import {
+  popoverCenterX,
   getSelectedType,
   splitSentenceIntoWords,
   inferSavedItemType,
@@ -593,14 +589,7 @@ export function useLessonCapture({
 
       const selectedWordCount = splitSentenceIntoWords(selectedText).length;
       const rect = range.getBoundingClientRect();
-      const popoverHorizontalMargin = Math.min(
-        SCRIPT_POPOVER_MAX_SIDE_MARGIN_PX,
-        Math.max(SCRIPT_POPOVER_MIN_SIDE_MARGIN_PX, window.innerWidth * SCRIPT_POPOVER_VIEWPORT_MARGIN_FACTOR)
-      );
-      const x = Math.min(
-        Math.max(rect.left + rect.width / 2, popoverHorizontalMargin),
-        window.innerWidth - popoverHorizontalMargin
-      );
+      const x = popoverCenterX(rect.left + rect.width / 2, SCRIPT_POPOVER_MAX_WIDTH_PX, window.innerWidth);
       const y = Math.max(rect.top - SCRIPT_POPOVER_VERTICAL_OFFSET_PX, SCRIPT_POPOVER_VERTICAL_OFFSET_PX);
 
       setScriptPopoverNoteMode(false);
@@ -788,7 +777,7 @@ export function useLessonCapture({
   const handlePhraseMouseEnter = useCallback(
     (event: React.MouseEvent<HTMLSpanElement>, segmentIndex: number, phraseText: string) => {
       const rect = event.currentTarget.getBoundingClientRect();
-      showPhrasePreview(segmentIndex, phraseText, rect.left + rect.width / 2, rect.top);
+      showPhrasePreview(segmentIndex, phraseText, popoverCenterX(rect.left + rect.width / 2, PHRASE_PREVIEW_MAX_WIDTH_PX, window.innerWidth), rect.top);
     },
     [showPhrasePreview]
   );
@@ -811,7 +800,7 @@ export function useLessonCapture({
         return;
       }
       const rect = event.currentTarget.getBoundingClientRect();
-      showPhrasePreview(segmentIndex, phraseText, rect.left + rect.width / 2, rect.top);
+      showPhrasePreview(segmentIndex, phraseText, popoverCenterX(rect.left + rect.width / 2, PHRASE_PREVIEW_MAX_WIDTH_PX, window.innerWidth), rect.top);
     },
     [phraseHoverPreview, dismissPhraseHoverPreview, showPhrasePreview]
   );

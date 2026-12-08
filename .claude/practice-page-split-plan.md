@@ -1,6 +1,6 @@
 # Practice page split plan: `src/app/dictation/[videoId]/page.tsx`
 
-Status: **approved 2026-12-07** (phase 4 of `app-audit-followups-plan.md`; D1–D4 as proposed): **steps 0–3 built**; steps 4–7 wait until a change needs those parts (D1).
+Status: **approved 2026-12-07** (phase 4 of `app-audit-followups-plan.md`; D1–D4 as proposed): **steps 0–3 built**, §7's findings fixed; steps 4–7 wait until a change needs those parts (D1).
 
 The goal is a page file a person can read: one place that wires the practice page together, with each job in its own hook or component. **Nothing visible changes**: same DOM, same behaviour, same requests, same copy and classes. Every step is a move, not a rewrite.
 
@@ -202,18 +202,26 @@ Steps 1–3 already take about 850 lines out and carry the least risk. They're w
 - **Behaviour, copy, classes, timings and the server calls.** Nothing in §7 is fixed as part of a move.
 - **The `/listening/[videoId]` redirect, the player theme, the stores.**
 
-## 7. Found while reading (not part of the split)
+## 7. Found while reading (not part of the split): fixed 2026-12-07, after step 3
 
-These were seen in the code, not measured in a browser. The phase 1 audit didn't open these states (a text selection, a failed transcript, a phone score, a removed word). Each would be its own small fix, before or after the split:
-- **Touch areas, probably under 40px on a phone:**
-  - in the script popover, "Play pronunciation" (a 13px icon with no padding), the note's ✓ button and "Retry"; Word, Phrase, Sentence, Bookmark and Note are about 36–38px;
-  - "Undo" on the "Removed …" toast and "View details" on the phone's score notice (about 24px tall);
-  - the "Transcript unavailable" buttons (`py-1.5`, about 34px);
-  - found while writing step 0's tests: the script's "Show meaning" ⓘ button on a phone (16×16, `ScriptTab.tsx`) and the word dialog's "More vocabulary actions" (36×36, `VocabularyDetailDialog.tsx`).
-- **The script popover is cut off on a phone** (seen in step 0's browser baseline, 390px): for a word near the left edge, half the popover is off-screen. It's centred on the word (`-translate-x-1/2`) with a side margin smaller than half its width.
-- **Leftover blur:** the popover, the phrase preview, the Undo toast and the score notice have `backdrop-blur-xl` on the solid `--surface` (#15151b), where a blur draws nothing. Phase 2 left the same kind on the practice page.
-- **"Round complete" → "View round results"** has no `.tap`, unlike the ready card's buttons.
-- **The panel button points at a missing element** (found by step 2's check, and in the baseline too): the header's "Toggle lesson panel split view" button always has `aria-controls="lesson-panel"`, but the panel with that id is only on the page while it's open (the captures show it in the report state, where the panel is closed). While it's closed, a screen reader is told the button controls something that isn't there. Harmless in practice; the usual fix is to set `aria-controls` only while the panel is open.
+All fixed in one change after step 3, then checked in a browser (§7 check below). What was found, and what changed:
+- **Touch areas under 40px on a phone** (the app's rule: full buttons grow to 40px tall on touch screens with `pointer-coarse:min-h-10`; small controls keep their look and get an invisible 40px area with `.tap`):
+  - the script popover: Word, Phrase, Sentence, Bookmark and Note were 36–38px tall, now 40px on touch screens. "Play pronunciation" (a 13px icon), the note's ✓ (31×23) and "Retry" get `.tap`;
+  - "Undo" on the "Removed …" toast (24px tall) and "View details" on the phone's score notice: `.tap`;
+  - "Transcript unavailable": Try again, Paste transcript, Upload SRT or VTT, the auto-transcribe buttons (34px) and "Use this transcript" (36px): 40px on touch screens;
+  - the word dialog: "More vocabulary actions" (36×36) and "Edit" (30px tall) grow to 40px on touch screens. The browser check found three more in the same dialog, now `.tap`: "Play pronunciation" (28×28), "View in video" and "Details" (both 16px tall);
+  - "Round complete" → "View round results" (36px): `.tap`, like the ready card's buttons;
+  - the script's ⓘ "Show meaning" on a phone (16×16): **24×24, not 40**. It sits in running text; a 40px area would cover the words beside it and on the lines above and below, which open the word popover when tapped. 24×24 is WCAG 2.5.8's minimum. A code comment in `ScriptTab.tsx` says why.
+- **The script popover was cut off on a phone**: for a word near the left edge, 78px of it was off-screen at 390px and 80px at 320px. Its side margin (20% of the screen, 24–160px) was less than half its width (160px). Now `popoverCenterX` (`helpers.ts`) keeps it 8px inside both edges even at its widest, and its CSS max-width is the screen less those 8px. It also gets `w-max`: a fixed box with `left` set shrinks to the room right of `left`, so its width depended on where it was. The **phrase preview** had the same problem with no edge check at all (centred on the phrase); it now uses the same function. Near the desktop panel's right edge it can sit up to 24px further left than before, because the function allows for its widest (256px).
+- **Leftover blur:** removed from the popover, the phrase preview, the Undo toast and the score notice (on the solid `--surface`, so they look the same).
+- **The panel button pointed at a missing element:** `aria-controls="lesson-panel"` is now set only while the panel is open.
+
+**§7 check (browser, the committed step 3 against this change):** the step 0 states plus four new ones (the popover's note, the word dialog, the phrase preview from ⓘ on a phone), at 320–1440px, measuring every control's touch area (`.tap` included) and whether the popover and preview are on screen.
+- **Phone (390px):** the popover went from 7 controls under 40px to 0 (the 2 left are the ⓘ, now 24×24), and "Transcript unavailable" from 3 to 0. The Undo toast went from 1 to 0, and the word dialog from 5 to 0.
+- **Position:** the popover at 390px is at 8–328 instead of −78–234; at 320px, 8–312 instead of −80–208. At 1440px it's where it was (955–1275).
+- **New overlaps:** none real. The check flags the ⓘ's 24px area against "More help" and the Shift+Space tip by 1–3px. In those states the ⓘ is scrolled out of view inside the script panel, so a tap there can't reach it.
+- **Still under 40px, not on this list (left as it is):** the Words list's search box, 38px tall on a phone and a tablet, before and after.
+- **Tests:** a new `popoverPosition.test.ts` (5 tests). Full `npm test` 2,440 pass; lint 0 warnings; type check clean; the build passes.
 
 ## 8. Decisions
 

@@ -152,7 +152,7 @@ export function PracticeHeader({
             <button
               onClick={() => setShowLearningPanel((prev) => !prev)}
               aria-expanded={showLearningPanel}
-              aria-controls="lesson-panel"
+              aria-controls={showLearningPanel ? "lesson-panel" : undefined}
               className={clsx(
                 "tap flex h-8 w-8 items-center justify-center rounded-lg border transition-colors",
                 showLearningPanel
