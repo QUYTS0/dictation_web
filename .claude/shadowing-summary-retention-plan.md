@@ -1,7 +1,7 @@
 # Shadowing lesson summaries and report-detail retention — plan
 
-Status: **plan only**. Nothing here is implemented; no migration is created;
-no data has been changed or deleted.
+Status: **closed 2026-12-08: not needed yet** (measured; see the review below). SS3–SS5 are not built; no migration
+was created; no data has been changed or deleted. Look again when the revisit criteria below are met.
 
 > Update 2026-10-04: the *correctness* parts that overlap SS1/SS2 were implemented in a different
 > form. They cover occurrence identity, error-type classification, comparable-only improvement,
@@ -11,6 +11,53 @@ no data has been changed or deleted.
 > compaction) and the "Save lesson summary" action remain proposals.** Items marked **Recommended** are design
 proposals awaiting implementation review; items marked **Established** describe
 behavior that exists in the repository today.
+
+> **Review 2026-12-08 (against `main` = d63c85c).** What the learner sees from this plan already exists:
+> - **Every round's report has a Shadowing summary**, built from the saved attempts by the shared builder
+>   (`src/lib/practice/shadowingSummary.ts`). It covers Azure round averages "from k sentences", Practice next,
+>   Sounds, Rhythm and intonation, Not recognized in the recording, Extra recognized words, Improvement on the same
+>   sentence, Consistently strong words and the sentence list (`ShadowingSummaryView.tsx`). It's on the
+>   completion view, `/results` and History. That is §5 and most of §10.1.
+> - **The summary is already kept for good:** it is rebuilt from `shadowing_attempts`, which nothing deletes. It
+>   goes only with its round or the account (cascades).
+> - **A stored, fingerprinted round result already exists for the AI assessment** (044–045: a learning-data
+>   fingerprint and an Update button). It is the same "save, notice new results, update" pattern as §3 and §7.2.
+>
+> What is left (SS3–SS5) adds **no visible change for the learner** today:
+> - **SS3, a frozen snapshot per round:** it differs from the live report only when the same round gets new results
+>   later (the same-round Shadowing link allows that) or the algorithm changes;
+> - **SS4, measuring storage:** the §9 queries still match the schema (038's `azure_detail`, `word_match_detail`,
+>   `azure_eval_status`);
+> - **SS5, compaction:** worth it only if SS4 shows that the detail takes real space.
+>
+> **Chosen (2026-12-08): measure first.** §9's queries are now one read-only statement,
+> `supabase/shadowing-summary/00_measure.sql`: labelled rows of counts and sizes, and what trimming (§8, keeping each
+> sentence's 2 latest results) would touch. It has not been run yet: there's no local PostgreSQL on this machine. SS3–SS5
+> are decided from its numbers.
+>
+> **Measured 2026-12-08** (the query above, run by the owner in the Supabase SQL editor):
+>
+> | | |
+> |---|---|
+> | Shadowing recordings / rounds with recordings | 190 / 4 (most in one round: 108) |
+> | Recordings scored by Azure, all with saved detail | 48 |
+> | Azure detail: total / average / 95th percentile / largest | 207 kB / 4.4 kB / 7.0 kB / 7.1 kB |
+> | Word Match detail: total | 67 kB |
+> | Trimming (§8, keeping each sentence's 2 latest results) would touch / free | 14 recordings / about 80 kB |
+> | `shadowing_attempts` with its indexes / the whole database | 592 kB / 22 MB |
+>
+> **Decision: SS3–SS5 are not needed now.**
+> - **Trimming** would free about 80 kB of a 22 MB database, against the free plan's 500 MB.
+> - **A frozen copy** adds nothing the learner sees, and the live report is already kept for good.
+> - The §9 estimate was 10–30 kB of detail per recording. It measures 4.4 kB on average and 7.1 kB at most,
+>   because `pg_column_size` counts the compressed size the database actually stores.
+>
+> **Revisit criteria:** rerun `00_measure.sql` when either is true:
+> - the Azure detail total passes **50 MB** (about 11,000 scored recordings at today's 4.4 kB);
+> - the whole database passes **250 MB**.
+>
+> Or reopen SS3 if learners need a round's summary to stay as it was after the same round gets new results.
+> Not part of the plan, nothing built yet: the next free migration number is `051`.
 
 Related: `.claude/video-learning-management-plan.md` (Phases 3–4 status, §6.7
 score separation), `supabase/PHASE4_RUNBOOK.md` (§2a what is saved, §3/§3b
