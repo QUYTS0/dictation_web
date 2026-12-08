@@ -50,13 +50,9 @@ audit logs, provenance and the Phase 3 operator/recovery scripts are unchanged.
 
 ## 5. Manual smoke checks (desktop and iPhone)
 
-- [ ] **Dictation:** answer a sentence → it's saved (reload keeps it); a network retry doesn't duplicate it; finishing every sentence shows the round as complete (server decision).
-- [ ] **Resume:** leave mid-video, reopen → same sentence and position; no new round.
-- [ ] **Mode switch / reload:** switch modes and reload a few times → still the same round (History shows no extra round).
-- [ ] **Shadowing:** record a take, evaluate it, reload → the take and its result are still there.
-- [ ] **Listening:** play a Listening-only video (no round), leave and come back → resumes at its checkpoint; still no round.
-- [ ] **Restart:** "Practice again (new round)" → asks, creates a new round; the old round's report still opens from History.
-- [ ] **Reports:** a completed round's report and a legacy ("Completed earlier (unverified)") round both open and show their labels.
+Moved to [DEVICE_CHECKLIST.md](DEVICE_CHECKLIST.md) (2026-12-08), one list for today's app with the Phase 6, 8 and 9
+checks. This section had 7 items; none was ticked, and several described the History page, which has since been removed.
+The new list says where each one is covered now, and which few still need a real iPhone, Supabase or Azure.
 
 ## 6. Rollback
 

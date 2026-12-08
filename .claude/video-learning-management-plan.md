@@ -31,6 +31,55 @@ and the Listening flush SQL is corrected to write its session-scoped counters to
 transcript-belongs-to-video relationship check (§9.6, issue 5). §2/§3 remain unchanged from
 Revision 1.
 
+## Map against today's code (2026-12-08, `main` = 1c92662)
+
+The plan was written in phases between September and October; its status notes say "uncommitted, not deployed". This
+map checks each phase against the repository as it is now. **Every phase is built and committed, and production has
+all of its migrations.** What is left is the owner's short device list, and the things deliberately not built.
+
+| Phase | What | In the repo | Since then |
+|---|---|---|---|
+| 0 | Script revision identity, atomic publish, pinned-revision reader | `020`, `021` | — |
+| 1 | New schema, one active round per video | `022`–`031` | — |
+| 2 | Concurrency-safe functions | `032`–`036` | — |
+| 3 | Dictation cutover, provenance | `037`; the bridges are dropped | — |
+| 4 | Shadowing saved on the server | `038`; `/api/practice/attempt` and its word-match and GET routes | — |
+| 5 | Listening coverage | `039`; `/api/listening/*`, `/api/study-session/activity`; the old `listening-session` routes are gone | — |
+| 6 | Dashboard, Library, History, round reports | `040`, `042`; `/api/videos/library`, `/api/videos/[videoId]/mode` | **History page removed** (tabs-polish plan, phase 4, 2026-12-03): `/history` redirects to Mistakes; each video's rounds are on My Learning and the report page. `/api/history/sessions` removed as unused (app-audit plan, phase 2) |
+| 7 | (retired, merged into 1) | — | — |
+| 8 | Retirement of the old write path | `writePath.ts` and the legacy branches are gone | — |
+| 9 | Script versions | `041`; the versions routes, Settings → Script → "Script versions" | — |
+| Follow-ups | Shadowing summary corrections; Learning Reports P0–P5 | no SQL; `043`–`045` | The retention track (SS) was closed on 2026-12-08: not needed at today's volume |
+
+Built later, outside this plan: `046`–`050` (the vocabulary review log, profile and daily activity, XP, achievements,
+leagues).
+
+**Not built, by design (unchanged):**
+- the rename `learning_sessions` → `practice_rounds` (Phase 8, optional);
+- deleting a script version: `fn_delete_transcript_revision` exists with no grant, and there's no route or button (§6.9);
+- automatic clean-up;
+- "Practice again" on a My Learning card: it lives in the round report (`RoundActions`).
+
+**Accepted limitations (§14.5), still true:**
+- A saved word or bookmark has no link to a script version (no `transcript_id`; no migration since has added one). Its
+  "jump to source" can point at the wrong sentence after the script is regenerated. This is the one a learner can notice.
+- Azure's quota is global and approximate.
+- `videos.title` and `duration_sec` are often empty.
+- Legacy rounds keep their "unverified" label.
+
+**Not known from the repo:**
+- **Which migrations production has.** The status notes stop at "not deployed". `supabase/checks/migrations_applied.sql`
+  answers it read-only: one row per migration `020`–`050`, with the object it created and whether it is there.
+  **Run by the owner on 2026-12-08: all 29 markers present.** Production has every migration from `020` to `050`
+  (`036` changed only grants and has no marker of its own).
+- **The real-device checks.** None of the runbooks' desktop and iPhone checklists was ticked (Phase 6: 47 items,
+  Phase 8: 7, Phase 9: 6), and many of Phase 6's described the History page, which no longer exists. On 2026-12-08
+  they became one list, [`supabase/DEVICE_CHECKLIST.md`](../supabase/DEVICE_CHECKLIST.md). It shows where each old
+  item is covered now (Jest, real-PostgreSQL tests, or a headless run) and leaves 17 for the owner: 4 on a real iPhone,
+  10 with the real account and 3 optional ones that cost Azure evaluations. The headless run (19 checks, all passing
+  after the fixes) found two bugs, both fixed: on phones the Round menu ran off the left edge of the screen, and on the
+  report page a keyboard change of round lost focus.
+
 ## Table of contents
 
 1. [Executive summary](#1-executive-summary)

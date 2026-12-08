@@ -400,81 +400,9 @@ grant. `040`'s `fn_history_sessions` stays for already-open old tabs.
 
 ## 8. Manual desktop / iPhone checklist
 
-1. **Dashboard, Library, Continue Learning**
-   - [ ] Add a new video URL → the practice page opens (no mode choice); back on the Dashboard the card shows "Not started".
-   - [ ] Add the same URL again → still one card, same "Added" date.
-   - [ ] Listen to a video without practicing → the card shows "Listened N%" and appears in Continue Learning; no round is created (its History entry says "No practice round").
-   - [ ] Finish a round, press "Practice again", answer one sentence → the card shows "In progress" and "Completed before"; the Dashboard counts it in both Completed and In progress.
-   - [ ] Remove a video → the dialog says what is kept; the card disappears and stays gone after a reload; the round report link still opens from History; Add restores it with its history.
-   - [ ] Remove a video, open it from History, switch modes and answer a sentence → back on the Dashboard the card is **still gone**. Add it again → one card, in the mode you switched to.
-2. **Resume, modes and revisions**
-   - [ ] Switch to Shadowing, then open the video on another device/browser with a plain link → it opens in Shadowing.
-   - [ ] Listening: play to about 1:30, go to the Dashboard, come back → first Play starts at about 1:30. Seek back to 0:10, play a bit, reload → starts at about 0:10. Open and leave without playing → the checkpoint is unchanged.
-   - [ ] Dictation/Shadowing still resume at their own sentence. Play/Space starts at the target; Replay starts at the sentence; Pause → Play continues; nothing autoplays while restoring.
-3. **Round results**
-   - [ ] Finish a round over two days (two sittings) → the results show the whole round (e.g. 110/110, all answers), a first-try count, a "Best run in this round" (not the daily streak), and "Still needs review" / "Corrected" lists; reload → identical numbers.
-   - [ ] The video area and side panel are hidden; "Open script" shows the panel; "Back to practice" restores your previous panel layout; one scroll area (no nested scrolling around the lists); all actions are reachable on iPhone.
-   - [ ] Start the video playing (YouTube's own button), then "View round results" → the audio stops (nothing plays while the player is hidden).
-   - [ ] iPhone (Safari, portrait): the report is the only content under the header, with no horizontal scroll; "Back to practice", "Open script", "Continue in …", "Practice again" and every "Review sentence N" can be reached and tapped; "Open script" shows the panel below the report and the page still scrolls as one area.
-   - [ ] "Review sentence N" selects that sentence (no autoplay, no new round); "Continue in Listening/Shadowing" switches visibly; "Practice again (new round)" asks first.
-   - [ ] Open a completed round from the Library → "View round results", "Review sentences" or "Practice again" — nothing restarts on its own.
-3b. **Round menu** (Learning Reports P2 follow-up — rules in `.claude/learning-reports-review-plan.md` §12.2; no SQL)
-   - Rules:
-     - the top bar shows "Round N ▾" (desktop) or "Round ▾" (phone); Zen has the same menu next to
-       "Exit Zen Mode";
-     - "View round report" is read-only and pauses playback; "Back to practice" restores
-       everything;
-     - every "new round" button opens the same dialog;
-     - a running recording or a save in flight blocks it; unsaved takes/scores need "Retry saving"
-       or an explicit discard; an unsent answer is disclosed;
-     - one request, never retried automatically.
-   - [ ] Desktop, active round mid-video (Dictation): type part of an answer while a sentence plays → Round ▾ → View round report → "Round in progress", audio stops, no confetti → Back to practice: same sentence, same typed text, panel as before, nothing plays, focus on the Round button.
-   - [ ] Shadowing: while recording, the menu shows "Stop recording to view report"; after stopping, open and close the report → the take, its save status and any running score are unchanged (Network: no second `POST /api/practice/attempt` or `/evaluate`).
-   - [ ] Inside a completed round after "Review sentences": Round ▾ → "Practice again — new round" → "Start a new round? …" → Cancel (no request) → again → Start new round (Network: exactly one `POST /api/session/restart`) → Round N+1, sentence 1, same mode; History shows both rounds.
-   - [ ] Active round with an unsent answer: the dialog says "End this round and start a new one?" and that the unsent answer will be discarded.
-   - [ ] Listening-only video: Round ▾ explains there is no practice round; nothing is created; Listening % unchanged after a new round from Listening.
-   - [ ] Keyboard: Tab to Round ▾, ↓ opens on the first item, ↑/↓ move, Escape closes and returns focus; Space inside the menu never plays/pauses the video; Escape in the Zen menu doesn't leave Zen.
-   - [ ] iPhone (Safari, portrait, narrowest width): the header has no horizontal scroll; Round ▾ opens a menu fully on screen; the dialog fits and its buttons are tappable.
-4. **History** (video-first, `042`)
-   - [ ] A video practiced over several days and rounds is **one** card: last practiced, "N study sessions · M rounds", the current round's coverage, "View report" and "Continue".
-   - [ ] "Rounds and sessions" → the selected round is named; choosing an older round shows **its** report (its own sentences and numbers); practicing from the card still continues the current round.
-   - [ ] "Study sessions in round N" opens collapsed rows (modes, "Est. active" vs "span", sentences with "in both" and "new to the round", Listening as video time) — no repeated thumbnails or report links.
-   - [ ] A Listening-only video shows "Listening only — no practice round", its round-less sittings in their own section, and no report link; opening it creates no round.
-   - [ ] A video removed from the Library is still in History ("Not in your Library"), and stays out of the Library after viewing History.
-   - [ ] Practice a sentence on an older video, come back → that video is now first, with the new counts.
-   - [ ] "Load more" never repeats a video.
-   - [ ] Mistakes still filter and load more.
-   - [ ] **After starting round 2, open round 1 through both History and its direct report URL.**
-     1. Complete round 1 of a video, then start round 2 (Round ▾ → "Practice again — new round" → Start new round) and answer one sentence.
-     2. Library/Dashboard card → **Review report** (the only report label; no "Past report") → the report of the card's round (round 2, in progress). The header shows "2 rounds" and **Viewing round: Round 2 · In progress · started …**.
-     3. Choose **Round 1 · Completed** in "Viewing round" → the URL becomes `/results/<round 1 id>`; round 1's own numbers and script version show; "Go to current round (Round 2)" is offered, "Continue Shadowing in this round" is not.
-     4. History → the same card → "Rounds and sessions" → Round 1 → the card's **View report** now opens `/results/<round 1 id>` (there is no separate earlier-report button).
-     5. Paste `/results/<round 1 id>` into a new tab → round 1, selected in the dropdown.
-     6. DevTools → Network during 2–5: only GET requests (no `restart`, `save-progress`, `attempt`, `evaluate`, `explain-all`, `/mode`); back on the practice page the Round menu still says Round 2.
-   - [ ] **Report page round selector — desktop**
-     - Open the Shadowing tab of round 2's report, switch to round 1 → still on the Shadowing tab (`?section=shadowing` kept).
-     - Back → round 2, Forward → round 1, Reload → the same round stays selected; while a round loads, the header names it ("Loading Round N's report…") and no other round's figures show.
-     - Keyboard: Tab to "Viewing round", ↑/↓ choose a round; focus stays on the dropdown after the page changes round.
-     - A video with one round: "1 round" with a disabled dropdown. A video with more than 50 rounds (if you have one): the total is exact and "Show older rounds (N more)" loads the rest.
-   - [ ] **Report page round selector — iPhone (Safari, portrait, narrowest width)**: the count and the dropdown sit under the title without horizontal scroll; tapping the dropdown opens the native picker; long option text is cut off, not overflowing.
-5. **Accounts**
-   - [ ] Sign out and in as another account → no previous Library, filters or reports appear.
-6. **Learning streak (local days)**
-   - [ ] With the device in Asia/Ho_Chi_Minh, practice shortly after local midnight → the header and the Dashboard show the same streak, and it includes today (not yesterday).
-   - [ ] Practice before midnight and again after it → the streak grows by one day; the header and the Dashboard agree.
-   - [ ] Leave a page open (idle) across midnight without practicing → no new day appears.
-7. **Shadowing summary** (post-042, no SQL — use recordings you already have; no new paid evaluations are needed)
-   - [ ] A round finished with Dictation, with a few Shadowing recordings: the report reads "Shadowing recordings k/M", "N of M sentences scored by Azure" (M = the round's sentences, not the recorded ones) and "Round complete" — nothing claims the Shadowing is fully evaluated.
-   - [ ] The practice page's "This round" panel shows the same N/M and the same averages (one decimal) as the report, `/results` and the Dashboard.
-   - [ ] "Shadowing summary · Round N" on `/results` loads and lists up to five words with "Flagged in a of b occurrences across c of d sentences"; "Show more" reveals the rest.
-   - [ ] A sentence with a repeated word ("the … the") shows the weak occurrence; a skipped word appears under "Not recognized in the recording", not under "Practice next".
-   - [ ] History → expand a video → choose an older round: its report is titled with that round; the Shadowing summary stays collapsed and loads only when opened; "Show feedback" previews a sentence without leaving History.
-   - [ ] Save a score through "Retry saving" (recovery): the report and the Dashboard show it after navigating there, without a manual reload.
-   - [ ] iPhone (Safari, portrait): the summary fits without horizontal scroll; "Show more", "More feedback" and "Show feedback" are tappable.
-   - The next three checks each need **one new Azure evaluation** (counts toward the monthly quota); skip them if you want no new evaluations — the hook tests cover the same paths.
-   - [ ] Delayed re-read (DevTools → Network: throttle, or block `/api/practice/attempts` for a moment) after a new score on a sentence that already has a saved score: the take's card shows the new score with "Saved · updating the round summary…", while "This round" keeps its earlier averages and words — it never jumps to the new score and back. When the request goes through, the summary matches `/results`.
-   - [ ] Block `/api/practice/attempts` before the re-read: the tab says the score is saved but the summary couldn't refresh; unblock and press **Refresh summary** → the summary updates; the Network tab shows no repeated requests and no `POST /api/practice/evaluate`.
-   - [ ] First score of a sentence: the card shows it as saved (not "isn't saved yet"); the summary counts it once the re-read finishes.
+Moved to [DEVICE_CHECKLIST.md](DEVICE_CHECKLIST.md) (2026-12-08), one list for today's app with the Phase 6, 8 and 9
+checks. This section had 47 items; none was ticked, and several described the History page, which has since been removed.
+The new list says where each one is covered now, and which few still need a real iPhone, Supabase or Azure.
 
 ## 9. Recovery
 

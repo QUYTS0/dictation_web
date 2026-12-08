@@ -695,6 +695,25 @@ describe("report page: round count and selector", () => {
     expect(calls.some((c) => /restart|save-progress|attempt|evaluate|explain|\/mode/.test(c.url))).toBe(false);
   });
 
+  it("keyboard: after choosing another round, focus is back on the dropdown of that round's page", async () => {
+    await open("/results/r1");
+    await screen.findByTestId("round-report");
+    await waitFor(() => expect(within(selector()).getAllByRole("option")).toHaveLength(3));
+    const before = selector();
+    before.focus();
+    await act(async () => {
+      fireEvent.change(before, { target: { value: "r3" } });
+    });
+    await waitFor(() => expect(screen.getByTestId("report-identity")).toHaveTextContent("Round 3"));
+    expect(selector()).not.toBe(before); // a new page for the round…
+    expect(document.activeElement).toBe(selector()); // …and focus is back on its dropdown
+    // Back (not the dropdown): focus isn't taken.
+    selector().blur();
+    await act(async () => mockNav.go!("/results/r1"));
+    await waitFor(() => expect(screen.getByTestId("report-identity")).toHaveTextContent("Round 1"));
+    expect(document.activeElement).not.toBe(selector());
+  });
+
   it("6: reload and Back/Forward show the round in the URL", async () => {
     const qc = await open("/results/r1");
     await screen.findByTestId("round-report");

@@ -89,17 +89,9 @@ No environment-variable changes.
 
 ## 5. Manual desktop / iPhone checks
 
-- [ ] Settings → Script → "Script versions" opens the dialog; on iPhone it's a bottom sheet that
-  scrolls, and closes with ✕ (Escape on desktop).
-- [ ] A video regenerated with different content shows two versions: the newest is **Current**,
-  the older says "Kept — a practice round uses it" while your round uses it, and your round's row
-  says "Used by your round N".
-- [ ] Regenerating identical content does not add a version.
-- [ ] "Preview version N" shows that version's sentences. Practice continues on the same version
-  afterwards: no reload into another version, and no new round.
-- [ ] No delete or clean-up button anywhere, also when signed in as an admin.
-- [ ] Removing the video from your Library leaves its script versions intact (the dialog still
-  lists them after adding it back).
+Moved to [DEVICE_CHECKLIST.md](DEVICE_CHECKLIST.md) (2026-12-08), one list for today's app with the Phase 6, 8 and 9
+checks. This section had 6 items; none was ticked, and several described the History page, which has since been removed.
+The new list says where each one is covered now, and which few still need a real iPhone, Supabase or Azure.
 
 ## 6. Recovery and rollback
 

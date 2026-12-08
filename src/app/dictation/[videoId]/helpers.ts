@@ -14,6 +14,19 @@ export function popoverCenterX(x: number, maxWidthPx: number, viewportWidth: num
   return Math.min(Math.max(x, POPOVER_VIEWPORT_EDGE_PX + half), viewportWidth - POPOVER_VIEWPORT_EDGE_PX - half);
 }
 
+/**
+ * How far to move a box that is already on the page sideways (px; 0 if it fits) so that it keeps
+ * POPOVER_VIEWPORT_EDGE_PX from both sides of the screen. A box wider than that room is lined up with the left edge.
+ * For menus anchored to their trigger's side (`right-0`), which run off the screen when the trigger is far from it.
+ */
+export function shiftIntoViewportX(left: number, right: number, viewportWidth: number): number {
+  const min = POPOVER_VIEWPORT_EDGE_PX;
+  const max = viewportWidth - POPOVER_VIEWPORT_EDGE_PX;
+  if (left < min) return min - left;
+  if (right > max) return Math.max(max - right, min - left);
+  return 0;
+}
+
 /** The CSS max-width that goes with popoverCenterX(): maxWidthPx, but never wider than the screen less the edge space. */
 export function maxPopoverWidth(maxWidthPx: number): string {
   return `min(${maxWidthPx}px, calc(100vw - ${2 * POPOVER_VIEWPORT_EDGE_PX}px))`;

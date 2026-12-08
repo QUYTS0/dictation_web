@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo } from "react";
+import { useEffect, useId, useMemo, useRef } from "react";
 import { useVideoRoundListQuery } from "@/lib/queries/historySessions";
 import type { VideoRoundOption } from "@/lib/types/learning";
 
@@ -10,6 +10,13 @@ export const roundOptionLabel = (r: Pick<VideoRoundOption, "roundNumber" | "stat
   `Round ${r.roundNumber} · ${STATUS[r.status]} · started ${new Date(r.startedAt).toLocaleDateString()}`;
 
 export const roundCountText = (n: number) => `${n} ${n === 1 ? "round" : "rounds"}`;
+
+/**
+ * The round the dropdown itself just chose, while it had focus. The report page is keyed by round (no state
+ * carries over), so the dropdown is a new element on the next round's page: it takes focus back when it mounts
+ * for that round, so a keyboard user can keep pressing ↑/↓. Cleared by the next mount either way.
+ */
+let refocusRoundId: string | null = null;
 
 /**
  * The report page's round navigation (one selector): how many rounds this
@@ -32,6 +39,13 @@ export function RoundSelector({
   onSelect: (roundId: string) => void;
 }) {
   const selectId = useId();
+  const selectRef = useRef<HTMLSelectElement>(null);
+  useEffect(() => {
+    if (refocusRoundId !== null && refocusRoundId === selected.roundId) selectRef.current?.focus();
+    refocusRoundId = null;
+    // Only on mount: the round a page is keyed by never changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const query = useVideoRoundListQuery(userId, videoId);
   const total = typeof query.data?.pages[0]?.total === "number" ? query.data.pages[0].total : null;
   const options = useMemo(() => {
@@ -54,11 +68,14 @@ export function RoundSelector({
         </span>
       </div>
       <select
+        ref={selectRef}
         id={selectId}
         value={selected.roundId}
         disabled={options.length <= 1}
         onChange={(e) => {
-          if (e.target.value && e.target.value !== selected.roundId) onSelect(e.target.value);
+          if (!e.target.value || e.target.value === selected.roundId) return;
+          refocusRoundId = document.activeElement === e.target ? e.target.value : null;
+          onSelect(e.target.value);
         }}
         className="w-full min-w-0 max-w-full truncate rounded-xl border border-slate-200 bg-white px-3 py-2 pointer-coarse:py-2.5 text-sm text-slate-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-300 disabled:cursor-default disabled:opacity-100"
       >

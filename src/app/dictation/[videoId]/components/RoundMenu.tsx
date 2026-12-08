@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { ChevronDown, FileText, RotateCcw, ArrowRight } from "lucide-react";
 import type { RoundMenuItem, RoundMenuItemKind, RoundMenuModel } from "@/lib/practice/roundMenu";
+import { shiftIntoViewportX } from "../helpers";
 
 const ICON: Record<RoundMenuItemKind, typeof FileText> = {
   view_report: FileText,
@@ -34,6 +35,7 @@ export function RoundMenu({ model, onViewReport, onNewRound, currentRoundHref }:
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<Array<HTMLElement | null>>([]);
   const menuId = useId();
 
@@ -51,6 +53,17 @@ export function RoundMenu({ model, onViewReport, onNewRound, currentRoundHref }:
     window.addEventListener("pointerdown", handlePointerDown);
     return () => window.removeEventListener("pointerdown", handlePointerDown);
   }, [open, closeMenu]);
+
+  // The menu hangs from the trigger's right edge. On a phone the trigger sits mid-header, so the 260px menu ran
+  // off the left of the screen (by 80px at 320px wide): move it back on screen before it's painted.
+  useLayoutEffect(() => {
+    const menu = menuRef.current;
+    if (!open || !menu) return;
+    menu.style.translate = "";
+    const r = menu.getBoundingClientRect();
+    const dx = shiftIntoViewportX(r.left, r.right, document.documentElement.clientWidth);
+    if (dx) menu.style.translate = `${dx}px 0`;
+  }, [open]);
 
   const handleMenuKeyDown = useCallback(
     (event: React.KeyboardEvent) => {
@@ -133,6 +146,7 @@ export function RoundMenu({ model, onViewReport, onNewRound, currentRoundHref }:
 
       {open && (
         <div
+          ref={menuRef}
           id={menuId}
           role="menu"
           aria-label="Round"
