@@ -1,6 +1,6 @@
 # Saved words and bookmarks remember their script version: plan
 
-Status: **D1–D3 deployed 2026-12-09 (8f06c4d), after migration `051`; B11 passes on production. D4 built 2026-12-09, not committed or deployed (§11).**
+Status: **D1–D3 deployed 2026-12-09 (8f06c4d), after migration `051`; B11 passes on production. D4 (the Mistakes links) deployed 2026-12-09 (24fc8aa); B12 passes. The plan is done.**
 Checked against `main` = 1c371e1. **Deploy order** (§10): the dry run, then `051`, then the code.
 This closes the last learner-visible gap in `.claude/video-learning-management-plan.md` (§14.5, "jump to source can
 drift"). That plan put it off on purpose (§5.7).
@@ -304,7 +304,7 @@ and `DEVICE_CHECKLIST.md` B11 passes on production. D4 (the Mistakes links) foll
   deleted the old bookmark.
 - Lint, the build and `npm test` pass.
 
-## 11. D4 built (2026-12-09): the Mistakes links
+## 11. D4 built and deployed (2026-12-09, 24fc8aa): the Mistakes links
 
 No migration. Every wrong answer already has what the link needs:
 - **The version:** `attempt_logs.transcript_id`, the round's version when the answer was typed.
@@ -340,4 +340,4 @@ text matched the answer's `expected_text`. Answers it couldn't confirm have neit
     as intended).
   - **A control with a wrong hint** (`!no_such_column`) was rejected with `PGRST200`.
 
-  So the embed is valid. B12 still checks the page, signed in, after deploying.
+  So the embed is valid. After the deploy, B12 passed on production (signed in, a regenerated video).

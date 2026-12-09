@@ -68,7 +68,7 @@ behind each step have real-PostgreSQL tests (🗄 below); this checks that they 
   differently, the Bookmarks page's and the word's "Jump to this spot" / "Open source video" open the same spoken
   sentence, with "Saved from an earlier script version…" at the bottom. The bookmark button on the new script's
   sentence at the old number isn't lit, and bookmarking it keeps the old bookmark (both are in the Sentences tab).
-- [ ] B12. (After D4 is deployed, `.claude/saved-items-script-version-plan.md` §11.) The Mistakes page loads and
+- [x] B12. **Passed on production, 2026-12-09 (the owner).** (After D4 is deployed, `.claude/saved-items-script-version-plan.md` §11.) The Mistakes page loads and
   shows your mistakes. Then, on a video whose script you regenerated after making a mistake in it, the mistake's
   video link (and "Sentence N" in the round report's "Mistakes in this video") opens the sentence you typed, with
   "Saved from an earlier script version…" at the bottom.
