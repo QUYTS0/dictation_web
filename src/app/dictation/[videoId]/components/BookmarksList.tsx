@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Plus, StickyNote } from "lucide-react";
 import type { Bookmark } from "@/lib/types";
+import { isFromEarlierVersion, shownIndexOf, type ShownSentenceFields } from "@/lib/savedSentence";
 import { JumpToSpotButton, PANEL_CARD, PANEL_SMALL_BUTTON, PanelCardHeader, PanelRemoveButton } from "./PanelCard";
 
 /**
@@ -15,7 +16,8 @@ export function BookmarksList({
   onUpdateNote,
   onJump,
 }: {
-  items: Bookmark[];
+  /** Each with where it is in the script on screen (useBookmarks). */
+  items: (Bookmark & ShownSentenceFields)[];
   deletingId: string | null;
   onDelete: (id: string) => void;
   onUpdateNote: (id: string, note: string) => void;
@@ -37,10 +39,11 @@ export function BookmarksList({
   return (
     <div className="flex flex-col gap-2">
       {items.map((item) => {
-        const sentence = item.segment_index + 1;
+        const shownIndex = shownIndexOf(item);
+        const sentence = shownIndex + 1;
         return (
           <div key={item.id} className={PANEL_CARD}>
-            <PanelCardHeader segmentIndex={item.segment_index}>
+            <PanelCardHeader segmentIndex={shownIndex} fromEarlierVersion={isFromEarlierVersion(item)}>
               <PanelRemoveButton
                 label={`Remove bookmark for sentence ${sentence}`}
                 removingLabel={`Removing bookmark for sentence ${sentence}`}
@@ -98,7 +101,7 @@ export function BookmarksList({
                 )}
               </button>
             )}
-            <JumpToSpotButton segmentIndex={item.segment_index} onJump={onJump} />
+            <JumpToSpotButton segmentIndex={shownIndex} onJump={onJump} />
           </div>
         );
       })}

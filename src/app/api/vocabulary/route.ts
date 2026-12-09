@@ -6,6 +6,7 @@ import { translateText } from "@/lib/translate";
 import { lookupWordDetails } from "@/lib/dictionary";
 import { lookupWordImage } from "@/lib/image";
 import type { VocabularyItem, VocabularyRequest, VocabularyUpdateRequest } from "@/lib/types";
+import { resolveSaveVersion } from "@/lib/savedSentenceVersion";
 
 const VOCABULARY_TRANSLATION_LANGUAGE = "vi";
 
@@ -85,6 +86,7 @@ export async function POST(request: NextRequest) {
       note,
       canonicalForm,
       learningPattern,
+      transcriptId,
       translation: precomputedTranslation,
       translationSource: precomputedTranslationSource,
       phonetic: precomputedPhonetic,
@@ -122,6 +124,13 @@ export async function POST(request: NextRequest) {
     if (!user) {
       return NextResponse.json({ error: "Authentication required" }, { status: 401 });
     }
+
+    const checked = await resolveSaveVersion(supabase, videoId, segmentIndex, transcriptId);
+    if (!checked.ok) return NextResponse.json({ error: checked.error }, { status: checked.status });
+    // Written only when the client sent a version (migration 051): a re-save from an old tab keeps the stored one.
+    const versionPayload = checked.version
+      ? { transcript_id: checked.version.transcriptId, start_sec: checked.version.startSec }
+      : {};
 
     // The popover's live preview usually already fetched these — reuse them
     // instead of looking everything up again. Falls back to a fresh
@@ -171,6 +180,7 @@ export async function POST(request: NextRequest) {
 
     const basePayload = {
       ...dedupeFilter,
+      ...versionPayload,
       term: term.trim(),
       sentence_context: sentenceContext.trim(),
       note: note?.trim() || null,

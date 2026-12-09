@@ -1,6 +1,7 @@
 # Saved words and bookmarks remember their script version: plan
 
-Status: **proposed 2026-12-08, not built.** Build it only after the owner approves. Checked against `main` = 1c371e1.
+Status: **D1–D3 built 2026-12-08; migration `051` applied on production 2026-12-09; the code is not deployed yet** (approved with all three repair rules; D4 skipped).
+Checked against `main` = 1c371e1. **Deploy order** (§10): the dry run, then `051`, then the code.
 This closes the last learner-visible gap in `.claude/video-learning-management-plan.md` (§14.5, "jump to source can
 drift"). That plan put it off on purpose (§5.7).
 
@@ -222,3 +223,82 @@ After each step:
    the only sentence that has it, away from a link that today opens a sentence without it.
 3. **The notice line (§5):** keep it (recommended), or map silently?
 4. **D4, the Mistakes links:** include now, or later?
+
+## 10. Built (2026-12-08): what changed, and how to deploy
+
+**Deploy, in this order** (Supabase SQL editor, then the app):
+1. Run `supabase/checks/051_repair_dry_run.sql` (read-only) and look at the counts. `move` rows are exactly the words
+   `051` moves; everything else stays where it is.
+2. Apply `supabase/migrations/051_saved_items_script_version.sql`. It can be run again safely.
+3. `supabase/checks/migrations_applied.sql` now has a `051` row; it should say true.
+4. Deploy the code. Code before the migration would fail every save: saves send `transcript_id`, and the bookmark
+   dedupe filters on it.
+
+**Dry run on production by the owner, 2026-12-08:** 30 of the 43 move, and 13 stay. There are no collisions.
+
+| Rule | move | ambiguous | word still at number | no match |
+|---|---|---|---|---|
+| R1, same text | 12 | 0 | 0 | |
+| R2, merged or split | 10 | 1 | 2 | |
+| R3, the word | 8 | 4 | 1 | |
+| none | | | | 5 |
+
+- R2 and R3 move fewer than D0b's "up to 15" and "up to 10". R2 also needs the saved word in the sentence, and
+  rules that find 2+ sentences don't move the word.
+- **After `051`, run the dry run again.** It should have no `move` rows, and its other rows will have changed. The 12
+  R1 words are gone from the list. The 18 that R2 and R3 moved now show as "word still at number": R2 12, R3 9.
+  The rest are unchanged: ambiguous R2 1 and R3 4, and no match 5.
+  - This holds only if no one regenerates a script in between.
+  - The PGlite run checks the same thing.
+
+**`051` applied on production by the owner, 2026-12-09.** The dry run afterwards matched the prediction exactly: no
+`move` rows, "word still at number" R2 12 and R3 9, ambiguous R2 1 and R3 4, no match 5. In
+`migrations_applied.sql`, every row from `020` to `051` says true. The code is not deployed yet.
+
+**D1, the data:**
+- Migration `051`: the columns, the two bookmark indexes, the link by text and the repair (R1–R3).
+- The repair block is shared word for word with the dry run, and `savedItemsMigration.test.ts` keeps the two the
+  same. The first rule with **any** candidate decides, so 2+ candidates under R1 doesn't fall through to R2.
+- A word whose sentence at its own number still has the word stays put, as do collisions, including two words of one
+  learner moving onto the same sentence (the first one moves).
+- The types get optional `transcript_id` (both) and `start_sec` (words). They are optional because old tabs and
+  cached responses don't have them.
+
+**D2, saving:**
+- `resolveSaveVersion` (`src/lib/savedSentenceVersion.ts`) checks the version is this video's, with that sentence (one
+  query with an inner join), and takes `start_sec` from the script.
+- Bookmarks dedupe per version, and a version-less save matches only a version-less bookmark.
+- A word's version fields are written only when sent, so a re-save from an old tab keeps them.
+- Callers send the version on screen: the script popover's save, the bookmark button and the round report's Save
+  vocabulary (the round's own version).
+
+**D3, opening:**
+- `src/lib/savedSentence.ts`: `resolveSavedSentence` matches by `same` / `text` / `time` / `number`, and
+  `savedSentenceHref` builds the links.
+- The saved items are resolved once, in `useLessonCapture` and `useBookmarks`; cards, the word dialog, the bookmark
+  button and the deep link read `shownIndex`.
+- Two choices go further than §5–§6:
+  - **Text first, for any version:** an item from another version whose text is a sentence on screen counts as that
+    sentence (no line, the button lights).
+  - **Old bookmarks by time:** a version-less bookmark whose text is gone is found by its `start_sec` (bookmarks
+    always had one), not by its number.
+- A sentence's translation and highlights are used only for `same`/`text`, never for a sentence found by time.
+- The top bar's bookmark button now has `aria-pressed`. It's a toggle; only the phone sheet's had it.
+
+**Verified:**
+- **Migration on PGlite** (PostgreSQL in WebAssembly, in the scratch folder): all of `001`–`050` apply, with
+  `uuid_ossp` and a stand-in for the ICU collation that only `037`'s grading uses. On that schema, the dry run, `051`
+  and a second `051` pass 23 checks. These cover the counts, links, R1–R3, ambiguity and both kinds of collision,
+  re-runs, the bookmark indexes, RLS on the new columns and `on delete set null`.
+- **The same cases as a real-Postgres test**, `saved-items-script-version.integration.test.ts`. It's skipped here (no
+  `LOCALDB_ADMIN_URL`).
+- **Jest:**
+  - `savedSentence` (20 tests);
+  - the route tests (versions, 400s, old tabs);
+  - the cards, drawer and report save button;
+  - 4 practice-page tests (links, bookmark button).
+
+  The other-version bookmark test fails on the old hook.
+- **Headless:** J1/J2 in `DEVICE_CHECKLIST.md`. On the last commit, the link opened the wrong sentence, and the button
+  deleted the old bookmark.
+- Lint, the build and `npm test` pass.

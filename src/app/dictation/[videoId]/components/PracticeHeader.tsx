@@ -113,6 +113,7 @@ export function PracticeHeader({
             <button
               onClick={handleToggleCurrentBookmark}
               disabled={!currentSegment}
+              aria-pressed={!!currentSegment && bookmarkedSegmentIndexes.has(currentSegIdx)}
               className={clsx(
                 "tap hidden h-8 w-8 items-center justify-center rounded-lg border transition-colors disabled:cursor-not-allowed disabled:opacity-40 md:flex",
                 currentSegment && bookmarkedSegmentIndexes.has(currentSegIdx)

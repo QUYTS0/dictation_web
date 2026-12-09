@@ -527,6 +527,12 @@ export interface VocabularyItem {
    *  had one; never displayed as an empty heading when absent. */
   learning_pattern: string | null;
   sentence_context: string;
+  /** The script version `segment_index` belongs to (migration 051). Null or absent = unknown: saved before 051 and
+   *  not matched, or by an old tab. Resolve with `resolveSavedSentence` (src/lib/savedSentence.ts), never by the
+   *  number alone. */
+  transcript_id?: string | null;
+  /** Start time of the saved sentence in that version (051): opens the sentence at the same time in another version. */
+  start_sec?: number | null;
   note: string | null;
   translation: string | null;
   translation_language: string;
@@ -588,6 +594,9 @@ export interface VocabularyRequest {
   term: string;
   sentenceContext: string;
   note?: string;
+  /** The script version shown when saving (051). The server checks it belongs to the video and has this sentence,
+   *  and stores that sentence's start time. Omitted by old tabs: saved version-less, as before. */
+  transcriptId?: string;
   /** From the current highlight's canonicalForm/learningPattern, when the
    *  saved text was a recognized highlight — omitted (not sent) for a
    *  manual selection with no match. Omitted means "unknown", never treated
@@ -684,6 +693,10 @@ export interface Bookmark {
   segment_index: number;
   start_sec: number;
   sentence_text: string;
+  /** The script version `segment_index` belongs to (migration 051). Null or absent = unknown: saved before 051 and
+   *  not matched, or by an old tab. Resolve with `resolveSavedSentence` (src/lib/savedSentence.ts), never by the
+   *  number alone. */
+  transcript_id?: string | null;
   note: string | null;
   created_at: string;
 }
@@ -694,6 +707,8 @@ export interface BookmarkRequest {
   startSec: number;
   sentenceText: string;
   note?: string;
+  /** The script version shown when saving (051). The server checks it belongs to the video and has this sentence. */
+  transcriptId?: string;
 }
 
 // ---- Vocabulary spaced-repetition review ----

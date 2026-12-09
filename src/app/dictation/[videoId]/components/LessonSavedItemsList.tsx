@@ -3,6 +3,7 @@ import { StickyNote } from "lucide-react";
 import { VocabularyEditForm } from "@/components/VocabularyEditForm";
 import { canonicalFormDiffersFromSurface } from "@/lib/utils/vocabulary";
 import type { LessonSavedItem } from "../types";
+import { isFromEarlierVersion, shownIndexOf } from "@/lib/savedSentence";
 import { JumpToSpotButton, PANEL_CARD, PANEL_SMALL_BUTTON, PanelCardHeader, PanelRemoveButton } from "./PanelCard";
 
 /**
@@ -77,7 +78,7 @@ export function LessonSavedItemsList({
         const busy = deletingId === item.id || updatingId === item.id;
         return (
         <div key={item.id} className={PANEL_CARD}>
-          <PanelCardHeader segmentIndex={item.segment_index}>
+          <PanelCardHeader segmentIndex={shownIndexOf(item)} fromEarlierVersion={isFromEarlierVersion(item)}>
             {item.type === "phrase" && (
               <span className="rounded-full border border-[var(--border)] px-1.5 py-0.5 text-xs font-semibold text-[var(--text-muted)]">
                 Phrase
@@ -180,7 +181,7 @@ export function LessonSavedItemsList({
               />
             </div>
           )}
-          {onJump && <JumpToSpotButton segmentIndex={item.segment_index} onJump={onJump} />}
+          {onJump && <JumpToSpotButton segmentIndex={shownIndexOf(item)} onJump={onJump} />}
         </div>
         );
       })}

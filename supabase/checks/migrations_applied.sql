@@ -1,4 +1,4 @@
--- Which of migrations 020–050 are in this database (.claude/video-learning-management-plan.md, map of 2026-12-08).
+-- Which of migrations 020–051 are in this database (.claude/video-learning-management-plan.md, map of 2026-12-08).
 --
 -- READ-ONLY: it looks objects up in the catalogue; it never reads or changes app data. Run it in the Supabase
 -- SQL editor. One row per migration: the object that migration created (or, for 031 and 045, what it changed)
@@ -35,7 +35,8 @@ with checks(migration, marker, kind, obj, col) as (
     ('047', 'users.daily_goal_minutes', 'column', 'users', 'daily_goal_minutes'),
     ('048', 'fn_my_xp', 'function', 'fn_my_xp', null),
     ('049', 'achievement_tiers', 'table', 'achievement_tiers', null),
-    ('050', 'user_league_state', 'table', 'user_league_state', null)
+    ('050', 'user_league_state', 'table', 'user_league_state', null),
+    ('051', 'vocabulary_items.transcript_id', 'column', 'vocabulary_items', 'transcript_id')
 ),
 fns as (
   select p.proname, pg_get_functiondef(p.oid) as def

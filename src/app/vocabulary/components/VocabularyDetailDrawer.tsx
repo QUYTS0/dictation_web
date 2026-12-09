@@ -9,6 +9,7 @@ import type { VocabularyItem } from "@/lib/types";
 import { formatShortDate } from "@/lib/utils/time";
 import { VocabularyPronunciationButton } from "./VocabularyPronunciationButton";
 import { VocabularyStatusBadge } from "./VocabularyStatusBadge";
+import { savedSentenceHref } from "@/lib/savedSentence";
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
@@ -183,7 +184,7 @@ export function VocabularyDetailDrawer({
   if (!item) return null;
 
   const displayTerm = item.canonical_form ?? item.term;
-  const sourceHref = `/dictation/${item.video_id}?segment=${item.segment_index}`;
+  const sourceHref = savedSentenceHref(item.video_id, item);
   const lastReviewed = formatDate(item.last_reviewed_at);
   const nextReview = formatDate(item.next_review_at);
   // `next_review_at` is a NOT NULL column defaulted to now() at insert time

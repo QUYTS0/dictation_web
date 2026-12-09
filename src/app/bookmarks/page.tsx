@@ -14,6 +14,7 @@ import { usePersistedViewState } from "@/hooks/usePersistedViewState";
 import { useScrollRestoration } from "@/hooks/useScrollRestoration";
 import { useReveal } from "@/hooks/useReveal";
 import { PAGE_PADDING_CLASS, PAGE_WIDTH_CLASS } from "@/lib/layout/pageWidth";
+import { savedSentenceHref } from "@/lib/savedSentence";
 import {
   useBookmarksQuery,
   useDeleteBookmarkMutation,
@@ -326,7 +327,7 @@ function BookmarksPageContent() {
                           </div>
 
                           <div className="mt-auto">
-                            <Link href={`/dictation/${item.video_id}?segment=${item.segment_index}`} className={JUMP}>
+                            <Link href={savedSentenceHref(item.video_id, item)} className={JUMP}>
                               <Play size={14} aria-hidden="true" className="fill-current" />
                               Jump to this spot
                             </Link>

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import type { Bookmark, BookmarkRequest } from "@/lib/types";
+import { resolveSaveVersion } from "@/lib/savedSentenceVersion";
 
 export async function GET(request: NextRequest) {
   try {
@@ -54,7 +55,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const body: BookmarkRequest = await request.json();
-    const { videoId, segmentIndex, startSec, sentenceText, note } = body;
+    const { videoId, segmentIndex, startSec, sentenceText, note, transcriptId } = body;
 
     if (!videoId || typeof segmentIndex !== "number" || typeof startSec !== "number" || !sentenceText) {
       return NextResponse.json(
@@ -72,17 +73,23 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Authentication required" }, { status: 401 });
     }
 
+    const checked = await resolveSaveVersion(supabase, videoId, segmentIndex, transcriptId);
+    if (!checked.ok) return NextResponse.json({ error: checked.error }, { status: checked.status });
+    const version = checked.version;
+
+    // One bookmark per sentence per version (migration 051); a version-less save (an old tab) matches only a
+    // version-less bookmark, as before.
     const dedupeFilter = {
       user_id: user.id,
       video_id: videoId,
       segment_index: segmentIndex,
     };
 
-    const { data: existing, error: existingError } = await supabase
-      .from("bookmarks")
-      .select("id")
-      .match(dedupeFilter)
-      .maybeSingle();
+    const existingQuery = supabase.from("bookmarks").select("id").match(dedupeFilter);
+    const { data: existing, error: existingError } = await (version
+      ? existingQuery.eq("transcript_id", version.transcriptId)
+      : existingQuery.is("transcript_id", null)
+    ).maybeSingle();
 
     if (existingError) {
       console.error("[bookmarks] dedupe query error:", existingError);
@@ -91,7 +98,8 @@ export async function POST(request: NextRequest) {
 
     const payload = {
       ...dedupeFilter,
-      start_sec: startSec,
+      ...(version ? { transcript_id: version.transcriptId } : {}),
+      start_sec: version ? version.startSec : startSec,
       sentence_text: sentenceText.trim(),
       note: note?.trim() || null,
     };

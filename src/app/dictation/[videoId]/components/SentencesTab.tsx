@@ -1,6 +1,7 @@
 import { useId, type ReactNode } from "react";
 import { BookOpen, Bookmark as BookmarkIcon, type LucideIcon } from "lucide-react";
 import type { Bookmark } from "@/lib/types";
+import type { ShownSentenceFields } from "@/lib/savedSentence";
 import { LessonSavedItemsList } from "./LessonSavedItemsList";
 import { BookmarksList } from "./BookmarksList";
 import type { LessonSavedItem } from "../types";
@@ -78,7 +79,7 @@ export function SentencesTab({
   ) => void;
   learningError: string | null;
   learningErrorRetry: (() => void) | null;
-  bookmarks: Bookmark[];
+  bookmarks: (Bookmark & ShownSentenceFields)[];
   bookmarksLoading: boolean;
   bookmarksError: string | null;
   bookmarksErrorRetry: (() => void) | null;

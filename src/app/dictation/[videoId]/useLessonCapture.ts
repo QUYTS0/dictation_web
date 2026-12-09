@@ -15,6 +15,7 @@ import {
   getSelectedTranscriptText,
 } from "./helpers";
 import type { LessonItemType, LessonSavedItem, ScriptSelectionPopoverState } from "./types";
+import { withShownSentence } from "@/lib/savedSentence";
 
 interface UseLessonCaptureOptions {
   videoId: string;
@@ -214,12 +215,17 @@ export function useLessonCapture({
   // DELETE is now in flight (learningDeletingId) — without the second check,
   // the item would flash back into the list for the moment between the
   // grace period ending and the fetch actually resolving.
+  // Each with where it is in the script on screen (`shownIndex`), which may be another version than the one it was
+  // saved on (.claude/saved-items-script-version-plan.md §5).
   const lessonSavedInCurrentVideo = useMemo(
     () =>
-      learningItems.filter(
-        (item) => item.video_id === videoId && item.id !== pendingDeleteId && item.id !== learningDeletingId
+      withShownSentence(
+        learningItems.filter(
+          (item) => item.video_id === videoId && item.id !== pendingDeleteId && item.id !== learningDeletingId
+        ),
+        segments
       ),
-    [learningItems, videoId, pendingDeleteId, learningDeletingId]
+    [learningItems, videoId, pendingDeleteId, learningDeletingId, segments]
   );
   const pendingDeleteItem = useMemo(
     () => (pendingDeleteId ? (learningItems.find((item) => item.id === pendingDeleteId) ?? null) : null),
@@ -302,6 +308,8 @@ export function useLessonCapture({
           body: JSON.stringify({
             videoId,
             segmentIndex,
+            // The version on screen, so the word keeps pointing at this sentence after a regeneration (051).
+            transcriptId: segmentsByIndex.get(segmentIndex)?.transcript_id,
             term: trimmedText,
             sentenceContext,
             note: saveNote || undefined,
@@ -382,7 +390,7 @@ export function useLessonCapture({
           });
       });
     },
-    [clearLearningNoteInputs, clearScriptSelection, onAfterSave, queryClient, requireAuth, user?.id, videoId]
+    [clearLearningNoteInputs, clearScriptSelection, onAfterSave, queryClient, requireAuth, segmentsByIndex, user?.id, videoId]
   );
   useEffect(() => {
     saveLessonCaptureAtSegmentRef.current = saveLessonCaptureAtSegment;

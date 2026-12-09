@@ -148,3 +148,61 @@ describe("POST /api/vocabulary (save)", () => {
     expect(body.item.audio_url).toBeNull();
   });
 });
+
+describe("POST /api/vocabulary with a script version (migration 051)", () => {
+  const VERSION = "7d1f4c2a-1b2c-4d5e-8f90-123456789abc";
+
+  /** transcript_segments answers the version check; vocabulary_items is the save (an existing row when given). */
+  function setup({ sentence, existing = null }: { sentence: { start_sec: number } | null; existing?: { id: string } | null }) {
+    const segments: Record<string, jest.Mock> = {};
+    segments.select = jest.fn(() => segments);
+    segments.eq = jest.fn(() => segments);
+    segments.maybeSingle = jest.fn(() => Promise.resolve({ data: sentence, error: null }));
+    const save = makeSaveBuilder();
+    if (existing) {
+      save.maybeSingle = jest.fn(() => Promise.resolve({ data: existing, error: null }));
+      save.update = jest.fn(() => save);
+      save.single = jest.fn(() => Promise.resolve({ data: { id: existing.id, ...save.update.mock.calls[0][0] }, error: null }));
+    }
+    fromMock.mockImplementation((table: string) => (table === "transcript_segments" ? segments : save));
+    return { segments, save };
+  }
+
+  it("stores the version and the script's start time of that sentence", async () => {
+    const { segments, save } = setup({ sentence: { start_sec: 7.25 } });
+    const res = await POST(makeRequest({ ...baseBody, segmentIndex: 3, transcriptId: VERSION }));
+    expect(res.status).toBe(200);
+    expect(segments.eq.mock.calls).toEqual([
+      ["transcript_id", VERSION],
+      ["segment_index", 3],
+      ["transcripts.youtube_video_id", "v1"],
+    ]);
+    expect(save.insert).toHaveBeenCalledWith(expect.objectContaining({ transcript_id: VERSION, start_sec: 7.25, segment_index: 3 }));
+  });
+
+  it("without a version (an old tab): no version fields, so a re-save keeps the stored ones", async () => {
+    const { segments, save } = setup({ sentence: null, existing: { id: "item-1" } });
+    const res = await POST(makeRequest(baseBody));
+    expect(res.status).toBe(200);
+    expect(segments.select).not.toHaveBeenCalled();
+    const payload = save.update.mock.calls[0][0];
+    expect(payload).not.toHaveProperty("transcript_id");
+    expect(payload).not.toHaveProperty("start_sec");
+  });
+
+  it("saving the same word again with a version moves it to that version", async () => {
+    const { save } = setup({ sentence: { start_sec: 2 }, existing: { id: "item-1" } });
+    const res = await POST(makeRequest({ ...baseBody, transcriptId: VERSION }));
+    expect(res.status).toBe(200);
+    expect(save.update).toHaveBeenCalledWith(expect.objectContaining({ transcript_id: VERSION, start_sec: 2 }));
+  });
+
+  it("another video's version, or one without that sentence: 400 before any lookup or save", async () => {
+    const { save } = setup({ sentence: null });
+    const res = await POST(makeRequest({ ...baseBody, transcriptId: VERSION }));
+    expect(res.status).toBe(400);
+    expect(mockTranslateText).not.toHaveBeenCalled();
+    expect(mockLookupWordDetails).not.toHaveBeenCalled();
+    expect(save.insert).not.toHaveBeenCalled();
+  });
+});

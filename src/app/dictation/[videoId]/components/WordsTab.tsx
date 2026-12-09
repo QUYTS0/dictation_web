@@ -6,6 +6,7 @@ import { VocabularyListItem } from "./VocabularyListItem";
 import { VocabularyDetailDialog } from "./VocabularyDetailDialog";
 import { filterVocabularyItems, resolveVocabularyHighlightMeta, type VocabularyTypeFilter } from "../helpers";
 import type { LessonSavedItem } from "../types";
+import { sameSentenceIndexOf } from "@/lib/savedSentence";
 
 const TYPE_FILTERS: Array<{ id: VocabularyTypeFilter; label: string }> = [
   { id: "all", label: "All" },
@@ -216,7 +217,11 @@ export function WordsTab({
       <VocabularyDetailDialog
         item={selectedItem}
         highlightMeta={selectedItem ? resolveMeta(selectedItem) : {}}
-        sentenceTranslation={selectedItem ? translationBySegmentIndex.get(selectedItem.segment_index) : undefined}
+        sentenceTranslation={(() => {
+          // Only the saved sentence's own translation: not the one of a sentence found by time or by number.
+          const index = selectedItem ? sameSentenceIndexOf(selectedItem) : undefined;
+          return index === undefined ? undefined : translationBySegmentIndex.get(index);
+        })()}
         onClose={() => onSelectedIdChange(null)}
         onDelete={onDelete}
         onUpdate={onUpdate}

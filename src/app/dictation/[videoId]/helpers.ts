@@ -2,6 +2,7 @@ import type { DiffToken, VocabHighlightPhrase, VocabularyItem } from "@/lib/type
 import { inferVocabularyItemKind } from "@/lib/utils/vocabulary";
 import type { ComparedToken, LessonItemType, LessonSavedItem } from "./types";
 import { POPOVER_VIEWPORT_EDGE_PX } from "./constants";
+import { sameSentenceIndexOf } from "@/lib/savedSentence";
 
 /**
  * A popover is centred on x (its CSS moves it left by half its width). Where to centre it so all of it stays on
@@ -370,14 +371,16 @@ export function filterVocabularyItems(
  * missing field on an otherwise-populated row can't blank out the other.
  */
 export function resolveVocabularyHighlightMeta(
-  item: Pick<LessonSavedItem, "segment_index" | "term" | "canonical_form" | "learning_pattern">,
+  item: Pick<LessonSavedItem, "segment_index" | "term" | "canonical_form" | "learning_pattern" | "shownIndex" | "shownMatch">,
   phrasesBySegmentIndex: Map<number, VocabHighlightPhrase[]>
 ): VocabularyHighlightMeta {
   const needsCanonicalForm = !item.canonical_form;
   const needsLearningPattern = !item.learning_pattern;
+  // The highlights of the saved sentence itself, on screen; none when it was found only by time or by number.
+  const index = sameSentenceIndexOf(item);
   const match =
-    needsCanonicalForm || needsLearningPattern
-      ? findHighlightPhrase(phrasesBySegmentIndex.get(item.segment_index), item.term)
+    (needsCanonicalForm || needsLearningPattern) && index !== undefined
+      ? findHighlightPhrase(phrasesBySegmentIndex.get(index), item.term)
       : undefined;
   return {
     canonicalForm: item.canonical_form ?? match?.canonicalForm,

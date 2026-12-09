@@ -70,7 +70,7 @@ import { ReadyCard, RoundEndBar } from "./components/ReadyCard";
 import { ScriptReplaceConfirm, TranscriptFailedCard, type ScriptConfirm } from "./components/TranscriptFailedCard";
 import { ContinuationBlockedNotice } from "./components/ContinuationBlockedNotice";
 import { PhraseHoverPreview, ScriptSelectionPopover } from "./components/ScriptSelectionPopover";
-import { MobileScoreNotice, ReplayTip, ShadowingFirstRunTip, UndoRemoveToast } from "./components/PracticeNotices";
+import { EarlierVersionNotice, MobileScoreNotice, ReplayTip, ShadowingFirstRunTip, UndoRemoveToast } from "./components/PracticeNotices";
 import { useNewRoundFlow } from "./useNewRoundFlow";
 import { roundMenuModel, type PendingLocalWork } from "@/lib/practice/roundMenu";
 import { ScriptVersionsDialog } from "./components/ScriptVersionsDialog";
@@ -808,7 +808,7 @@ export default function DictationPage({ params }: PageProps) {
     toggleBookmark,
     deleteBookmark,
     updateBookmarkNote,
-  } = useBookmarks(videoId, user);
+  } = useBookmarks(videoId, user, segments);
 
   const {
     translationBySegmentIndex,
@@ -836,7 +836,7 @@ export default function DictationPage({ params }: PageProps) {
     enabled: rightPanelTab === "script",
   });
 
-  useSegmentDeepLink({ resumeLoading, resumeState, uxState, segments, jumpToSegment });
+  const { earlierVersionNotice } = useSegmentDeepLink({ resumeLoading, resumeState, uxState, segments, jumpToSegment });
 
   const handleRegenerateClick = useCallback(() => {
     if (regenerating) return;
@@ -1683,6 +1683,7 @@ export default function DictationPage({ params }: PageProps) {
       <UndoRemoveToast pendingDeleteItem={pendingDeleteItem} undoDeleteLessonCapture={undoDeleteLessonCapture} />
 
       <MobileScoreNotice mobileEvalNotice={mobileEvalNotice} handleOpenEvaluationDetails={handleOpenEvaluationDetails} />
+      <EarlierVersionNotice show={earlierVersionNotice} />
     </div>
   );
 }

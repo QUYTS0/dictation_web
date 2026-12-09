@@ -1434,6 +1434,9 @@ describe("parts the split moves (.claude/practice-page-split-plan.md, step 0)", 
       fireEvent.click(within(again).getByRole("button", { name: /Word/ }));
       await waitFor(() => expect(calls.some((c) => c.method === "POST" && c.path === "/api/vocabulary")).toBe(true));
       expect((calls.find((c) => c.method === "POST" && c.path === "/api/vocabulary")!.body as { term: string }).term).toBe("Sentence");
+      // Both saves carry the script version on screen (migration 051).
+      expect(calls.find((c) => c.method === "POST" && c.path === "/api/vocabulary")!.body).toMatchObject({ transcriptId: "rev-A" });
+      expect(calls.find((c) => c.method === "POST" && c.path === "/api/bookmarks")!.body).toMatchObject({ transcriptId: "rev-A" });
     });
 
     it("a word already saved says so", async () => {
@@ -1633,5 +1636,93 @@ describe("parts the split moves (.claude/practice-page-split-plan.md, step 0)", 
       runTimeout(timers, 6000);
       await waitFor(() => expect(screen.queryByText(/Pronunciation score: 81/)).not.toBeInTheDocument());
     });
+  });
+});
+
+describe("saved sentences remember their script version (.claude/saved-items-script-version-plan.md, D3)", () => {
+  const NO_ROUND: ResumeSessionResponse = { lastMode: null, session: null };
+  const NOTICE = /Saved from an earlier script version\. Showing the sentence at the same time in the video\./;
+  /** The top bar's bookmark button (a toggle: aria-pressed). */
+  const bookmarkButton = () => screen.getByRole("button", { name: "Bookmark this sentence" });
+  const openAt = async (url: string) => {
+    window.history.pushState({}, "", url);
+    resume = NO_ROUND;
+    await renderPage();
+  };
+  afterEach(() => window.history.pushState({}, "", "/"));
+
+  /** The bookmarks GET answers `items`; a POST answers the saved row, as the real route does. */
+  const serveBookmarks = (items: Record<string, unknown>[]) => {
+    routeOverride = (path, method, body) => {
+      if (!path.startsWith("/api/bookmarks")) return null;
+      if (method === "GET") return json({ items });
+      if (method === "POST") {
+        const b = body as { videoId: string; segmentIndex: number; startSec: number; sentenceText: string; transcriptId?: string };
+        return json({
+          item: {
+            id: "bm-new",
+            user_id: "u",
+            video_id: b.videoId,
+            segment_index: b.segmentIndex,
+            start_sec: b.startSec,
+            sentence_text: b.sentenceText,
+            transcript_id: b.transcriptId ?? null,
+            note: null,
+            created_at: "2026-12-08T00:00:00Z",
+          },
+        });
+      }
+      return json({ success: true });
+    };
+  };
+  const bookmark = (over: Record<string, unknown>) => ({
+    id: "bm-1",
+    user_id: "u",
+    video_id: "vid1",
+    note: null,
+    created_at: "2026-12-01T00:00:00Z",
+    ...over,
+  });
+
+  it("a link saved on another version opens the sentence at its saved time, and says so", async () => {
+    // Saved at 4.1s on rev-OLD; in rev-A (on screen) 4-6s is sentence 3 (index 2), whatever its old number.
+    await openAt("/dictation/vid1?segment=0&rev=rev-OLD&t=4.1");
+    await waitFor(() => expect(screen.getAllByText("3/4").length).toBeGreaterThan(0));
+    expect(await screen.findByText(NOTICE)).toHaveAttribute("role", "status");
+  });
+
+  it("a link saved on the version on screen opens its own number, with no notice", async () => {
+    await openAt("/dictation/vid1?segment=1&rev=rev-A&t=6");
+    await waitFor(() => expect(screen.getAllByText("2/4").length).toBeGreaterThan(0));
+    expect(screen.queryByText(NOTICE)).not.toBeInTheDocument();
+  });
+
+  it("another version's bookmark at the same number doesn't light the button, and bookmarking keeps it", async () => {
+    serveBookmarks([bookmark({ id: "bm-old", segment_index: 1, start_sec: 0.5, sentence_text: "An old sentence.", transcript_id: "rev-OLD" })]);
+    await openAt("/dictation/vid1?segment=1");
+    await waitFor(() => expect(screen.getAllByText("2/4").length).toBeGreaterThan(0));
+    await waitFor(() => expect(calls.some((c) => c.method === "GET" && c.path === "/api/bookmarks")).toBe(true));
+    expect(bookmarkButton()).toHaveAttribute("aria-pressed", "false");
+
+    fireEvent.click(bookmarkButton());
+    await waitFor(() => expect(writesTo("/api/bookmarks")).toHaveLength(1));
+    expect(writesTo("/api/bookmarks")[0]).toMatchObject({
+      method: "POST",
+      body: { videoId: "vid1", segmentIndex: 1, sentenceText: "Sentence 1.", transcriptId: "rev-A" },
+    });
+    await waitFor(() => expect(bookmarkButton()).toHaveAttribute("aria-pressed", "true"));
+  });
+
+  it("a bookmark of the version on screen, or an old one with the same text, lights the button; tapping removes that one", async () => {
+    serveBookmarks([
+      bookmark({ id: "bm-a", segment_index: 1, start_sec: 2, sentence_text: "Sentence 1.", transcript_id: "rev-A" }),
+      bookmark({ id: "bm-legacy", segment_index: 2, start_sec: 4, sentence_text: "sentence  2.", transcript_id: null }),
+    ]);
+    await openAt("/dictation/vid1?segment=1");
+    await waitFor(() => expect(bookmarkButton()).toHaveAttribute("aria-pressed", "true"));
+    fireEvent.click(bookmarkButton());
+    await waitFor(() => expect(writesTo("/api/bookmarks")).toHaveLength(1));
+    expect(writesTo("/api/bookmarks")[0].method).toBe("DELETE");
+    expect(calls.find((c) => c.method === "DELETE")).toBeDefined();
   });
 });

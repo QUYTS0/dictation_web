@@ -44,8 +44,9 @@ const ITEMS: BookmarkWithVideo[] = [
     user_id: "user-1",
     video_id: "vid-2",
     segment_index: 0,
-    start_sec: 0,
+    start_sec: 3.5,
     sentence_text: "Hello there.",
+    transcript_id: "rev-b",
     note: null,
     created_at: "2026-12-02T10:00:00Z",
     videoTitle: "Hello video",
@@ -88,5 +89,16 @@ describe("a bookmark's card", () => {
     const add = screen.getByRole("button", { name: "Add note" });
     expect(add.querySelector("svg")).not.toBeNull();
     for (const card of [note, add]) expect(within(card.parentElement!).queryByText(/📝|\+ Add note/)).toBeNull();
+  });
+});
+
+describe("a bookmark's link and its script version (.claude/saved-items-script-version-plan.md §5)", () => {
+  it("a bookmark with a version links with it and its start time; an old one keeps the old link", async () => {
+    renderPage();
+    const links = await screen.findAllByRole("link", { name: "Jump to this spot" });
+    expect(links.map((l) => l.getAttribute("href")).sort()).toEqual([
+      "/dictation/vid-1?segment=4",
+      "/dictation/vid-2?segment=0&rev=rev-b&t=3.5",
+    ]);
   });
 });

@@ -13,10 +13,25 @@ export const PANEL_CARD = "flex flex-col gap-2 rounded-xl border border-[var(--b
 export const PANEL_SMALL_BUTTON =
   "tap inline-flex min-h-8 items-center justify-center rounded-lg border border-[var(--border)] px-2.5 text-xs font-semibold text-[var(--text-muted)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent)] disabled:opacity-40";
 
-export function PanelCardHeader({ segmentIndex, children }: { segmentIndex: number; children: ReactNode }) {
+/**
+ * `fromEarlierVersion`: the item was saved on another script version, and `segmentIndex` is the sentence at the same
+ * time in this one (.claude/saved-items-script-version-plan.md §5), so the card says so under its number.
+ */
+export function PanelCardHeader({
+  segmentIndex,
+  fromEarlierVersion = false,
+  children,
+}: {
+  segmentIndex: number;
+  fromEarlierVersion?: boolean;
+  children: ReactNode;
+}) {
   return (
     <div className="flex items-center justify-between gap-2">
-      <p className="text-xs font-semibold text-[var(--text-muted)]">Sentence {segmentIndex + 1}</p>
+      <div className="min-w-0">
+        <p className="text-xs font-semibold text-[var(--text-muted)]">Sentence {segmentIndex + 1}</p>
+        {fromEarlierVersion && <p className="text-xs text-[var(--text-faint)]">Saved from an earlier script version</p>}
+      </div>
       <div className="flex items-center gap-1.5">{children}</div>
     </div>
   );

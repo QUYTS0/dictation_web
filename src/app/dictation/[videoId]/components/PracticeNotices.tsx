@@ -148,3 +148,27 @@ export function MobileScoreNotice({
     </AnimatePresence>
   );
 }
+
+/**
+ * After a saved sentence's link opened the sentence at the same time in another script version (useSegmentDeepLink):
+ * says so for a few seconds (.claude/saved-items-script-version-plan.md §5). Nothing to dismiss.
+ */
+export function EarlierVersionNotice({ show }: { show: boolean }) {
+  return (
+    <AnimatePresence>
+      {show && (
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 8 }}
+          transition={{ duration: 0.15 }}
+          role="status"
+          aria-live="polite"
+          className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 mx-auto w-fit max-w-sm rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-2 text-center text-xs font-medium text-[var(--text)] shadow-xl"
+        >
+          Saved from an earlier script version. Showing the sentence at the same time in the video.
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}

@@ -9,6 +9,7 @@ import { ReportDialogShell } from "./ReportDialogShell";
 import { VocabularyImageLightbox } from "./VocabularyImageLightbox";
 import { splitSentenceForHighlight, type VocabularyHighlightMeta } from "../helpers";
 import type { LessonSavedItem } from "../types";
+import { isFromEarlierVersion, shownIndexOf } from "@/lib/savedSentence";
 
 type ImageLoadState = "loading" | "loaded" | "error";
 
@@ -628,11 +629,14 @@ export function VocabularyDetailDialog({
                     <p className="text-base text-[var(--text-muted)]">{sentenceTranslation}</p>
                   )}
                   <div className="flex items-center gap-1 text-xs text-[var(--text-faint)]">
-                    <span>Sentence {displayItem.segment_index + 1}</span>
+                    <span>
+                      Sentence {shownIndexOf(displayItem) + 1}
+                      {isFromEarlierVersion(displayItem) && " (saved from an earlier script version)"}
+                    </span>
                     <span aria-hidden="true">·</span>
                     <button
                       type="button"
-                      onClick={() => onSeekToSegment(displayItem.segment_index)}
+                      onClick={() => onSeekToSegment(shownIndexOf(displayItem))}
                       className="tap font-semibold text-[var(--accent)] hover:underline"
                     >
                       View in video

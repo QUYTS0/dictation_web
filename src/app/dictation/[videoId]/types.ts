@@ -1,4 +1,5 @@
 import type { DiffToken, VocabularyItem } from "@/lib/types";
+import type { ShownSentenceFields } from "@/lib/savedSentence";
 
 export interface MistakeRecord {
   segIdx: number;
@@ -24,7 +25,8 @@ export interface SubtitleVisibilityState {
   translation: SubtitleVisibility;
 }
 
-export type LessonSavedItem = VocabularyItem & { type: LessonItemType };
+/** A saved item of this video; `shownIndex`/`shownMatch`: where it is in the script on screen (src/lib/savedSentence.ts). */
+export type LessonSavedItem = VocabularyItem & { type: LessonItemType } & ShownSentenceFields;
 
 export interface CompletedSentenceReview {
   segmentIndex: number;

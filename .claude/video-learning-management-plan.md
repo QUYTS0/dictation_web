@@ -63,7 +63,7 @@ leagues).
 **Accepted limitations (§14.5), still true:**
 - A saved word or bookmark has no link to a script version (no `transcript_id`; no migration since has added one). Its
   "jump to source" can point at the wrong sentence after the script is regenerated. This is the one a learner can notice.
-  **Plan written 2026-12-08, not built:** `.claude/saved-items-script-version-plan.md` (migration `051`, steps D0-D4).
+  **Built 2026-12-08 (D1–D3); `051` applied on production 2026-12-09; the code is not deployed yet:** `.claude/saved-items-script-version-plan.md`.
 - Azure's quota is global and approximate.
 - `videos.title` and `duration_sec` are often empty.
 - Legacy rounds keep their "unverified" label.

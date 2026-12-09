@@ -17,6 +17,7 @@ import type {
 } from "../types";
 import type { ShadowingRoundSummary } from "../useShadowingEvaluations";
 import type { PracticeQuotaState } from "../usePracticeEvaluation";
+import type { ShownSentenceFields } from "@/lib/savedSentence";
 
 type EvaluationTabStatus = "idle" | "processing" | "completed" | "failed";
 
@@ -227,7 +228,7 @@ export function RightPanelTabs({
       definition: string;
     }
   ) => void;
-  bookmarks: Bookmark[];
+  bookmarks: (Bookmark & ShownSentenceFields)[];
   bookmarksLoading: boolean;
   bookmarksError: string | null;
   bookmarksErrorRetry: (() => void) | null;

@@ -271,7 +271,7 @@ function RoundResults({ sessionId }: { sessionId: string }) {
                           </label>
                         )}
                         {sentence.text && (
-                          <VocabularySaveButton videoId={data.session.videoId} segmentIndex={sentence.segmentIndex} sentenceContext={sentence.text} />
+                          <VocabularySaveButton videoId={data.session.videoId} segmentIndex={sentence.segmentIndex} sentenceContext={sentence.text} transcriptId={data.round.round.transcriptId} />
                         )}
                       </>
                     );

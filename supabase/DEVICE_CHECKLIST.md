@@ -63,6 +63,11 @@ behind each step have real-PostgreSQL tests (🗄 below); this checks that they 
   "Kept — a practice round uses it" and "Used by your round N" while your round uses it.
 - [ ] B9. Sign out and in as another account → none of the first account's videos, filters or reports appear.
 - [ ] B10. (Only if you still have one.) A legacy "Completed earlier (unverified)" round's report opens with that label.
+- [ ] B11. (After migration 051, `.claude/saved-items-script-version-plan.md`.) On a video with no round in progress,
+  save a word and bookmark a sentence, then Settings → Regenerate script. If the new script splits sentences
+  differently, the Bookmarks page's and the word's "Jump to this spot" / "Open source video" open the same spoken
+  sentence, with "Saved from an earlier script version…" at the bottom. The bookmark button on the new script's
+  sentence at the old number isn't lit, and bookmarking it keeps the old bookmark (both are in the Sentences tab).
 
 **C. Azure (optional: each costs a pronunciation evaluation).** The hook tests cover the same paths.
 
@@ -211,3 +216,12 @@ round's report with "Viewing round", "Study sessions" and "Mistakes in this vide
 | `L2` | Remove: the dialog says rounds, answers, recordings, reports and listening progress are kept; exactly one `DELETE`; the card goes. |
 | `H1` | `/history?errorType=missing_word` → `/mistakes?errorType=missing_word`, and the list asks for that filter. |
 | `M1` | Mistakes: two "Load more" presses → 23 rows, none repeated. |
+
+Added with migration 051 (`.claude/saved-items-script-version-plan.md`, D3), the same day, 3 of 3 passed. One bookmark
+saved on an older script version at sentence 6, whose sentence started at 37.9 s, which is sentence 10 in the version
+on screen:
+
+| Id | What it checks |
+|---|---|
+| `J1-390`, `J1-1280` | Bookmarks page → Jump to this spot: the link carries `rev` and `t`; the practice page opens at 10/30 with "Saved from an earlier script version…". On the last commit it opened 6/30, with no line. |
+| `J2-1280` | Practice page, round at sentence 6: the bookmark button isn't lit; the Sentences tab card says "Sentence 10 · Saved from an earlier script version"; the button sends one `POST` with the version on screen and lights up. On the last commit the button was lit, and tapping it sent `DELETE` for the old bookmark. |

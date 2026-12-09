@@ -11,12 +11,15 @@ interface VocabularySaveButtonProps {
   videoId: string;
   segmentIndex: number;
   sentenceContext: string;
+  /** The script version the sentence is from (the round's own, on a round report): stored with the word (051). */
+  transcriptId?: string | null;
 }
 
 export default function VocabularySaveButton({
   videoId,
   segmentIndex,
   sentenceContext,
+  transcriptId,
 }: VocabularySaveButtonProps) {
   const requireAuth = useRequireAuth();
   const { user } = useAuth();
@@ -39,6 +42,7 @@ export default function VocabularySaveButton({
         body: JSON.stringify({
           videoId,
           segmentIndex,
+          transcriptId: transcriptId ?? undefined,
           term,
           sentenceContext,
           note,
