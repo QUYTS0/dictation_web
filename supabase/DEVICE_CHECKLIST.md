@@ -63,11 +63,15 @@ behind each step have real-PostgreSQL tests (🗄 below); this checks that they 
   "Kept — a practice round uses it" and "Used by your round N" while your round uses it.
 - [ ] B9. Sign out and in as another account → none of the first account's videos, filters or reports appear.
 - [ ] B10. (Only if you still have one.) A legacy "Completed earlier (unverified)" round's report opens with that label.
-- [ ] B11. (After migration 051, `.claude/saved-items-script-version-plan.md`.) On a video with no round in progress,
+- [x] B11. **Passed on production, 2026-12-09 (the owner).** (After migration 051, `.claude/saved-items-script-version-plan.md`.) On a video with no round in progress,
   save a word and bookmark a sentence, then Settings → Regenerate script. If the new script splits sentences
   differently, the Bookmarks page's and the word's "Jump to this spot" / "Open source video" open the same spoken
   sentence, with "Saved from an earlier script version…" at the bottom. The bookmark button on the new script's
   sentence at the old number isn't lit, and bookmarking it keeps the old bookmark (both are in the Sentences tab).
+- [ ] B12. (After D4 is deployed, `.claude/saved-items-script-version-plan.md` §11.) The Mistakes page loads and
+  shows your mistakes. Then, on a video whose script you regenerated after making a mistake in it, the mistake's
+  video link (and "Sentence N" in the round report's "Mistakes in this video") opens the sentence you typed, with
+  "Saved from an earlier script version…" at the bottom.
 
 **C. Azure (optional: each costs a pronunciation evaluation).** The hook tests cover the same paths.
 
@@ -225,3 +229,10 @@ on screen:
 |---|---|
 | `J1-390`, `J1-1280` | Bookmarks page → Jump to this spot: the link carries `rev` and `t`; the practice page opens at 10/30 with "Saved from an earlier script version…". On the last commit it opened 6/30, with no line. |
 | `J2-1280` | Practice page, round at sentence 6: the bookmark button isn't lit; the Sentences tab card says "Sentence 10 · Saved from an earlier script version"; the button sends one `POST` with the version on screen and lights up. On the last commit the button was lit, and tapping it sent `DELETE` for the old bookmark. |
+
+Added with D4 (the Mistakes links), 2026-12-09, 2 of 2 passed. The same old sentence, as a wrong answer typed on the
+older version:
+
+| Id | What it checks |
+|---|---|
+| `J3-390`, `J3-1280` | Mistakes page → the mistake's video link: it carries `rev` and `t`; the practice page opens at 10/30 with "Saved from an earlier script version…". On the last commit (8f06c4d) the link was `?segment=5` and opened 6/30, with no line. |

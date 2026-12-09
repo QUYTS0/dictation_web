@@ -6,6 +6,7 @@ import { Badge } from "@/components/Badge";
 import { Skeleton, SkeletonLine } from "@/components/Skeleton";
 import { errorTypeLabel } from "@/lib/constants/errorTypes";
 import type { MistakeItem } from "@/lib/queries/historyMistakes";
+import { savedSentenceHref } from "@/lib/savedSentence";
 import { markMistake, type MarkedWord } from "@/lib/utils/text";
 import { formatShortDate } from "@/lib/utils/time";
 
@@ -44,15 +45,25 @@ function Words({ words, Mark }: { words: MarkedWord[]; Mark: "mark" | "del" }) {
  * that sentence in it), the date, the mistake's type and the sentence's
  * number; then the sentence with what was missed or wrong marked, and the
  * answer with the words that weren't in the sentence struck through.
+ *
+ * The link carries the answer's script version and start time when known
+ * (.claude/saved-items-script-version-plan.md, D4), so it opens the sentence
+ * that was typed even after a regeneration. "Sentence N" stays the number in
+ * that version: it's history.
  */
 export function MistakeCard({ item, showVideo = true }: { item: MistakeItem; showVideo?: boolean }) {
   const { expected, typed } = markMistake(item.expectedText, item.userText);
+  const href = savedSentenceHref(item.videoId, {
+    segment_index: item.segmentIndex,
+    transcript_id: item.transcriptId,
+    start_sec: item.startSec,
+  });
   return (
     <article data-testid={`mistake-${item.id}`} className={CARD}>
       <div className="flex items-start justify-between gap-3">
         {showVideo ? (
           <Link
-            href={`/dictation/${item.videoId}?segment=${item.segmentIndex}`}
+            href={href}
             className="tap min-w-0 text-sm font-semibold text-primary-600 hover:underline"
           >
             {/* Cut inside the link, so the cut doesn't clip the link's own touch area. */}
@@ -60,7 +71,7 @@ export function MistakeCard({ item, showVideo = true }: { item: MistakeItem; sho
           </Link>
         ) : (
           <Link
-            href={`/dictation/${item.videoId}?segment=${item.segmentIndex}`}
+            href={href}
             className="tap text-sm font-semibold text-primary-600 hover:underline"
           >
             Sentence {item.segmentIndex + 1}

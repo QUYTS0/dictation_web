@@ -1,6 +1,6 @@
 # Saved words and bookmarks remember their script version: plan
 
-Status: **D1–D3 built 2026-12-08; migration `051` applied on production 2026-12-09; the code is not deployed yet** (approved with all three repair rules; D4 skipped).
+Status: **D1–D3 deployed 2026-12-09 (8f06c4d), after migration `051`; B11 passes on production. D4 built 2026-12-09, not committed or deployed (§11).**
 Checked against `main` = 1c371e1. **Deploy order** (§10): the dry run, then `051`, then the code.
 This closes the last learner-visible gap in `.claude/video-learning-management-plan.md` (§14.5, "jump to source can
 drift"). That plan put it off on purpose (§5.7).
@@ -253,7 +253,8 @@ After each step:
 
 **`051` applied on production by the owner, 2026-12-09.** The dry run afterwards matched the prediction exactly: no
 `move` rows, "word still at number" R2 12 and R3 9, ambiguous R2 1 and R3 4, no match 5. In
-`migrations_applied.sql`, every row from `020` to `051` says true. The code is not deployed yet.
+`migrations_applied.sql`, every row from `020` to `051` says true. The code (8f06c4d) was deployed the same day,
+and `DEVICE_CHECKLIST.md` B11 passes on production. D4 (the Mistakes links) followed: §11.
 
 **D1, the data:**
 - Migration `051`: the columns, the two bookmark indexes, the link by text and the repair (R1–R3).
@@ -302,3 +303,41 @@ After each step:
 - **Headless:** J1/J2 in `DEVICE_CHECKLIST.md`. On the last commit, the link opened the wrong sentence, and the button
   deleted the old bookmark.
 - Lint, the build and `npm test` pass.
+
+## 11. D4 built (2026-12-09): the Mistakes links
+
+No migration. Every wrong answer already has what the link needs:
+- **The version:** `attempt_logs.transcript_id`, the round's version when the answer was typed.
+- **The time:** the start time of the sentence that `attempt_logs.segment_id` points to.
+
+Older answers are safe to use too. `037` gave a pre-Phase-3 answer a version and sentence only when the sentence's
+text matched the answer's `expected_text`. Answers it couldn't confirm have neither, and keep the old link.
+
+**What changed:**
+- **`GET /api/history/mistakes`** also returns `transcriptId` and `startSec` for each answer. The sentence's time comes
+  through an embed, `segment:transcript_segments!segment_id(start_sec)`. Script sentences are readable by everyone,
+  so the embed needs no new access rule.
+- **`MistakeItem`** gets both fields, optional, because a page cached before the change doesn't have them.
+- **`MistakeCard`** builds both of its links with `savedSentenceHref`: the Mistakes page's video link, and the round
+  report's "Sentence N" link (`VideoMistakes`).
+  - "Sentence N" on the card stays the number in the answer's own version, because the card is history.
+  - The practice page opens the sentence the same way as D3. In the answer's own version, it opens by number. In
+    another version, it opens the sentence at the same time and shows the notice.
+
+**Verified:**
+- **Jest:** the new `history-mistakes-route.test.ts` (4 tests) covers:
+  - the embed;
+  - an embedded object and a one-row array;
+  - numeric text;
+  - an unconfirmed answer;
+  - an answer whose sentence is gone.
+
+  `mistakes-page.test.tsx` checks that the link carries `rev` and `t`, and `rev` alone when the time is missing.
+- **Headless:** `J3-390` and `J3-1280` in `DEVICE_CHECKLIST.md` pass. J1, J2 and the 19 earlier checks still pass.
+- Lint, the build and `npm test` pass: 2,492 tests.
+- **The embed against production's PostgREST, 2026-12-09.** Two read-only requests, signed out (anon key):
+  - **The route's select** passed relationship resolution and stopped at `42501` (anon can't read `attempt_logs`,
+    as intended).
+  - **A control with a wrong hint** (`!no_such_column`) was rejected with `PGRST200`.
+
+  So the embed is valid. B12 still checks the page, signed in, after deploying.

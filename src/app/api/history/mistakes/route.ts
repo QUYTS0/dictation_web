@@ -12,7 +12,25 @@ interface MistakeRow {
   user_text: string;
   error_type: string | null;
   created_at: string;
+  transcript_id: string | null;
+  segment: { start_sec: number | string } | { start_sec: number | string }[] | null;
   learning_sessions: { youtube_video_id: string } | { youtube_video_id: string }[] | null;
+}
+
+const one = <T,>(value: T | T[] | null): T | null => (Array.isArray(value) ? (value[0] ?? null) : value);
+
+/**
+ * An answer's script version and its sentence's start time, for the link back to it (.claude/saved-items-script-version-plan.md,
+ * D4). Answers written since Phase 3 store both; older ones have them only when 037 confirmed the sentence by its text,
+ * so a version here is the sentence the learner typed against. No sentence (deleted, or never confirmed) → no time,
+ * and the link falls back to the number, as before.
+ */
+function versionOf(row: MistakeRow): { transcriptId: string | null; startSec: number | null } {
+  const start = Number(one(row.segment)?.start_sec);
+  return {
+    transcriptId: row.transcript_id ?? null,
+    startSec: one(row.segment) && Number.isFinite(start) ? start : null,
+  };
 }
 
 export async function GET(request: NextRequest) {
@@ -37,7 +55,7 @@ export async function GET(request: NextRequest) {
     let query = supabase
       .from("attempt_logs")
       .select(
-        "id, session_id, segment_index, expected_text, user_text, error_type, created_at, learning_sessions!inner(youtube_video_id)",
+        "id, session_id, segment_index, expected_text, user_text, error_type, created_at, transcript_id, segment:transcript_segments!segment_id(start_sec), learning_sessions!inner(youtube_video_id)",
         { count: "exact" }
       )
       .eq("is_correct", false)
@@ -94,6 +112,7 @@ export async function GET(request: NextRequest) {
         videoId: rowVideoId,
         videoTitle: titleByVideoId.get(rowVideoId) ?? null,
         segmentIndex: row.segment_index,
+        ...versionOf(row),
         expectedText: row.expected_text,
         userText: row.user_text,
         errorType: row.error_type,

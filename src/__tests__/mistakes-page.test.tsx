@@ -114,6 +114,16 @@ describe("the Mistakes page", () => {
     expect(card).toHaveTextContent("Sentence 4");
   });
 
+  it("an answer with a known script version links with it and its time, so a regenerated script opens that sentence (plan D4)", async () => {
+    items = [mistake("m1", { transcriptId: "rev-A", startSec: 12.345 }), mistake("m2", { transcriptId: "rev-A", startSec: null })];
+    renderPage();
+    const versioned = await screen.findByTestId("mistake-m1");
+    expect(within(versioned).getByRole("link", { name: "How a wound heals itself" })).toHaveAttribute("href", "/dictation/vid1?segment=3&rev=rev-A&t=12.35");
+    expect(versioned).toHaveTextContent("Sentence 4");
+    const noTime = screen.getByTestId("mistake-m2");
+    expect(within(noTime).getByRole("link", { name: "How a wound heals itself" })).toHaveAttribute("href", "/dictation/vid1?segment=3&rev=rev-A");
+  });
+
   it("shows the wrong words: the missed one marked in the sentence, the typed one struck; an empty answer reads 'nothing'", async () => {
     renderPage();
     const card = await screen.findByTestId("mistake-m1");

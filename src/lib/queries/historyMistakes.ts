@@ -9,6 +9,13 @@ export interface MistakeItem {
   videoId: string;
   videoTitle: string | null;
   segmentIndex: number;
+  /**
+   * The script version the answer was typed on, and its sentence's start time (.claude/saved-items-script-version-plan.md,
+   * D4): the link opens that sentence even when the page shows another version. Null for an old answer whose sentence
+   * couldn't be confirmed; optional for a page cached before they existed.
+   */
+  transcriptId?: string | null;
+  startSec?: number | null;
   expectedText: string;
   userText: string;
   errorType: ErrorType | null;
