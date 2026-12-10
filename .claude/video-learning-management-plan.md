@@ -65,7 +65,13 @@ leagues).
   "jump to source" can point at the wrong sentence after the script is regenerated. This is the one a learner can notice.
   **Deployed 2026-12-09 (D1–D3, migration `051`, 8f06c4d); B11 passes:** `.claude/saved-items-script-version-plan.md`. D4 (the Mistakes links) deployed 2026-12-09 (24fc8aa); B12 passes. Done.
 - Azure's quota is global and approximate.
-- `videos.title` and `duration_sec` are often empty.
+- ~~`videos.title` and `duration_sec` are often empty.~~ **Measured 2026-12-10** (`.claude/video-titles-plan.md`,
+  `supabase/checks/video_titles_missing.sql`):
+  - 5 of 22 videos have no title. All 5 are old (April and August) and unused.
+  - Every video added or opened since September has one.
+  - `duration_sec` is empty everywhere, and nothing reads it.
+
+  The plan is closed: not needed.
 - Legacy rounds keep their "unverified" label.
 
 **Not known from the repo:**
