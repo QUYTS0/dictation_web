@@ -1,7 +1,7 @@
 # Vocabulary learning: a better review schedule, and word games: plan
 
 Status: **approved 2026-12-10** (§7: every recommendation, as proposed). V0 run on production the same day (§3).
-Nothing is built. **Next: V1, the schedule.**
+**V1 built 2026-12-10, not deployed** (§8): apply migration `052`, then deploy the code. **Next: V2's mockups.**
 
 ## 0. Summary
 
@@ -460,7 +460,7 @@ Each game below is designed in full, and mocked up as a clickable page for the o
 | Step | What | Checks |
 |---|---|---|
 | **V0** | The count. | Done: production results in §3. |
-| **V1** | FSRS, learning steps, the queue (10 new a day), `052`, the badges, the "333 waiting · 10 a day" copy. | Jest: the scheduler wrapper (each grade; steps return in minutes; fuzz in bounds; an overdue word recalled gets a longer gap); a word with no FSRS state starts new; queue order and the daily cap, by local day; the route's idempotency. Real-Postgres and PGlite: `052` applies twice; the v2 function's checks, row-level security and resend. Headless: a review where Again brings the word back after 1 minute, the grade buttons showing FSRS's gaps, and the Vocabulary page's counts. |
+| **V1** | **Built 2026-12-10 (§8).** FSRS, learning steps, the queue (10 new a day), `052`, the badges, the "333 waiting · 10 a day" copy. | Jest: the scheduler wrapper (each grade; steps return in minutes; fuzz in bounds; an overdue word recalled gets a longer gap); a word with no FSRS state starts new; queue order and the daily cap, by local day; the route's idempotency. Real-Postgres and PGlite: `052` applies twice; the v2 function's checks, row-level security and resend. Headless: a review where Again brings the word back after 1 minute, the grade buttons showing FSRS's gaps, and the Vocabulary page's counts. |
 | **V2** | The game frame (§4.3), Meet the word, Listen & Catch. **The frame and both games are mocked up first**, as a clickable page with every state (right, near miss, wrong, no clip, the end screen) at 390 and 1280 px, and approved by the owner. | Jest: G2–G5 on the server; the play route's choice of words; the checker's near-miss rule; clip start and stop; the no-clip fallback. Headless: phone and desktop runs, keyboard only, reduced motion, a word from an older script version. The before/after report. |
 | **V3** | Word Rain and Sentence Builder, mocked up first. | Jest: wrong options are never the answer or a synonym, and come from the learner's own words; recognition capped at Hard; hearts; still mode; splitting into pieces; interchangeable repeats. Headless at 320, 390 and 1280 px; a frame-time check that Word Rain's fall doesn't change the layout. |
 | **V4** | `vocabulary_examples`, Same Word New Scene, Write It, mocked up first. | Jest: generated sentences are rejected for each rule; a flag removes one; Gemini's answer is validated, and a bad one is never a grade; the daily limit. Cost per word and per check written down. |
@@ -491,3 +491,48 @@ After each step:
 6. **XP for games:** unchanged.
 7. **Every game is designed in full, and mocked up for approval before it is built** (the owner, 2026-12-10: "each
    game … very detailed, smooth, fun, beautiful, modern").
+
+## 8. V1, as built (2026-12-10, not deployed)
+
+**To deploy:** apply `supabase/migrations/052_vocabulary_fsrs.sql` in the SQL editor, then deploy the code. Until 052
+is applied the new review route answers 503 and the stats route 500 (it reads `was_new`). After both: device checklist
+B13 (`supabase/DEVICE_CHECKLIST.md`).
+
+**What was built:**
+- **The scheduler,** `src/lib/vocabulary/schedule.ts` (server only): `ts-fsrs` **5.4.2**, FSRS-6, with §4.2's settings.
+  `ts-fsrs` 6.x needs Node 24 and CI runs Node 20, so 5.x (MIT, Node ≥20, same FSRS-6). The build was checked: none of
+  the browser files contains it.
+- **The queue rules,** `src/lib/vocabulary/reviewQueue.ts` (browser and server): 10 new words a day, the local day,
+  learning steps, the grade-button labels, and the session order.
+- **`GET /api/vocabulary/review?tz=`:** learning steps due, then due words by lowest recall chance (words with no FSRS
+  state first, oldest due first), then new words, and the first 20 of that, each with `review_preview` (seconds per
+  grade). It also returns `total`, `newToday`, `newLimit`, `newWaiting`. `?mode=practice`: learned words that aren't
+  due, lowest recall chance first, no previews.
+- **`POST /api/vocabulary/review`:** computes FSRS from the stored state when the word is new, due or in a step, and
+  writes through `fn_record_vocabulary_review_v2`; otherwise sends no state, and the function logs practice. A review
+  landing in between (`stale_review_state`) is re-read once, then 409. Takes `source`, `responseMs`, `clientReviewId`.
+- **`GET /api/vocabulary/stats?tz=`:** `reviewable` = due + new words still allowed today; adds `newToday`,
+  `newLimit`, `newAvailable`. The badges (New, Learning, Due) keep their rule; a word in a step reads Learning until
+  its step has passed, then Due, matching the queue.
+- **Screens:** the review page and the Dashboard deck keep a missed word in the session and show it again when its
+  step has passed (or at once when nothing else is left), marked "Again: another try" on the review page. A retry after
+  a failed save resends the same `clientReviewId`. The review page's end: "Keep going" when today's queue is longer
+  than the batch; otherwise "All done for today" / "You're all caught up" with "N new words waiting · 10 a day", and
+  **Extra practice**. The Vocabulary page's line adds "333 words waiting · 10 a day".
+- **Removed:** `src/lib/utils/srs.ts` (SM-2) and `isVocabularyItemReviewable` (it described the old queue).
+
+**Decided while building (not in §4.2):**
+- **`vocabulary_reviews.was_new`,** a fifth new column: the review was the word's first scheduled one. The daily cap
+  counts these in the learner's local day, so practice and the old SM-2 words never use the allowance.
+- **New words come newest saved first.** Words from a video just watched are fresher in memory (R3). The backlog of
+  333 is still worked through at 10 a day when nothing new is saved.
+- **A learning step counts as due early** (G2): grading a word in a step before its minute has passed still moves its
+  schedule, so the session can show it early when nothing else is left (like Anki's "learn ahead").
+- **The function, not the route, has the last word on G2:** it re-checks under a row lock and logs practice if the
+  word isn't new, due or in a step, whatever the route sent.
+
+**Checks:** Jest: the scheduler (16), the queue rules (14), the review route (19), the stats route (7), the deck and
+review page (23 in `review-deck.test.tsx`), and the whole suite. PGlite, 001–051 then `052` twice: 43 checks
+(scratch), mirrored in `src/__tests__/integration/vocabulary-fsrs.integration.test.ts` (real PostgreSQL; skipped on
+this machine). Headless K1–K4 at 390 and 1280 px, 8 of 8 (`supabase/DEVICE_CHECKLIST.md`), including a real 61-second
+wait for the 1-minute step.

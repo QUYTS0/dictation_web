@@ -135,7 +135,7 @@ describe("the review deck after a grade", () => {
 
   beforeEach(() => {
     global.fetch = jest.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
-      if (String(input) !== "/api/vocabulary/review") return json({}, 404);
+      if (String(input).split("?")[0] !== "/api/vocabulary/review") return json({}, 404);
       if (init?.method !== "POST") return json({ items: [word("w1", "alpha"), word("w2", "beta"), word("w3", "gamma")] });
       await new Promise<void>((r) => (release = r)); // the save is slow
       return json({ item: word("w1", "alpha") });
@@ -144,7 +144,7 @@ describe("the review deck after a grade", () => {
   const renderDeck = () =>
     render(
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-        <VocabularyDeck userId="user-1" summary={undefined} vocab={{ status: "ready", data: { total: 3, new: 0, learning: 0, due: 3, reviewable: 3 } }} showReviewButton={false} />
+        <VocabularyDeck userId="user-1" summary={undefined} vocab={{ status: "ready", data: { total: 3, new: 0, learning: 0, due: 3, reviewable: 3, newToday: 0, newLimit: 10, newAvailable: 0 } }} showReviewButton={false} />
       </QueryClientProvider>
     );
 

@@ -1,7 +1,15 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
-import type { ReviewGrade, VocabularyItem, VocabularyStatsResponse, VocabularyUpdateRequest } from "@/lib/types";
+import type {
+  ReviewGrade,
+  VocabularyItem,
+  VocabularyReviewQueueResponse,
+  VocabularyReviewSource,
+  VocabularyReviewSubmitResponse,
+  VocabularyStatsResponse,
+  VocabularyUpdateRequest,
+} from "@/lib/types";
 import { dashboardKeys } from "@/lib/queries/dashboard";
 import { streakKeys } from "@/lib/queries/streak";
 import { xpKeys } from "@/lib/queries/xp";
@@ -15,9 +23,34 @@ export const vocabularyKeys = {
   reviewQueue: (userId: string | undefined) => ["vocabulary-review-queue", userId] as const,
 };
 
+/** `?tz=` with the viewer's timezone: "today" for the daily cap on new words is the learner's local day. */
+function withTimeZone(path: string, params: Record<string, string> = {}): string {
+  const tz = viewerTimeZone();
+  const search = new URLSearchParams({ ...params, ...(tz ? { tz } : {}) }).toString();
+  return search ? `${path}?${search}` : path;
+}
+
 /**
- * The current review batch (GET /api/vocabulary/review: up to 20 items
- * admissible now, `next_review_at` ascending). Not refetched on focus: a
+ * One review batch (GET /api/vocabulary/review): today's queue in order —
+ * learning steps, due words most likely forgotten first, then new words
+ * within the daily cap — or, with `practice`, learned words that aren't due.
+ */
+export async function fetchVocabularyReviewQueue(mode: "review" | "practice" = "review"): Promise<VocabularyReviewQueueResponse> {
+  const res = await fetch(withTimeZone("/api/vocabulary/review", mode === "practice" ? { mode } : {}));
+  if (!res.ok) throw new Error("Failed to load review items");
+  const data = (await res.json()) as Partial<VocabularyReviewQueueResponse>;
+  return {
+    items: data.items ?? [],
+    mode: data.mode ?? mode,
+    total: data.total ?? data.items?.length ?? 0,
+    newToday: data.newToday ?? 0,
+    newLimit: data.newLimit ?? 0,
+    newWaiting: data.newWaiting ?? 0,
+  };
+}
+
+/**
+ * The current review batch, for the Dashboard deck. Not refetched on focus: a
  * session works through the batch it loaded, and graded items leave it
  * locally — a refetch mid-session would reshuffle the cards under the
  * learner. A fresh batch is loaded on the next visit (staleTime 60s).
@@ -25,12 +58,7 @@ export const vocabularyKeys = {
 export function useVocabularyReviewQueueQuery(userId: string | undefined) {
   return useQuery({
     queryKey: vocabularyKeys.reviewQueue(userId),
-    queryFn: async (): Promise<VocabularyItem[]> => {
-      const res = await fetch("/api/vocabulary/review");
-      if (!res.ok) throw new Error("Failed to load review items");
-      const data = (await res.json()) as { items?: VocabularyItem[] };
-      return data.items ?? [];
-    },
+    queryFn: () => fetchVocabularyReviewQueue(),
     enabled: !!userId,
     refetchOnWindowFocus: false,
   });
@@ -39,17 +67,22 @@ export function useVocabularyReviewQueueQuery(userId: string | undefined) {
 /**
  * Grades one review (POST /api/vocabulary/review) with the viewer's
  * timezone, which decides the local day the review counts for in the streak
- * (migration 046). Throws with the server's message on failure.
+ * (migration 046). `clientReviewId` makes a resend safe: the server answers
+ * it with the first result (052). Throws with the server's message on failure.
  */
-export async function submitVocabularyReview(itemId: string, grade: ReviewGrade): Promise<VocabularyItem> {
+export async function submitVocabularyReview(
+  itemId: string,
+  grade: ReviewGrade,
+  options: { clientReviewId?: string; responseMs?: number; source?: VocabularyReviewSource } = {}
+): Promise<VocabularyReviewSubmitResponse> {
   const res = await fetch("/api/vocabulary/review", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ itemId, grade, timeZone: viewerTimeZone() ?? undefined }),
+    body: JSON.stringify({ itemId, grade, timeZone: viewerTimeZone() ?? undefined, ...options }),
   });
-  const data = (await res.json().catch(() => ({}))) as { error?: string; item?: VocabularyItem };
+  const data = (await res.json().catch(() => ({}))) as { error?: string; item?: VocabularyItem; scheduled?: boolean };
   if (!res.ok || !data.item) throw new Error(data.error || "Failed to save review.");
-  return data.item;
+  return { item: data.item, scheduled: data.scheduled ?? true };
 }
 
 /**
@@ -77,7 +110,7 @@ async function fetchVocabularyItems(): Promise<VocabularyItem[]> {
 }
 
 async function fetchVocabularyStats(): Promise<VocabularyStatsResponse> {
-  const res = await fetch("/api/vocabulary/stats");
+  const res = await fetch(withTimeZone("/api/vocabulary/stats"));
   if (!res.ok) throw new Error("Failed to fetch vocabulary stats");
   return res.json();
 }

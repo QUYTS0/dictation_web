@@ -150,7 +150,7 @@ beforeEach(() => {
     if (url.startsWith("/api/dashboard/summary")) return json(summaryOf());
     if (url.startsWith("/api/videos/library?")) return json({ items: [], total: 0, limit: 1, offset: 0, filter: "continue", hasMore: false } satisfies LibraryPage);
     if (url.startsWith("/api/dashboard/error-patterns")) return json({ total: 0, patterns: [] });
-    if (url.startsWith("/api/vocabulary/stats")) return json({ total: 0, new: 0, learning: 0, due: 0, reviewable: 0 } satisfies VocabularyStatsResponse);
+    if (url.startsWith("/api/vocabulary/stats")) return json({ total: 0, new: 0, learning: 0, due: 0, reviewable: 0, newToday: 0, newLimit: 10, newAvailable: 0 } satisfies VocabularyStatsResponse);
     if (url.startsWith("/api/vocabulary/review")) return json({ items: [] });
     return json({}, 404);
   }) as typeof fetch;

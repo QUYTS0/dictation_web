@@ -1,6 +1,11 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { isValidTimeZone } from "@/lib/utils/streak";
+import { countOnLocalDay, NEW_WORDS_PER_DAY, newWordsAvailable } from "@/lib/vocabulary/reviewQueue";
 import type { VocabularyStatsResponse } from "@/lib/types";
+
+/** First reviews looked at for today's new-word count: wide enough for any timezone's "today". */
+const NEW_TODAY_WINDOW_MS = 50 * 60 * 60 * 1000;
 
 /**
  * Exact-count aggregates for the Vocabulary Bank header + review-session
@@ -16,13 +21,13 @@ import type { VocabularyStatsResponse } from "@/lib/types";
  * last_reviewed_at, not next_review_at or repetitions, is the required
  * "ever reviewed" signal. Keep the two in lockstep if either changes.
  *
- * `reviewable` mirrors GET /api/vocabulary/review's own admission filter
- * (next_review_at <= now(), regardless of last_reviewed_at) exactly — see
- * isVocabularyItemReviewable's comment for why this is computed
- * independently rather than as `new + due` on the client. It's the same
- * predicate, just without the (currently coincidental) `new` overlap.
+ * `reviewable` is today's review queue, by the same rule as
+ * GET /api/vocabulary/review (plan §4.2): every due word, plus the new words
+ * still allowed today — NEW_WORDS_PER_DAY per local day (`?tz=`, else UTC),
+ * counted from the first reviews logged today (vocabulary_reviews.was_new,
+ * migration 052).
  */
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
     const supabase = await createClient();
     const {
@@ -33,14 +38,17 @@ export async function GET() {
       return NextResponse.json({ error: "Authentication required" }, { status: 401 });
     }
 
-    const nowIso = new Date().toISOString();
+    const tzParam = request.nextUrl.searchParams.get("tz");
+    const timeZone = isValidTimeZone(tzParam) ? tzParam : "UTC";
+    const now = new Date();
+    const nowIso = now.toISOString();
 
     const [
       { count: total, error: totalError },
       { count: newCount, error: newError },
       { count: dueCount, error: dueError },
       { count: learningCount, error: learningError },
-      { count: reviewableCount, error: reviewableError },
+      { data: firstReviews, error: firstReviewsError },
     ] = await Promise.all([
       supabase.from("vocabulary_items").select("id", { head: true, count: "exact" }).eq("user_id", user.id),
       supabase
@@ -60,27 +68,37 @@ export async function GET() {
         .eq("user_id", user.id)
         .not("last_reviewed_at", "is", null)
         .gt("next_review_at", nowIso),
-      // Same admission filter as GET /api/vocabulary/review — no
-      // last_reviewed_at condition at all, unlike the `due` count above.
       supabase
-        .from("vocabulary_items")
-        .select("id", { head: true, count: "exact" })
+        .from("vocabulary_reviews")
+        .select("reviewed_at")
         .eq("user_id", user.id)
-        .lte("next_review_at", nowIso),
+        .eq("was_new", true)
+        .eq("scheduled", true)
+        .gte("reviewed_at", new Date(now.getTime() - NEW_TODAY_WINDOW_MS).toISOString()),
     ]);
 
-    const firstError = totalError ?? newError ?? dueError ?? learningError ?? reviewableError;
+    const firstError = totalError ?? newError ?? dueError ?? learningError ?? firstReviewsError;
     if (firstError) {
       console.error("[vocabulary/stats] query error:", firstError);
       return NextResponse.json({ error: "Failed to load vocabulary stats" }, { status: 500 });
     }
+
+    const newToday = countOnLocalDay(
+      ((firstReviews ?? []) as Array<{ reviewed_at: string }>).map((r) => r.reviewed_at),
+      now,
+      timeZone
+    );
+    const newAvailable = newWordsAvailable(newCount ?? 0, newToday);
 
     const response: VocabularyStatsResponse = {
       total: total ?? 0,
       new: newCount ?? 0,
       due: dueCount ?? 0,
       learning: learningCount ?? 0,
-      reviewable: reviewableCount ?? 0,
+      reviewable: (dueCount ?? 0) + newAvailable,
+      newToday,
+      newLimit: NEW_WORDS_PER_DAY,
+      newAvailable,
     };
 
     return NextResponse.json(response);

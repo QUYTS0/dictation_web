@@ -566,7 +566,18 @@ export interface VocabularyItem {
   ease_factor: number;
   repetitions: number;
   last_reviewed_at: string | null;
+  /** FSRS card state (migration 052). Null or absent = never reviewed under FSRS: scheduled as a new card. */
+  fsrs_stability?: number | null;
+  fsrs_difficulty?: number | null;
+  fsrs_state?: FsrsCardState | null;
+  fsrs_lapses?: number | null;
+  fsrs_step?: number | null;
+  /** Seconds until the next review for each grade, computed by the server (FSRS stays out of the browser). Only on
+   *  review-queue items and review results; absent in practice, where a grade doesn't move the schedule. */
+  review_preview?: Record<ReviewGrade, number> | null;
 }
+
+export type FsrsCardState = "new" | "learning" | "review" | "relearning";
 
 /** Server-computed, exact-count aggregate stats for the Vocabulary Bank
  *  page (GET /api/vocabulary/stats) — deliberately separate from the
@@ -580,12 +591,15 @@ export interface VocabularyStatsResponse {
   new: number;
   learning: number;
   due: number;
-  /** Count of items currently admissible into the review queue
-   *  (next_review_at <= now(), regardless of last_reviewed_at) — the exact
-   *  same predicate GET /api/vocabulary/review uses to admit items, kept as
-   *  its own field rather than derived client-side from new+due so the two
-   *  can never drift apart (see isVocabularyItemReviewable). */
+  /** How many words today's review queue holds: every due word plus the new words still allowed today
+   *  (`newAvailable`). The same rule GET /api/vocabulary/review uses (src/lib/vocabulary/reviewQueue.ts). */
   reviewable: number;
+  /** New words already started today (the learner's local day). */
+  newToday: number;
+  /** New words a day (10, plan §4.2). */
+  newLimit: number;
+  /** New words today's queue still takes: min(new, newLimit - newToday). */
+  newAvailable: number;
 }
 
 export interface VocabularyRequest {
@@ -715,16 +729,40 @@ export interface BookmarkRequest {
 
 export type ReviewGrade = "again" | "hard" | "good" | "easy";
 
+/** Where a review was given (migration 052's vocabulary_reviews.source). V1 has only the card. */
+export type VocabularyReviewSource = "card" | "meet" | "listen" | "rain" | "builder" | "new_scene" | "write" | "say";
+
 export interface VocabularyReviewSubmitRequest {
   itemId: string;
   grade: ReviewGrade;
   /** The viewer's IANA timezone: decides which local day the review counts
    *  for in the streak (migration 046). Optional; absent/invalid → UTC day. */
   timeZone?: string;
+  /** Default "card". */
+  source?: VocabularyReviewSource;
+  /** Milliseconds from the card appearing to the grade. Optional; an invalid value is dropped, not rejected. */
+  responseMs?: number;
+  /** A UUID made by the client for this answer: a resend returns the first result instead of counting twice. */
+  clientReviewId?: string;
 }
 
 export interface VocabularyReviewSubmitResponse {
   item: VocabularyItem;
+  /** False = practice: logged, but the word's next review didn't move (plan §4.1, G2). */
+  scheduled: boolean;
+}
+
+/** GET /api/vocabulary/review. */
+export interface VocabularyReviewQueueResponse {
+  items: VocabularyItem[];
+  /** "practice" = extra practice of words that aren't due: grades are logged but don't move the schedule. */
+  mode: "review" | "practice";
+  /** Words in today's whole queue (due + new still allowed today); `items` is its first batch. 0 in practice. */
+  total: number;
+  newToday: number;
+  newLimit: number;
+  /** New words never reviewed yet, today's allowance included. */
+  newWaiting: number;
 }
 
 // ---- Vocabulary pronunciation (Azure TTS on-demand synthesis) ----

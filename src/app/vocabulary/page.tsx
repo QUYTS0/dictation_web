@@ -100,25 +100,29 @@ type PendingDeleteConfirmation = { kind: "single"; id: string } | { kind: "bulk"
 
 /** Precedence checked top-to-bottom by the caller: loading first (never a
  *  flash of "0 due"), then empty library, then all-caught-up, then
- *  new-only, then due. `reviewable`/`due`/`new` can never make "due===0 &&
- *  new===0" true while reviewable>0 (due and new are exactly the two
- *  disjoint buckets `reviewable` is drawn from, see
- *  isVocabularyItemReviewable's own comment), so this is exhaustive. Copy
- *  deliberately makes no claim about review *ordering* — the backend does
- *  not yet guarantee Due-before-New (see GET /api/vocabulary/review). */
+ *  new-only, then due. `reviewable` is exactly due + newAvailable (today's
+ *  queue, GET /api/vocabulary/stats), so "due===0 && newAvailable===0" can't
+ *  hold while reviewable>0 and this is exhaustive. New words beyond today's
+ *  cap are "waiting" (plan §4.2: 10 a day), never "due". */
 type HeroState =
   | { kind: "loading" }
   | { kind: "empty" }
-  | { kind: "caughtUp" }
-  | { kind: "newOnly" }
-  | { kind: "due"; due: number };
+  | { kind: "caughtUp"; waiting: number; limit: number }
+  | { kind: "newOnly"; available: number; waiting: number; limit: number }
+  | { kind: "due"; due: number; waiting: number; limit: number };
 
 function deriveHeroState(stats: VocabularyStatsResponse | undefined, isFirstLoad: boolean): HeroState {
   if (isFirstLoad || !stats) return { kind: "loading" };
   if (stats.total === 0) return { kind: "empty" };
-  if (stats.reviewable === 0) return { kind: "caughtUp" };
-  if (stats.due === 0 && stats.new > 0) return { kind: "newOnly" };
-  return { kind: "due", due: stats.due };
+  const waiting = { waiting: stats.new, limit: stats.newLimit };
+  if (stats.reviewable === 0) return { kind: "caughtUp", ...waiting };
+  if (stats.due === 0) return { kind: "newOnly", available: stats.newAvailable, ...waiting };
+  return { kind: "due", due: stats.due, ...waiting };
+}
+
+/** "333 words waiting · 10 a day": new words not yet started, and the daily cap. */
+function waitingLine({ waiting, limit }: { waiting: number; limit: number }): string {
+  return `${waiting} ${waiting === 1 ? "word" : "words"} waiting · ${limit} a day`;
 }
 
 function VocabularyBulkBar({
@@ -563,9 +567,11 @@ function VocabularyContent() {
                   ) : heroState.kind === "empty" ? (
                     "Words you save during a listening session will appear here."
                   ) : heroState.kind === "caughtUp" ? (
-                    "Nothing needs review right now."
+                    heroState.waiting > 0 ? `${waitingLine(heroState)}. More tomorrow.` : "Nothing needs review right now."
                   ) : heroState.kind === "newOnly" ? (
-                    "New vocabulary is ready to be introduced in your next review."
+                    `${heroState.available} new ${heroState.available === 1 ? "word" : "words"} today. ${waitingLine(heroState)}.`
+                  ) : heroState.waiting > 0 ? (
+                    `Review to keep them fresh in memory. ${waitingLine(heroState)}.`
                   ) : (
                     "Review to keep them fresh in memory."
                   )

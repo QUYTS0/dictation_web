@@ -113,7 +113,10 @@ const summaryOf = (over: Partial<DashboardSummary> = {}): DashboardSummary => ({
   recentVocabulary: [],
   ...over,
 });
-const statsOf = (over: Partial<VocabularyStatsResponse> = {}): VocabularyStatsResponse => ({ total: 12, new: 0, learning: 12, due: 0, reviewable: 0, ...over });
+const statsOf = (over: Partial<VocabularyStatsResponse> = {}): VocabularyStatsResponse => {
+  const s = { total: 12, new: 0, learning: 12, due: 0, reviewable: 0, newToday: 0, newLimit: 10, ...over };
+  return { ...s, newAvailable: over.newAvailable ?? s.reviewable - s.due };
+};
 
 const TODAY = "2026-11-25";
 const weekOf = (todaySec: number, goalMinutes = 15): DashboardWeek => ({

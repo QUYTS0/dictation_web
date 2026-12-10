@@ -42,14 +42,16 @@ export function inferVocabularyItemKind(
   return normalizedTerm.split(" ").filter(Boolean).length <= 1 ? "word" : "phrase";
 }
 
-// ---- SRS-derived learning status (Vocabulary Bank) ----
+// ---- Schedule-derived learning status (Vocabulary Bank) ----
 
 export type VocabularyLearningStatus = "new" | "learning" | "due";
 
 /**
- * Classifies a saved item's learning status purely from the existing SM-2
- * fields (see supabase/migrations/003_vocabulary_srs.sql) — no separate
- * status column exists or is needed.
+ * Classifies a saved item's learning status purely from its schedule fields
+ * (`last_reviewed_at`, `next_review_at`: migration 003, kept by FSRS in 052)
+ * — no separate status column exists or is needed. A word in an FSRS
+ * learning step reads "learning" until its step (minutes) has passed, then
+ * "due", the same as the review queue.
  *
  * `last_reviewed_at` (not `repetitions`, not `next_review_at` alone) is the
  * only reliable "has this ever been graded" signal: `next_review_at`
@@ -61,9 +63,9 @@ export type VocabularyLearningStatus = "new" | "learning" | "due";
  * `last_reviewed_at` (always set, even on "again") survives that reset.
  *
  * Must stay in lockstep with the equivalent SQL predicate in
- * GET /api/vocabulary/stats (src/app/api/vocabulary/stats/route.ts) — the
- * two can't literally share code across TS/SQL, so a shared test seeds
- * fixtures spanning all three buckets and checks both agree.
+ * GET /api/vocabulary/stats (src/app/api/vocabulary/stats/route.ts). The
+ * review queue's own rules (the daily cap on new words, learning steps) are
+ * in src/lib/vocabulary/reviewQueue.ts.
  */
 export function getVocabularyLearningStatus(
   item: Pick<VocabularyItem, "next_review_at" | "last_reviewed_at">,
@@ -72,30 +74,6 @@ export function getVocabularyLearningStatus(
   if (!item.last_reviewed_at) return "new";
   const nextReviewAtMs = item.next_review_at ? new Date(item.next_review_at).getTime() : 0;
   return nextReviewAtMs <= now.getTime() ? "due" : "learning";
-}
-
-/**
- * Whether an item is currently admissible into the review queue — mirrors
- * GET /api/vocabulary/review's exact admission filter
- * (`next_review_at <= now()`, regardless of `last_reviewed_at`) exactly, so
- * the Vocabulary Bank's "reviewable" count can never drift from what the
- * queue would actually return.
- *
- * Deliberately independent of `getVocabularyLearningStatus`: every
- * never-reviewed item happens to also be reviewable today, only because
- * every insert defaults `next_review_at` to `now()` (so it's always in the
- * past by the time this is read) — but that's an insert-time implementation
- * detail, not a rule this predicate should assume. A `status: "new"` item
- * with a `next_review_at` in the future (not possible via today's insert
- * path, but not ruled out by the schema either) must read as
- * `reviewable: false`, not "new therefore reviewable".
- */
-export function isVocabularyItemReviewable(
-  item: Pick<VocabularyItem, "next_review_at">,
-  now: Date = new Date()
-): boolean {
-  const nextReviewAtMs = item.next_review_at ? new Date(item.next_review_at).getTime() : 0;
-  return nextReviewAtMs <= now.getTime();
 }
 
 /** True when a canonical form exists and is meaningfully different from the

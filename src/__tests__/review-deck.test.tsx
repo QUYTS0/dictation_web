@@ -2,7 +2,10 @@
  * Phase 3 of the dashboard redesign (.claude/dashboard-redesign-plan.md
  * §4.5.4, D8): Fill the gap / Meaning cards, review keys, the Dashboard's
  * review deck (real grading, optimistic advance, rollback) and the
- * /vocabulary/review page sharing the same card.
+ * /vocabulary/review page sharing the same card. Vocabulary plan V1: the
+ * grade buttons show the server's FSRS gaps, a missed word comes back for its
+ * learning step, a retry resends the same review id, and the review page's
+ * end states ("Keep going", "All done", extra practice).
  */
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -32,7 +35,6 @@ jest.mock("@/app/vocabulary/components/VocabularyPronunciationButton", () => ({
 }));
 
 import { clozeParts } from "@/lib/vocabulary/cloze";
-import { formatReviewInterval } from "@/lib/utils/srs";
 import { reviewShortcut } from "@/components/vocabulary/reviewControls";
 import { ToastProvider } from "@/components/ToastProvider";
 import { VocabularyDeck } from "@/app/dashboard/components/VocabularyDeck";
@@ -80,17 +82,35 @@ const EDITED = vocab("w3", "send off course", "Small deviations can send travele
 
 const statsReady = (over: Partial<VocabularyStatsResponse> = {}) => ({
   status: "ready" as const,
-  data: { total: 12, new: 0, learning: 9, due: 3, reviewable: 3, ...over },
+  data: { total: 12, new: 0, learning: 9, due: 3, reviewable: 3, newToday: 0, newLimit: 10, newAvailable: 0, ...over },
 });
 
 let queue: VocabularyItem[];
 let postStatus = 200;
+// The queue response's other fields (GET /api/vocabulary/review), and what a POST answers for a word.
+let queueExtra: Record<string, unknown> = {};
+let practiceQueue: VocabularyItem[] = [];
+let postItem: (item: VocabularyItem, grade: string) => { item: VocabularyItem; scheduled: boolean } = (item) => ({
+  item: { ...item, repetitions: 1, interval_days: 1 },
+  scheduled: true,
+});
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+/** A word graded into its 1-minute learning step (FSRS Again). */
+const inStep = (item: VocabularyItem): VocabularyItem => ({
+  ...item,
+  fsrs_state: "learning",
+  last_reviewed_at: new Date().toISOString(),
+  next_review_at: new Date(Date.now() + 60_000).toISOString(),
+});
 const calls: Array<{ method: string; url: string; body?: Record<string, unknown> }> = [];
 
 beforeEach(() => {
   authUser = { id: "user-1", email: "learner@example.test" } as User;
   queue = [BREAK, SPATIAL, EDITED];
   postStatus = 200;
+  queueExtra = {};
+  practiceQueue = [];
+  postItem = (item) => ({ item: { ...item, repetitions: 1, interval_days: 1 }, scheduled: true });
   calls.length = 0;
   window.localStorage.clear();
   global.fetch = jest.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -98,11 +118,16 @@ beforeEach(() => {
     const method = init?.method ?? "GET";
     calls.push({ method, url, body: init?.body ? JSON.parse(String(init.body)) : undefined });
     const json = (status: number, body: unknown) => ({ ok: status < 400, status, json: async () => body }) as Response;
-    if (url === "/api/vocabulary/review" && method === "GET") return json(200, { items: queue });
-    if (url === "/api/vocabulary/review" && method === "POST") {
+    const path = url.split("?")[0];
+    if (path === "/api/vocabulary/review" && method === "GET") {
+      if (url.includes("mode=practice")) return json(200, { items: practiceQueue, mode: "practice", total: 0, newToday: 0, newLimit: 10, newWaiting: 0 });
+      return json(200, { items: queue, mode: "review", total: queue.length, newToday: 0, newLimit: 10, newWaiting: 0, ...queueExtra });
+    }
+    if (path === "/api/vocabulary/review" && method === "POST") {
       if (postStatus !== 200) return json(postStatus, { error: "Database is busy." });
-      const { itemId } = JSON.parse(String(init!.body));
-      return json(200, { item: { ...queue.find((i) => i.id === itemId), repetitions: 1, interval_days: 1 } });
+      const { itemId, grade } = JSON.parse(String(init!.body));
+      const item = [...queue, ...practiceQueue].find((i) => i.id === itemId)!;
+      return json(200, postItem(item, grade));
     }
     return json(404, {});
   }) as jest.Mock;
@@ -147,12 +172,6 @@ describe("clozeParts", () => {
     // Regex characters in a term are literal: "(USD)" matches itself, "a.c" never matches "abc".
     expect(clozeParts("Costs (USD) rose.", "(USD)")?.answer).toBe("(USD)");
     expect(clozeParts("The abc test.", "a.c")).toBeNull();
-  });
-});
-
-describe("formatReviewInterval", () => {
-  it("short labels", () => {
-    expect([0, 1, 6, 29, 45, 400].map(formatReviewInterval)).toEqual(["today", "1d", "6d", "29d", "2mo", "1y"]);
   });
 });
 
@@ -213,11 +232,20 @@ describe("Dashboard review deck", () => {
     expect(screen.getByTestId("review-card")).toHaveTextContent("Card 1 of 2"); // optimistic
     await waitFor(() => expect(calls.find((c) => c.method === "POST")).toBeDefined());
     const post = calls.find((c) => c.method === "POST")!;
-    expect(post.body).toMatchObject({ itemId: "w1", grade: "good" });
+    expect(post.body).toMatchObject({ itemId: "w1", grade: "good", source: "card" });
     expect(post.body?.timeZone).toBe(Intl.DateTimeFormat().resolvedOptions().timeZone);
+    expect(post.body?.clientReviewId).toMatch(UUID);
+    expect(post.body?.responseMs).toEqual(expect.any(Number));
   });
 
-  it("a failed save puts the card back and says so", async () => {
+  it("asks for today's queue in the viewer's timezone (the daily cap on new words is per local day)", async () => {
+    renderDeck();
+    await screen.findByTestId("review-card");
+    const get = calls.find((c) => c.method === "GET" && c.url.startsWith("/api/vocabulary/review"))!;
+    expect(new URL(get.url, "http://x").searchParams.get("tz")).toBe(Intl.DateTimeFormat().resolvedOptions().timeZone);
+  });
+
+  it("a failed save puts the card back and says so; grading it again resends the same review id", async () => {
     postStatus = 503;
     const user = userEvent.setup();
     renderDeck();
@@ -226,6 +254,48 @@ describe("Dashboard review deck", () => {
     expect(await screen.findByTestId("toast")).toHaveTextContent('Couldn\'t save your review of "breakthrough"');
     expect(screen.getByTestId("toast")).toHaveTextContent("Database is busy.");
     expect(screen.getByTestId("review-card")).toHaveTextContent("Card 1 of 3");
+    postStatus = 200;
+    await user.click(screen.getByRole("button", { name: "Show the missing word" }));
+    await user.click(screen.getByRole("button", { name: /^Easy/ }));
+    await waitFor(() => expect(calls.filter((c) => c.method === "POST")).toHaveLength(2));
+    const [first, second] = calls.filter((c) => c.method === "POST");
+    expect(second.body?.clientReviewId).toBe(first.body?.clientReviewId);
+  });
+
+  it("the grade buttons show the server's FSRS gaps, in words for screen readers", async () => {
+    queue = [{ ...BREAK, review_preview: { again: 60, hard: 360, good: 600, easy: 2 * 86_400 } }];
+    const user = userEvent.setup();
+    renderDeck();
+    await user.click(await screen.findByRole("button", { name: "Show the missing word" }));
+    const group = screen.getByRole("group", { name: "Rate your recall" });
+    expect(within(group).getByRole("button", { name: "Again, next review in 1 minute" })).toHaveTextContent("1m");
+    expect(within(group).getByRole("button", { name: "Hard, next review in 6 minutes" })).toHaveTextContent("6m");
+    expect(within(group).getByRole("button", { name: "Good, next review in 10 minutes" })).toHaveTextContent("10m");
+    expect(within(group).getByRole("button", { name: "Easy, next review in 2 days" })).toHaveTextContent("2d");
+  });
+
+  it("Again: the word comes back into the deck for its learning step, after the others", async () => {
+    queue = [BREAK, SPATIAL];
+    postItem = (item, grade) => ({ item: grade === "again" ? inStep(item) : { ...item, fsrs_state: "review" }, scheduled: true });
+    const user = userEvent.setup();
+    renderDeck();
+    await user.click(await screen.findByRole("button", { name: "Show the missing word" }));
+    await user.click(screen.getByRole("button", { name: /^Again/ }));
+    // Saved: the missed word is back in the deck (2 cards), the other word first.
+    await waitFor(() => expect(screen.getByTestId("review-card")).toHaveTextContent("Card 1 of 2"));
+    expect(screen.getByTestId("review-card")).toHaveTextContent("Our");
+    await user.click(screen.getByRole("button", { name: /Show the/ }));
+    await user.click(screen.getByRole("button", { name: /^Good/ }));
+    await waitFor(() => expect(screen.getByTestId("review-card")).toHaveTextContent("Card 1 of 1"));
+    expect(screen.getByTestId("review-card")).toHaveTextContent("A major");
+    // It's a new answer: a new review id.
+    await user.click(screen.getByRole("button", { name: /Show the/ }));
+    await user.click(screen.getByRole("button", { name: /^Good/ }));
+    await waitFor(() => expect(calls.filter((c) => c.method === "POST")).toHaveLength(3));
+    const posts = calls.filter((c) => c.method === "POST");
+    expect(posts[2].body?.itemId).toBe("w1");
+    expect(posts[2].body?.clientReviewId).not.toBe(posts[0].body?.clientReviewId);
+    expect(await screen.findByTestId("deck-empty")).toHaveTextContent("Done for now — you reviewed 3 words.");
   });
 
   it("keys work inside the deck: Space flips, 3 grades Good; nothing happens from outside the deck", async () => {
@@ -305,6 +375,58 @@ describe("/vocabulary/review shares the card, modes and keys", () => {
     const post = calls.find((c) => c.method === "POST")!;
     expect(post.body).toMatchObject({ itemId: "w1", grade: "easy" });
     expect(typeof post.body?.timeZone).toBe("string");
+  });
+
+  it("Again: the missed word comes back at the end of the session, marked as another try", async () => {
+    queue = [BREAK, SPATIAL];
+    postItem = (item, grade) => ({ item: grade === "again" ? inStep(item) : { ...item, fsrs_state: "review" }, scheduled: true });
+    renderPage();
+    await screen.findByTestId("review-card");
+    fireEvent.keyDown(window, { key: " " });
+    fireEvent.keyDown(window, { key: "1" });
+    // Still 2 in the session: the missed word went back in.
+    await waitFor(() => expect(screen.getByTestId("review-card")).toHaveTextContent("Our"));
+    expect(screen.getByText("2 left in this session")).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: " " });
+    fireEvent.keyDown(window, { key: "3" });
+    await screen.findByText("1 left in this session");
+    expect(screen.getByTestId("review-card")).toHaveTextContent("A major");
+    expect(screen.getByTestId("review-card")).toHaveTextContent("Again: another try");
+  });
+
+  it("finishing a batch with more due today offers Keep going, which loads the next batch", async () => {
+    queue = [BREAK];
+    queueExtra = { total: 25 };
+    renderPage();
+    await screen.findByTestId("review-card");
+    fireEvent.keyDown(window, { key: " " });
+    fireEvent.keyDown(window, { key: "3" });
+    const done = await screen.findByTestId("review-done");
+    expect(done).toHaveTextContent("Session complete");
+    queue = [SPATIAL];
+    queueExtra = { total: 1 };
+    fireEvent.click(within(done).getByRole("button", { name: "Keep going" }));
+    expect(await screen.findByTestId("review-card")).toHaveTextContent("Our");
+  });
+
+  it("nothing left today: says how many new words are waiting, and offers extra practice that doesn't move the schedule", async () => {
+    queue = [];
+    queueExtra = { newToday: 10, newWaiting: 323 };
+    practiceQueue = [{ ...SPATIAL, last_reviewed_at: "2026-12-09T00:00:00.000Z", next_review_at: "2026-12-20T00:00:00.000Z" }];
+    postItem = (item) => ({ item: { ...item, review_preview: null }, scheduled: false });
+    renderPage();
+    const done = await screen.findByTestId("review-done");
+    expect(done).toHaveTextContent("You're all caught up");
+    expect(done).toHaveTextContent("323 new words waiting · 10 a day, more tomorrow.");
+    fireEvent.click(within(done).getByRole("button", { name: "Extra practice" }));
+    expect(await screen.findByTestId("practice-note")).toHaveTextContent("won't change when they come back");
+    fireEvent.keyDown(window, { key: " " });
+    // No gaps on the buttons in practice.
+    expect(screen.getByRole("button", { name: "Good" })).toHaveTextContent(/^3Good$/);
+    fireEvent.keyDown(window, { key: "3" });
+    expect(await screen.findByTestId("review-done")).toHaveTextContent("Practice done");
+    const practiceGet = calls.find((c) => c.url.includes("mode=practice"));
+    expect(practiceGet).toBeDefined();
   });
 
   it("keys are ignored while typing in a field", async () => {

@@ -1,7 +1,6 @@
 import {
   getVocabularyLearningStatus,
   inferVocabularyItemKind,
-  isVocabularyItemReviewable,
 } from "@/lib/utils/vocabulary";
 
 describe("getVocabularyLearningStatus", () => {
@@ -55,51 +54,15 @@ describe("getVocabularyLearningStatus", () => {
   });
 
   it("classifies a failed review (repetitions reset to 0, but last_reviewed_at set) as due, not new", () => {
-    // POST /api/vocabulary/review sets last_reviewed_at unconditionally, even
-    // for grade "again" (src/lib/utils/srs.ts resets repetitions/interval to
-    // 0 for "again", but never touches last_reviewed_at).
+    // A scheduled review sets last_reviewed_at even for grade "again"
+    // (fn_record_vocabulary_review_v2, migration 052, resets repetitions to 0
+    // for "again", but always stamps last_reviewed_at).
     expect(
       getVocabularyLearningStatus(
         { next_review_at: "2026-06-15T12:00:00.000Z", last_reviewed_at: "2026-06-15T12:00:00.000Z" },
         now
       )
     ).toBe("due");
-  });
-});
-
-describe("isVocabularyItemReviewable", () => {
-  const now = new Date("2026-06-15T12:00:00.000Z");
-
-  // A never-reviewed item whose next_review_at happens to be in the future
-  // isn't possible via today's insert path (which always defaults
-  // next_review_at to now()), but the predicate must not assume that
-  // invariant — status and reviewability are independent questions.
-  it("is not reviewable when next_review_at is in the future, even for a never-reviewed (new) item", () => {
-    const item = { next_review_at: "2026-06-16T00:00:00.000Z", last_reviewed_at: null };
-    expect(getVocabularyLearningStatus(item, now)).toBe("new");
-    expect(isVocabularyItemReviewable(item, now)).toBe(false);
-  });
-
-  it("is reviewable when next_review_at has passed for a never-reviewed (new) item", () => {
-    const item = { next_review_at: "2026-06-15T11:00:00.000Z", last_reviewed_at: null };
-    expect(getVocabularyLearningStatus(item, now)).toBe("new");
-    expect(isVocabularyItemReviewable(item, now)).toBe(true);
-  });
-
-  it("matches the review queue's own admission filter for a due item", () => {
-    const item = { next_review_at: "2026-06-10T00:00:00.000Z", last_reviewed_at: "2026-06-01T00:00:00.000Z" };
-    expect(getVocabularyLearningStatus(item, now)).toBe("due");
-    expect(isVocabularyItemReviewable(item, now)).toBe(true);
-  });
-
-  it("is not reviewable for a learning item not yet due", () => {
-    const item = { next_review_at: "2026-06-20T00:00:00.000Z", last_reviewed_at: "2026-06-15T00:00:00.000Z" };
-    expect(getVocabularyLearningStatus(item, now)).toBe("learning");
-    expect(isVocabularyItemReviewable(item, now)).toBe(false);
-  });
-
-  it("treats next_review_at exactly equal to now as reviewable (boundary is inclusive)", () => {
-    expect(isVocabularyItemReviewable({ next_review_at: now.toISOString() }, now)).toBe(true);
   });
 });
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import Link from "next/link";
 import clsx from "clsx";
 import { useQueryClient } from "@tanstack/react-query";
@@ -10,7 +10,8 @@ import { reviewShortcut, useReviewMode } from "@/components/vocabulary/reviewCon
 import { useToast } from "@/components/ToastProvider";
 import { vocabularyHeadline, type Source } from "@/lib/dashboard/today";
 import { invalidateAfterVocabularyReview, submitVocabularyReview, useVocabularyReviewQueueQuery } from "@/lib/queries/vocabulary";
-import type { ReviewGrade, VocabularyStatsResponse } from "@/lib/types";
+import { afterGrade as cardsAfterGrade, pickNextCard, startSession, type SessionCard } from "@/lib/vocabulary/reviewQueue";
+import type { ReviewGrade, VocabularyReviewQueueResponse, VocabularyStatsResponse } from "@/lib/types";
 import type { DashboardSummary } from "@/lib/types/learning";
 import { CardHeading } from "@/components/CardHeading";
 import { DeckBodySkeleton, DeckModeSkeleton } from "./DashboardSkeleton";
@@ -23,7 +24,8 @@ const MAX_RECENT = 6;
  * time from the current review batch, graded in place through the same API
  * as /vocabulary/review — so a grade here IS a real review (and, with 046, a
  * practice day). Graded cards leave the batch optimistically; a failed save
- * puts the card back and says so.
+ * puts the card back and says so. A word graded into a learning step (FSRS,
+ * 052) comes back into the deck once its step has passed.
  *
  * Keys (only while focus is inside the deck): Space/Enter flip, 1–4 grade.
  * The hero's Today list jumps here (#review-deck) and focuses the deck, so
@@ -46,8 +48,18 @@ export function VocabularyDeck({
   const toast = useToast();
   const queue = useVocabularyReviewQueueQuery(userId);
   const [mode, setMode] = useReviewMode();
-  const [graded, setGraded] = useState<ReadonlySet<string>>(new Set());
+  // The session: the loaded batch, minus graded cards, plus words coming back for a learning step.
+  const [loadedFrom, setLoadedFrom] = useState<VocabularyReviewQueueResponse | undefined>(undefined);
+  const [cards, setCards] = useState<SessionCard[]>([]);
+  if (queue.data !== loadedFrom) {
+    setLoadedFrom(queue.data);
+    setCards(queue.data ? startSession(queue.data.items) : []);
+  }
+  const [reviewedCount, setReviewedCount] = useState(0);
+  // Chosen when a grade is saved (a returning word whose step has passed comes first); a chip overrides it.
+  const [nextId, setNextId] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const shownAt = useRef(0);
   const [revealed, setRevealed] = useState(false);
   const [busy, setBusy] = useState<ReviewGrade | null>(null);
   // The card on screen follows a grade: it slides in. One opened first, or
@@ -58,9 +70,15 @@ export function VocabularyDeck({
   // The batch's placeholder was on screen: the cards fade in over it.
   const [wasPending] = useState(queue.isPending);
 
-  const remaining = (queue.data ?? []).filter((item) => !graded.has(item.id));
-  const current = remaining.find((item) => item.id === selectedId) ?? remaining[0] ?? null;
+  const byId = (id: string | null) => (id ? (cards.find((c) => c.item.id === id) ?? null) : null);
+  const currentCard = byId(selectedId) ?? byId(nextId) ?? byId(pickNextCard(cards, 0));
+  const current = currentCard?.item ?? null;
+  const remaining = cards.map((c) => c.item);
   const position = current ? remaining.indexOf(current) + 1 : 0;
+
+  useEffect(() => {
+    shownAt.current = Date.now();
+  }, [currentCard?.attemptId]);
 
   const stats = vocab.status === "ready" ? vocab.data : null;
   const saved = summary?.vocabularyCount ?? stats?.total ?? 0;
@@ -82,23 +100,29 @@ export function VocabularyDeck({
   };
 
   const grade = async (g: ReviewGrade) => {
-    if (!current || busy) return;
-    const item = current;
+    if (!currentCard || busy) return;
+    const card = currentCard;
+    const item = card.item;
+    const rest = cards.filter((c) => c.item.id !== item.id);
     setBusy(g);
-    setGraded((prev) => new Set(prev).add(item.id));
+    setCards(rest);
+    setNextId(pickNextCard(rest, Date.now()));
     setSelectedId(null);
     setRevealed(false);
     setAfterGrade(true);
     keepFocusInDeck();
     try {
-      await submitVocabularyReview(item.id, g);
+      const saved = await submitVocabularyReview(item.id, g, {
+        clientReviewId: card.attemptId,
+        responseMs: Date.now() - shownAt.current,
+        source: "card",
+      });
+      setReviewedCount((n) => n + 1);
+      // A learning step: the word comes back into the deck when its step has passed.
+      setCards((prev) => cardsAfterGrade(prev, item.id, saved.item, Date.now()));
       invalidateAfterVocabularyReview(queryClient, userId);
     } catch (err) {
-      setGraded((prev) => {
-        const next = new Set(prev);
-        next.delete(item.id);
-        return next;
-      });
+      setCards((prev) => [card, ...prev.filter((c) => c.item.id !== item.id)]);
       setSelectedId(item.id);
       toast({ message: `Couldn't save your review of "${item.term}"`, sub: err instanceof Error ? err.message : undefined, tone: "error" });
     } finally {
@@ -169,7 +193,7 @@ export function VocabularyDeck({
           <div className="flex flex-col gap-3 @3xl:col-span-7">
             <ReviewCard
               className={clsx("flex-1", afterGrade && "animate-card-next")}
-              key={current.id}
+              key={currentCard?.attemptId ?? current.id}
               item={current}
               mode={mode}
               revealed={revealed}
@@ -216,8 +240,8 @@ export function VocabularyDeck({
       ) : (
         <div data-testid="deck-empty" className="space-y-4">
           <p className="text-sm text-muted">
-            {graded.size > 0
-              ? `Done for now — you reviewed ${graded.size} ${graded.size === 1 ? "word" : "words"}.`
+            {reviewedCount > 0
+              ? `Done for now — you reviewed ${reviewedCount} ${reviewedCount === 1 ? "word" : "words"}.`
               : saved > 0
                 ? "No cards to review right now. Words come back here when they're due."
                 : "Words you save while practicing will appear here."}

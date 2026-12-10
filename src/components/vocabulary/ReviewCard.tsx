@@ -6,7 +6,7 @@ import { RotateCw } from "lucide-react";
 import { SlidingThumb } from "@/components/SlidingThumb";
 import { VocabularyPronunciationButton } from "@/app/vocabulary/components/VocabularyPronunciationButton";
 import { clozeParts } from "@/lib/vocabulary/cloze";
-import { computeNextReview, formatReviewInterval } from "@/lib/utils/srs";
+import { describeReviewGap, formatReviewGap } from "@/lib/vocabulary/reviewQueue";
 import type { ReviewGrade, VocabularyItem } from "@/lib/types";
 import { REVIEW_GRADES, type ReviewMode } from "./reviewControls";
 
@@ -132,7 +132,8 @@ export function ReviewCard({ item, mode, revealed, onFlip, size = "compact", cap
   );
 }
 
-/** The four grades with their key and the next interval each would schedule. */
+/** The four grades with their key and, from the server's FSRS preview, when each would bring the word back. In
+ *  practice (no preview) the gaps are left out: a practice grade doesn't move the schedule. */
 export function ReviewGradeButtons({
   item,
   onGrade,
@@ -144,7 +145,7 @@ export function ReviewGradeButtons({
   busyGrade?: ReviewGrade | null;
   size?: "compact" | "large";
 }) {
-  const state = { intervalDays: item.interval_days, easeFactor: item.ease_factor, repetitions: item.repetitions };
+  const preview = item.review_preview ?? null;
   const tone: Record<ReviewGrade, string> = {
     again: "border-red-200 bg-red-50 text-red-700 hover:bg-red-100",
     hard: "border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100",
@@ -154,7 +155,8 @@ export function ReviewGradeButtons({
   return (
     <div role="group" aria-label="Rate your recall" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
       {REVIEW_GRADES.map(({ grade, label, key }) => {
-        const interval = formatReviewInterval(computeNextReview(state, grade).intervalDays);
+        const seconds = preview?.[grade];
+        const interval = typeof seconds === "number" ? formatReviewGap(seconds) : null;
         return (
           <button
             key={grade}
@@ -162,7 +164,7 @@ export function ReviewGradeButtons({
             onClick={() => onGrade(grade)}
             disabled={!!busyGrade}
             aria-keyshortcuts={key}
-            aria-label={`${label}, next review ${interval === "today" ? "today" : `in ${interval}`}`}
+            aria-label={typeof seconds === "number" ? `${label}, next review in ${describeReviewGap(seconds)}` : label}
             className={clsx(
               "tap flex items-center justify-center gap-2 rounded-lg border font-semibold press disabled:opacity-50",
               size === "large" ? "px-4 py-3 text-sm" : "px-2 py-2 text-sm",
@@ -171,7 +173,7 @@ export function ReviewGradeButtons({
           >
             <kbd className="rounded border border-current/30 px-1 font-mono text-xs">{key}</kbd>
             {busyGrade === grade ? "Saving…" : label}
-            <span className="font-mono text-xs font-medium">{interval}</span>
+            {interval && <span className="font-mono text-xs font-medium">{interval}</span>}
           </button>
         );
       })}

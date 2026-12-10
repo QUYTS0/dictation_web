@@ -72,6 +72,11 @@ behind each step have real-PostgreSQL tests (🗄 below); this checks that they 
   shows your mistakes. Then, on a video whose script you regenerated after making a mistake in it, the mistake's
   video link (and "Sentence N" in the round report's "Mistakes in this video") opens the sentence you typed, with
   "Saved from an earlier script version…" at the bottom.
+- [ ] B13. (After migration 052 and the V1 deploy, `.claude/vocabulary-learning-plan.md` §8.) The Vocabulary page
+  says "44 words are due" and "333 words waiting · 10 a day" (or your numbers). Start review: a never-reviewed word's
+  buttons read Again 1m, Hard 6m, Good 10m, Easy 2d. Grade one word Again and go on: about a minute later it comes
+  back, marked "Again: another try". After the due words, at most 10 new words come today. When the queue is empty,
+  Extra practice opens with a note and no gaps on the buttons. On a phone, the same in the Dashboard's review deck.
 
 **C. Azure (optional: each costs a pronunciation evaluation).** The hook tests cover the same paths.
 
@@ -236,3 +241,13 @@ older version:
 | Id | What it checks |
 |---|---|
 | `J3-390`, `J3-1280` | Mistakes page → the mistake's video link: it carries `rev` and `t`; the practice page opens at 10/30 with "Saved from an earlier script version…". On the last commit (8f06c4d) the link was `?segment=5` and opened 6/30, with no line. |
+
+Added with vocabulary plan V1 (FSRS, migration 052), 2026-12-10, 8 of 8 passed, against faked server answers that
+reply like the V1 server:
+
+| Id | What it checks |
+|---|---|
+| `K1-390`, `K1-1280` | Review page: the grade buttons read 1m, 6m, 10m, 2d from the server's preview; screen readers hear "Again, next review in 1 minute" etc. |
+| `K2-390`, `K2-1280` | Again on word 1, then (after a real 61 s wait) Good on word 2: word 1 comes back before word 3, marked "Again: another try"; each answer sends a UUID `clientReviewId` and a `responseMs`. |
+| `K3-390`, `K3-1280` | Nothing left today: "You're all caught up … 323 new words waiting · 10 a day, more tomorrow."; Extra practice shows its note, and its buttons have no gaps. |
+| `K4-390`, `K4-1280` | Vocabulary page: "44 words are due" with "333 words waiting · 10 a day"; the Dashboard deck's buttons show the same gaps. |

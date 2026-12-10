@@ -70,7 +70,7 @@ function makeItem(overrides: Partial<VocabularyItem> = {}): VocabularyItem {
   };
 }
 
-const STATS_ZERO: VocabularyStatsResponse = { total: 0, new: 0, learning: 0, due: 0, reviewable: 0 };
+const STATS_ZERO: VocabularyStatsResponse = { total: 0, new: 0, learning: 0, due: 0, reviewable: 0, newToday: 0, newLimit: 10, newAvailable: 0 };
 
 function jsonResponse(body: unknown, ok = true): Promise<Response> {
   return Promise.resolve({ ok, json: async () => body } as Response);
@@ -132,7 +132,7 @@ describe("VocabularyPage", () => {
         makeItem({ id: "no-note", term: "postpone", note: null }),
         makeItem({ id: "with-note", term: "reimburse", note: "remember this one" }),
       ],
-      { ...STATS_ZERO, total: 2, new: 2, reviewable: 2 }
+      { ...STATS_ZERO, total: 2, new: 2, reviewable: 2, newToday: 0, newLimit: 10, newAvailable: 2 }
     );
 
     renderPage();
@@ -146,7 +146,7 @@ describe("VocabularyPage", () => {
   });
 
   it("renders the stat strip from server-computed stats", async () => {
-    mockFetchFor([makeItem()], { total: 10, new: 4, learning: 3, due: 3, reviewable: 7 });
+    mockFetchFor([makeItem()], { total: 10, new: 4, learning: 3, due: 3, reviewable: 7, newToday: 0, newLimit: 10, newAvailable: 4 });
 
     renderPage();
 
@@ -161,7 +161,7 @@ describe("VocabularyPage", () => {
   });
 
   it("one word due reads 'is', in the shared page-title style", async () => {
-    mockFetchFor([makeItem()], { total: 5, new: 0, learning: 4, due: 1, reviewable: 5 });
+    mockFetchFor([makeItem()], { total: 5, new: 0, learning: 4, due: 1, reviewable: 5, newToday: 0, newLimit: 10, newAvailable: 4 });
     renderPage();
 
     await waitFor(() => expect(screen.getByTestId("vocab-hero-title")).toHaveTextContent("1 word is due"));
@@ -170,7 +170,7 @@ describe("VocabularyPage", () => {
   });
 
   it("never prints a session-size count or an ordering claim on the primary CTA", async () => {
-    mockFetchFor([makeItem()], { total: 254, new: 232, learning: 0, due: 22, reviewable: 254 });
+    mockFetchFor([makeItem()], { total: 254, new: 232, learning: 0, due: 22, reviewable: 254, newToday: 0, newLimit: 10, newAvailable: 232 });
     renderPage();
 
     await waitFor(() => expect(screen.getByText("22 words are due")).toBeInTheDocument());
@@ -189,7 +189,7 @@ describe("VocabularyPage", () => {
         makeItem({ id: "learning-1", term: "beta", last_reviewed_at: PAST(5), next_review_at: FUTURE(5) }),
         makeItem({ id: "due-1", term: "gamma", last_reviewed_at: PAST(5), next_review_at: PAST(1) }),
       ],
-      { ...STATS_ZERO, total: 3, new: 1, learning: 1, due: 1, reviewable: 2 }
+      { ...STATS_ZERO, total: 3, new: 1, learning: 1, due: 1, reviewable: 2, newToday: 0, newLimit: 10, newAvailable: 1 }
     );
 
     const user = userEvent.setup();
@@ -214,7 +214,7 @@ describe("VocabularyPage", () => {
   });
 
   it("the status filter is one segmented control with counts: All · New · Learning · Due", async () => {
-    mockFetchFor([makeItem()], { total: 12, new: 4, learning: 2, due: 6, reviewable: 10 });
+    mockFetchFor([makeItem()], { total: 12, new: 4, learning: 2, due: 6, reviewable: 10, newToday: 0, newLimit: 10, newAvailable: 4 });
     renderPage();
     const group = await screen.findByRole("group", { name: "Show words" });
     await waitFor(() => expect(within(group).getByTestId("vocab-stat-total-words")).toHaveTextContent("All12"));
@@ -264,7 +264,7 @@ describe("VocabularyPage", () => {
   it("counts Type and Status as separate active filter dimensions on the collapsed Filter button", async () => {
     mockFetchFor(
       [makeItem({ id: "phrase-due", term: "give up the fight", last_reviewed_at: PAST(5), next_review_at: PAST(1) })],
-      { ...STATS_ZERO, total: 1, due: 1, reviewable: 1 }
+      { ...STATS_ZERO, total: 1, due: 1, reviewable: 1, newToday: 0, newLimit: 10, newAvailable: 0 }
     );
     const user = userEvent.setup();
     renderPage();
@@ -305,7 +305,7 @@ describe("VocabularyPage", () => {
   it("keeps previously loaded cards and stats visible during a background refetch, with no loading flash", async () => {
     const queryClient = makeQueryClient();
     const cachedItems = [makeItem({ id: "cached-1", term: "cached-word" })];
-    const cachedStats: VocabularyStatsResponse = { total: 1, new: 1, learning: 0, due: 0, reviewable: 1 };
+    const cachedStats: VocabularyStatsResponse = { total: 1, new: 1, learning: 0, due: 0, reviewable: 1, newToday: 0, newLimit: 10, newAvailable: 1 };
     queryClient.setQueryData(vocabularyKeys.items("user-1"), cachedItems);
     queryClient.setQueryData(vocabularyKeys.stats("user-1"), cachedStats);
 
@@ -351,7 +351,7 @@ describe("VocabularyPage", () => {
         makeItem({ id: "new-1", term: "alpha", last_reviewed_at: null }),
         makeItem({ id: "due-1", term: "gamma", last_reviewed_at: PAST(5), next_review_at: PAST(1) }),
       ],
-      { ...STATS_ZERO, total: 2, new: 1, due: 1, reviewable: 2 }
+      { ...STATS_ZERO, total: 2, new: 1, due: 1, reviewable: 2, newToday: 0, newLimit: 10, newAvailable: 1 }
     );
 
     const user = userEvent.setup();
@@ -421,7 +421,7 @@ describe("VocabularyPage", () => {
     });
 
     it("shows the all-caught-up state with no CTA when nothing is reviewable", async () => {
-      mockFetchFor([makeItem()], { total: 5, new: 0, learning: 5, due: 0, reviewable: 0 });
+      mockFetchFor([makeItem()], { total: 5, new: 0, learning: 5, due: 0, reviewable: 0, newToday: 0, newLimit: 10, newAvailable: 0 });
       renderPage();
 
       expect(await screen.findByText("You're all caught up")).toBeInTheDocument();
@@ -430,7 +430,7 @@ describe("VocabularyPage", () => {
     });
 
     it("shows the new-only state when reviewable items exist but none are due", async () => {
-      mockFetchFor([makeItem()], { total: 5, new: 5, learning: 0, due: 0, reviewable: 5 });
+      mockFetchFor([makeItem()], { total: 5, new: 5, learning: 0, due: 0, reviewable: 5, newToday: 0, newLimit: 10, newAvailable: 5 });
       renderPage();
 
       expect(await screen.findByText("Ready to learn something new")).toBeInTheDocument();
@@ -438,7 +438,7 @@ describe("VocabularyPage", () => {
     });
 
     it("shows the due state with the exact due count and a plain Start review CTA", async () => {
-      mockFetchFor([makeItem()], { total: 254, new: 232, learning: 0, due: 22, reviewable: 254 });
+      mockFetchFor([makeItem()], { total: 254, new: 232, learning: 0, due: 22, reviewable: 254, newToday: 0, newLimit: 10, newAvailable: 232 });
       renderPage();
 
       expect(await screen.findByText("22 words are due")).toBeInTheDocument();

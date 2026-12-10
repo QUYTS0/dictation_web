@@ -134,7 +134,7 @@ beforeEach(() => {
     if (url.startsWith("/api/xp")) return xpResponse === "unavailable" ? json({ code: "learning_data_unavailable" }, 503) : json(xpResponse);
     if (url.startsWith("/api/videos/library?")) return json(emptyPage);
     if (url.startsWith("/api/dashboard/error-patterns")) return json({ total: 0, patterns: [] });
-    if (url.startsWith("/api/vocabulary/stats")) return json({ total: 0, new: 0, learning: 0, due: 0, reviewable: 0 } satisfies VocabularyStatsResponse);
+    if (url.startsWith("/api/vocabulary/stats")) return json({ total: 0, new: 0, learning: 0, due: 0, reviewable: 0, newToday: 0, newLimit: 10, newAvailable: 0 } satisfies VocabularyStatsResponse);
     if (url.startsWith("/api/vocabulary/review")) return json({ items: [] });
     return json({}, 404);
   }) as typeof fetch;

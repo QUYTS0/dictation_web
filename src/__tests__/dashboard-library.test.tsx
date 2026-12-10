@@ -142,7 +142,7 @@ beforeEach(() => {
     calls.push(`${init?.method ?? "GET"} ${url}`);
     if (url.startsWith("/api/dashboard/summary")) return json(SUMMARY);
     if (url.startsWith("/api/dashboard/error-patterns")) return json({ total: 0, patterns: [] });
-    if (url.startsWith("/api/vocabulary/stats")) return json({ total: 0, new: 0, learning: 0, due: 0, reviewable: 0 });
+    if (url.startsWith("/api/vocabulary/stats")) return json({ total: 0, new: 0, learning: 0, due: 0, reviewable: 0, newToday: 0, newLimit: 10, newAvailable: 0 });
     if (url.startsWith("/api/videos/library?")) {
       if (continueGate) await continueGate;
       return json(continueResponse);
